@@ -298,7 +298,7 @@ function sendTo(){const p=S.ph;branch('','지금 보낼 수 있는 약국?','운
  ['아니오','처방전 보내기 불가 안내',()=>go('RX-NA')]])}
 function pharmResp(){branch('RX-12','약국 응답 확인 (시스템)','약국 PMS의 수신 · 수락 여부를 조회해요.',[
  ['약국 수락','RX-14 약제비 확정 → 결제 요청',()=>sys('RX-14','약제비 확정','약국 수락 · 약제비 확정 · 알림 발송','RX-15')],
- ['20분 무응답','20분 무응답 안내 (자동 취소 없음)',()=>go('RX-NR')],
+ ['20분 무응답','자동 취소 · 앱 알림 → 약국 다시 선택',()=>go('RX-NR')],
  ['3일 안에 수신 안 함','RX-26 약국 미수령 안내',()=>go('RX-26')],
  ['약국 거절','RX-13 약국 거절 안내',()=>go('RX-13')]])}
 function reassign(){const o=[['아니오 — 첫 지정','① 약국 목록으로 (재지정 · 7일 안)',()=>{S.reassigned=true;go('RX-07');setTimeout(()=>toast('다른 약국을 다시 골라 주세요 (재지정은 1회)'),50)}],['예 — 이미 재지정함','RX-33 조제 불가 안내',()=>go('RX-33')]];if(S.reassigned)o.reverse();branch('','이미 재지정한 처방전?','재지정은 처방전 1건당 1회예요.',o)}
@@ -426,8 +426,8 @@ const SC={
  r:()=>SCR(H('약관 상세'),`<div class="t3" style="margin-bottom:10px">진료 요청사항 제3자 제공 동의</div><div class="card">${KV('제공받는 자',S.ph.n)}${KV('제공 항목','처방전 · 증상분류')}${KV('제공 목적','처방약 조제')}${KV('보유 기간','조제 완료 후 법정 기간')}</div><p class="mute">문구는 법무 확인 중인 초안이에요.</p>`,F(B('확인','back()')))},
 'RX-11':{g:2,code:'RX-11',t:'수령 가이드',d:['처방전 전송 완료 · 약국 수신 대기','약국 위치 · 영업시간 · 방문 수령 안내','약국 응답은 RX-12 (시스템) — 보라색 버튼으로 시연'],
  r:()=>SCR(H('약 받기',{noBack:true}),`<div class="t1" style="font-size:20px">${S.ph.n}에<br>처방전을 보냈어요</div>${rxSteps(1)}<div class="banner i" style="margin-top:16px">약국이 처방전을 확인하면 약값을 알려드려요. 결제 후 조제가 시작돼요.</div><div class="card">${KV('약국',S.ph.n)}${KV('영업시간','~'+S.ph.end)}${KV('받는 방법','약국 방문 수령')}<div class="row" style="margin-top:8px"><button class="tag">길 찾기</button><button class="tag">전화</button></div></div>${DEMO('약국 응답','pharmResp()')}`)},
-'RX-NR':{g:2,t:'20분 무응답 안내',d:['약국이 아직 응답하지 않았어요 (푸시 · 알림톡)','자동 취소 없음 · 기다리면 3일 수신 대기 계속','원하면 전송 취소 → 다른 약국 (재지정 1회)'],
- r:()=>SCR(H(''),`${PUSH('약국이 아직 응답하지 않았어요','기다리거나 다른 약국을 고를 수 있어요.','RX-NR')}<div class="center"><div class="big">⏳</div><div class="t1" style="font-size:20px">${S.ph.n}이 아직<br>응답하지 않았어요</div><p class="sub" style="margin-top:10px">기다리면 약국이 3일 동안 받을 수 있어요.<br>다른 약국으로 바꾸려면 전송을 취소해 주세요 (1회).</p></div>`,F(B('전송 취소',"reassign()",'g'),B('기다릴게요',"go('RX-11')")))},
+'RX-NR':{g:2,t:'약국 20분 무응답 · 자동 취소',st:'가정',d:['약국이 처방전을 보낸 뒤 20분 안에 응답하지 않으면 전송이 자동 취소됨 (플로우 261130의 ‘자동 취소 없음’에서 변경)','앱 알림 (푸시 · 알림톡): ‘약국을 다시 선택해 주세요’','약국 다시 선택 → 약국 목록 (재지정 1회 규칙을 그대로 적용 — 확인 필요)','결제 전 단계라 환불할 금액 없음'],
+ r:()=>SCR(H('',{noBack:true}),`${PUSH('약국 응답이 없어 처방전 전송이 취소됐어요','약국을 다시 선택해 주세요.','RX-NR')}<div class="center"><div class="big">⏱️</div><div class="t1" style="font-size:20px">${S.ph.n}이 응답하지 않아<br>전송이 취소됐어요</div><p class="sub" style="margin-top:10px">20분 동안 약국이 처방전을 확인하지 않았어요.<br>약국을 다시 선택해 주세요.</p><p class="mute" style="margin-top:8px">결제된 금액은 없어요 · 처방전은 교부일부터 7일 안에 보낼 수 있어요</p></div>`,F(B('약국 다시 선택',"reassign()")))},
 'RX-26':{g:2,code:'RX-26',t:'약국 미수령 안내',st:'미결',d:['3일 안에 처방전을 받지 않음','작성일부터 7일 안에 다른 약국 다시 선택','공단 전달시스템 개통 후 범위 (최대 9-4 · 9-5)'],
  r:()=>SCR(H(''),`<div class="center"><div class="big">📭</div><div class="t1" style="font-size:20px">약국이 3일 안에<br>처방전을 받지 않았어요</div><p class="sub" style="margin-top:10px">교부일부터 7일 안에 다른 약국을 다시 골라 주세요.</p></div>`,F(B('다른 약국 고르기','reassign()')))},
 'RX-13':{g:2,code:'RX-13',t:'약국 거절 안내',st:'내용미결',d:['거절 사유: 재고 없음 · 영업 종료 임박 · 처방 확인 필요 등','다른 약국 선택 = 재지정 1회'],
