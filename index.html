@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>국민비서 비대면진료 · 클릭 프로토타입 (v0.2)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--p:#1f6feb;--p2:#e8f0fe;--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#e5e8eb;--bg:#f2f4f6;--ok:#12a150;--warn:#e8590c;--err:#e03131;--demo:#7048e8;--nav:#1e3a6e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#dfe4ea;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit}
+
+/* ===== page layout ===== */
+.top{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--nav);color:#fff}
+.top h1{font-size:15px;font-weight:700}
+.top .meta{font-size:12px;opacity:.75}
+.top .sp{flex:1}
+.top .tbtn{font-size:12px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff}
+.top label{font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.stage{display:grid;grid-template-columns:260px 1fr 340px;height:calc(100% - 56px)}
+.idx{overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px}
+.idx h3{font-size:12px;color:var(--mute);margin:14px 8px 6px;font-weight:600}
+.idx button{display:flex;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:6px;font-size:12.5px;color:var(--sub)}
+.idx button:hover{background:var(--bg)}
+.idx button.on{background:var(--p2);color:var(--p);font-weight:600}
+.idx code{font-family:inherit;font-size:11px;min-width:46px;color:var(--mute)}
+.idx button.on code{color:var(--p)}
+.dev{display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px}
+.phone{position:relative;width:390px;height:780px;max-height:calc(100vh - 96px);background:#fff;border-radius:44px;box-shadow:0 0 0 10px #111,0 0 0 11px #444,0 24px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+.sbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:600;background:inherit}
+#screen{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.info{overflow:auto;background:#fff;border-left:1px solid var(--line);padding:22px 20px 40px}
+.info .code{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--nav);padding:3px 8px;border-radius:5px}
+.info .flow{font-size:12px;color:var(--mute);margin-top:10px}
+.info h2{font-size:19px;margin:6px 0 4px}
+.info .st{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;margin-right:4px;background:var(--bg);color:var(--sub)}
+.info .st.미결{background:#fff0f0;color:var(--err)}.info .st.가정,.info .st.내용미결{background:#fff4e6;color:var(--warn)}.info .st.확정{background:#ebfbee;color:var(--ok)}
+.info ul{margin:14px 0 0 0;list-style:none}
+.info li{font-size:13.5px;line-height:1.6;color:var(--sub);padding-left:12px;position:relative;margin-bottom:6px}
+.info li:before{content:'';position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:2px;background:var(--mute)}
+.info .note{margin-top:20px;font-size:12px;color:var(--mute);line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
+.legend{margin-top:14px;font-size:12px;color:var(--sub);line-height:1.8}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.mfab{display:none}
+
+/* ===== app components ===== */
+.scr{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
+.hd{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid #f2f2f2}
+.hd b{font-size:16px}
+.ib{width:40px;height:40px;font-size:26px;line-height:1;color:var(--ink)}
+.bd{flex:1;overflow:auto;padding:16px 20px 24px}
+.bd.g{background:var(--bg)}
+.ft{flex:none;padding:12px 20px 22px;border-top:1px solid #f2f2f2;display:flex;gap:8px;background:#fff}
+.btn{flex:1;height:52px;border-radius:12px;font-size:16px;font-weight:600}
+.btn.p{background:var(--p);color:#fff}
+.btn.s{background:var(--p2);color:var(--p)}
+.btn.g{background:var(--bg);color:var(--sub)}
+.btn.r{background:#fff0f0;color:var(--err)}
+.btn:disabled{background:#e5e8eb;color:#b0b8c1;cursor:not-allowed}
+.btn.sm{height:38px;font-size:14px;border-radius:10px;flex:none;padding:0 14px}
+.t1{font-size:22px;font-weight:700;line-height:1.4}
+.t2{font-size:17px;font-weight:700;margin:22px 0 10px}
+.t3{font-size:15px;font-weight:600}
+.sub{font-size:14px;color:var(--sub);line-height:1.6}
+.mute{font-size:13px;color:var(--mute);line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.bd.g .card{border:0}
+.card.tap{cursor:pointer}.card.tap:hover{border-color:#c9d3df}
+.row{display:flex;align-items:center;gap:10px}
+.row.sb{justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--line);font-size:13.5px;background:#fff;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.dis{color:#c4c9cf;text-decoration:line-through;cursor:not-allowed}
+.hscroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tag{display:inline-block;font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--bg);color:var(--sub);font-weight:500}
+.tag.b{background:var(--p2);color:var(--p)}.tag.g{background:#ebfbee;color:var(--ok)}.tag.o{background:#fff4e6;color:var(--warn)}.tag.r{background:#fff0f0;color:var(--err)}
+.av{width:52px;height:52px;border-radius:14px;background:var(--p2);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dept{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:12px;font-size:12.5px;color:var(--sub)}
+.dept:hover{background:var(--bg)}
+.dept span{width:44px;height:44px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:21px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:18px 16px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff}
+.opt:hover{border-color:var(--p)}
+.opt .ic{font-size:26px}
+.opt .tt{font-size:16px;font-weight:700;margin-bottom:3px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+.inp{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:15px;background:#fff}
+textarea.inp{height:88px;padding:12px 14px;resize:none}
+.sec{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.sec>button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:15px 16px;text-align:left}
+.sec>button b{font-size:15px}
+.sec>button .v{font-size:13px;color:var(--p);font-weight:600;max-width:55%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec .in{padding:0 16px 16px}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14.5px;cursor:pointer}
+.ck i{width:22px;height:22px;border-radius:11px;border:2px solid #d1d6db;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff}
+.ck.on i{background:var(--p);border-color:var(--p)}
+.ck .more{margin-left:auto;font-size:12.5px;color:var(--mute);text-decoration:underline}
+.ck.all{font-weight:700;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:4px}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;color:var(--sub)}
+.kv b{color:var(--ink);font-weight:600}
+.hr{height:1px;background:var(--line);margin:10px 0}
+.banner{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-bottom:12px}
+.banner.i{background:var(--p2);color:#174ea6}.banner.w{background:#fff4e6;color:#a34700}.banner.e{background:#fff0f0;color:#b02525}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.big{font-size:56px;margin-bottom:16px}
+.steps{display:flex;gap:4px;margin:14px 0 6px}
+.steps div{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps div.on{background:var(--p)}
+.stepl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+.stepl .on{color:var(--p);font-weight:700}
+.tab{height:62px;flex:none;display:flex;border-top:1px solid var(--line);background:#fff}
+.tab button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--mute)}
+.tab button.on{color:var(--ink);font-weight:600}
+.tab button span{font-size:19px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:6;max-height:88%;display:flex;flex-direction:column}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:#d1d6db;margin:10px auto 4px}
+.sheet .bd{padding-top:8px}
+.pop{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:#fff;border-radius:18px;z-index:6;padding:24px 20px 16px;text-align:center}
+.pop .t3{font-size:17px;font-weight:700;margin-bottom:8px}
+.pop .row{margin-top:20px}
+.os{position:absolute;left:40px;right:40px;top:50%;transform:translateY(-50%);background:#f2f2f7;border-radius:14px;z-index:6;text-align:center;overflow:hidden;outline:2px dashed #868e96;outline-offset:4px}
+.os .o1{padding:18px 16px 14px;font-size:14px;line-height:1.45}
+.os .o1 b{display:block;font-size:15px;margin-bottom:4px}
+.os button{display:block;width:100%;border-top:1px solid #d1d1d6;padding:11px;font-size:16px;color:#0a84ff}
+.os-lb{position:absolute;top:-26px;left:0;font-size:11px;color:#fff;background:#495057;padding:2px 6px;border-radius:4px}
+.push{position:absolute;top:6px;left:10px;right:10px;z-index:8;background:rgba(250,250,250,.97);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:11px 13px;display:flex;gap:10px;cursor:pointer;animation:drop .4s ease}
+.push .pi{width:36px;height:36px;border-radius:9px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.push b{font-size:13.5px}.push p{font-size:13px;color:var(--sub);margin-top:1px;line-height:1.4}
+.push small{font-size:11px;color:var(--mute);float:right}
+@keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
+.demo{position:absolute;right:14px;bottom:96px;z-index:7;background:var(--demo);color:#fff;font-size:13px;font-weight:600;padding:10px 14px;border-radius:22px;box-shadow:0 6px 18px rgba(112,72,232,.45);border:2px dashed rgba(255,255,255,.6)}
+.toast{position:absolute;left:20px;right:20px;bottom:100px;z-index:9;background:rgba(25,31,40,.92);color:#fff;font-size:13.5px;padding:12px 16px;border-radius:12px;text-align:center}
+.sys{position:absolute;inset:0;z-index:20;background:rgba(255,255,255,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px}
+.sys .bx{border:2px solid #868e96;border-left-width:8px;border-right-width:8px;background:#f8f9fa;padding:14px 18px;border-radius:4px;max-width:290px}
+.sys .bx b{display:block;font-size:14px;margin-bottom:4px}
+.sys .bx p{font-size:12.5px;color:var(--sub);line-height:1.5}
+.sys .lb{font-size:11px;color:var(--mute)}
+.spin{width:28px;height:28px;border-radius:14px;border:3px solid var(--line);border-top-color:var(--p);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* branch chooser (outside app) */
+#br{position:fixed;inset:0;z-index:100;background:rgba(20,16,40,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#br.on{display:flex}
+#br .w{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;border-top:6px solid var(--demo)}
+#br .k{font-size:11.5px;font-weight:700;color:var(--demo);letter-spacing:.02em}
+#br h4{font-size:17px;margin:6px 0 4px}
+#br .q{font-size:13px;color:var(--sub);margin-bottom:14px}
+#br button.o{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+#br button.o:hover{border-color:var(--demo);background:#f3f0ff}
+#br button.o b{font-size:14.5px}
+#br button.o span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+#br button.o.d{border-color:var(--demo)}
+#br button.o.d b:after{content:' 기본 경로';font-size:11px;color:var(--demo);margin-left:6px}
+/* video */
+.vid{flex:1;background:#1b1f24;position:relative;color:#fff;display:flex;flex-direction:column}
+.vid .doc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#3a4656,#1b1f24)}
+.vid .doc .fc{width:120px;height:120px;border-radius:60px;background:#55657a;display:flex;align-items:center;justify-content:center;font-size:56px}
+.vid .me{position:absolute;right:14px;top:60px;width:96px;height:132px;border-radius:12px;background:#6b7a8f;display:flex;align-items:center;justify-content:center;font-size:36px;border:2px solid rgba(255,255,255,.3)}
+.vid .top2{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px}
+.vid .ctl{display:flex;justify-content:center;gap:18px;padding:18px 0 28px}
+.vid .ctl button{width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.15);font-size:22px;color:#fff}
+.vid .ctl button.end{background:#e03131}
+.map{height:230px;border-radius:14px;position:relative;overflow:hidden;background:#e9eef2;background-image:linear-gradient(#dde4ea 2px,transparent 2px),linear-gradient(90deg,#dde4ea 2px,transparent 2px);background-size:46px 46px;margin-bottom:12px}
+.map .road{position:absolute;background:#fff}
+.pin{position:absolute;transform:translate(-50%,-100%);background:var(--p);color:#fff;font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:12px;white-space:nowrap;cursor:pointer}
+.pin.off{background:#adb5bd}
+.me-dot{position:absolute;width:16px;height:16px;border-radius:8px;background:#ff6b6b;border:3px solid #fff;box-shadow:0 0 0 6px rgba(255,107,107,.25)}
+.rx{border:1px solid #ccd;padding:14px;font-size:12px;position:relative;overflow:hidden;background:#fffefa}
+.rx table{width:100%;border-collapse:collapse;margin-top:8px}
+.rx td,.rx th{border:1px solid #ccd;padding:5px;text-align:left;font-weight:400}
+.rx th{background:#f4f4f8}
+.wm{position:absolute;inset:-40px;display:flex;flex-wrap:wrap;gap:30px 40px;transform:rotate(-24deg);pointer-events:none;color:rgba(31,111,235,.13);font-weight:800;font-size:15px;align-content:center}
+.lock{flex:1;background:linear-gradient(160deg,#2c3e66,#6b5b95);display:flex;flex-direction:column;align-items:center;padding-top:60px;color:#fff;position:relative}
+.lock .tm{font-size:64px;font-weight:300}
+.stars{color:#fab005;font-size:13px}
+.thumbs{display:flex;gap:8px}
+.thumbs button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.thumbs button.on{border-color:var(--p);background:var(--p2);color:var(--p);font-weight:600}
+.ph{width:64px;height:64px;border-radius:10px;border:1.5px dashed #c4c9cf;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--mute)}
+
+@media (max-width:1100px) and (min-width:761px){.stage{grid-template-columns:1fr 300px}.idx{display:none}}
+@media (max-width:760px){
+  .top{display:none}
+  .stage{display:block;height:100%}
+  .info,.idx{display:none}
+  .dev{padding:0;height:100%}
+  .phone{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none}
+  .sbar{display:none}
+  .mfab{display:flex;flex-direction:column;position:fixed;right:0;top:38%;z-index:50;gap:6px}
+  .mfab button{background:var(--nav);color:#fff;font-size:11px;font-weight:600;padding:8px 5px;border-radius:8px 0 0 8px;opacity:.85;writing-mode:vertical-rl}
+  .drawer .info,.drawer .idx{display:block;position:fixed;inset:0;z-index:60;border:0;padding-top:60px}
+  .drawer .xclose{display:block}
+}
+.xclose{display:none;position:fixed;top:12px;right:12px;z-index:70;background:var(--nav);color:#fff;padding:8px 14px;border-radius:16px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>국민비서 비대면진료 · 클릭 프로토타입</h1>
+  <span class="meta">기능정의서 v0.2 (26.11.26) · 플로우 261130 기준 · 화면의 사람·병원·약국·금액은 모두 가상</span>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="auto" onchange="S.auto=this.checked"> 분기 묻지 않고 기본 경로로</label>
+  <button class="tbtn" onclick="restart()">처음부터</button>
+</div>
+<div class="stage" id="stage">
+  <nav class="idx" id="idx"></nav>
+  <div class="dev"><div class="phone" id="phone"><div class="sbar"><span>9:41</span><span>●●● 5G ▮</span></div><div id="screen"></div></div></div>
+  <aside class="info" id="info"></aside>
+</div>
+<div class="mfab"><button onclick="openDrawer('idx')">전체 화면</button><button onclick="openDrawer('info')">화면 설명</button></div>
+<button class="xclose" onclick="closeDrawer()">닫기 ✕</button>
+<div id="br"><div class="w" id="brw"></div></div>
+
+<script>
+/* ================= 가상 데이터 ================= */
+const DEPTS=[['감기·비염','🤧'],['소아과','🧸'],['피부질환','🧴'],['안과','👁️'],['긴장','😣'],['여성질환','🌸'],['헤르페스','💊'],['당뇨·고혈압','🩸'],['비뇨기과','🚻'],['위장장애','🫃'],['통증·통풍','🦴'],['우울증·정신','🧠'],['한방처방','🌿'],['치과','🦷'],['탈모','💇'],['여드름','✨'],['무좀','🦶']];
+const DOCS=[
+ {n:'이하늘',h:'하늘내과의원',sp:'내과 전문의',tags:['감기·비염','위장장애'],star:4.8,rv:212,wait:5,end:'21:00',km:1.2,now:true,em:'👩‍⚕️'},
+ {n:'박새봄',h:'새봄가정의학과의원',sp:'가정의학과 전문의',tags:['감기·비염','당뇨·고혈압'],star:4.7,rv:154,wait:10,end:'20:00',km:2.4,now:true,em:'👨‍⚕️'},
+ {n:'최바름',h:'바름이비인후과의원',sp:'이비인후과 전문의',tags:['감기·비염'],star:4.6,rv:98,wait:15,end:'19:00',km:3.1,now:true,em:'🧑‍⚕️'},
+ {n:'정다온',h:'다온의원',sp:'일반의',tags:['감기·비염','통증·통풍'],star:4.5,rv:61,wait:0,end:'18:00',km:4.0,now:false,em:'👩‍⚕️'}];
+const PHS=[
+ {n:'푸른약국',star:4.7,rv:88,open:true,end:'22:00',km:0.4,walk:6,park:true,can:true,x:38,y:46},
+ {n:'햇살약국',star:4.6,rv:52,open:true,end:'21:00',km:0.7,walk:10,park:false,can:true,x:66,y:30},
+ {n:'바른약국',star:4.4,rv:31,open:true,end:'20:00',km:1.1,walk:15,park:true,can:false,x:72,y:70},
+ {n:'새솔약국',star:4.5,rv:40,open:false,end:'18:00',km:1.3,walk:17,park:false,can:true,x:22,y:76}];
+const S={};
+function reset(){Object.assign(S,{cur:'HOME',hist:[],who:0,dept:'감기·비염',doc:DOCS[0],mode:'일반',method:'화상',time:'지금 바로',open:{0:true},agree:{},agree2:{},chip:'우리동네 병원',sort:'기본순',view:'목록',phChip:'',ph:PHS[0],reassigned:false,pay:'신한카드 ****1234',ack:false,review:{},auto:document.getElementById('auto')?.checked||false,pushShown:{}})}
+const WHO=[{n:'김모비',r:'본인',age:'만 34세',addr:'서울특별시 마포구'},{n:'김하나',r:'딸',age:'만 8세',addr:'서울특별시 마포구',kid:true}];
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const H=(t,o={})=>`<div class="hd">${o.noBack?'<span style="width:40px"></span>':`<button class="ib" onclick="back()">‹</button>`}<b>${t}</b>${o.right||'<span style="width:40px"></span>'}</div>`;
+const F=(...b)=>`<div class="ft">${b.join('')}</div>`;
+const B=(l,fn,k='p',dis)=>`<button class="btn ${k}" onclick="${fn}" ${dis?'disabled':''}>${l}</button>`;
+const SCR=(h,body,foot='',bg='')=>`<div class="scr">${h}<div class="bd ${bg}">${body}</div>${foot}</div>`;
+const TAB=a=>`<div class="tab">${[['홈','🏠','HOME'],['진료내역','📋','RX-04'],['내 정보','👤','HOME']].map(([l,i,g])=>`<button class="${a===l?'on':''}" onclick="go('${g}')"><span>${i}</span>${l}</button>`).join('')}</div>`;
+const KV=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+const CK=(on,label,fn,more)=>`<div class="ck ${on?'on':''}" onclick="${fn}"><i>${on?'✓':''}</i><span>${label}</span>${more?`<span class="more" onclick="event.stopPropagation();${more}">보기</span>`:''}</div>`;
+const PUSH=(t,b,to)=>`<div class="push" onclick="go('${to}')"><div class="pi">국</div><div style="flex:1"><small>지금</small><b>${t}</b><p>${b}</p></div></div>`;
+const DEMO=(l,fn)=>`<button class="demo" onclick="${fn}">시연 ▶ ${l}</button>`;
+const docCard=(d,i)=>`<div class="card tap" onclick="S.doc=DOCS[${i}];go('TS-07')"><div class="row" style="align-items:flex-start"><div class="av">${d.em}</div><div style="flex:1"><div class="mute">${d.h}</div><div class="t3">${d.n} <span class="mute">${d.sp}</span></div><div style="margin:4px 0" class="row"><span class="stars">★ ${d.star}</span><span class="mute">후기 ${d.rv}</span></div><div class="row" style="gap:4px;flex-wrap:wrap">${d.now?`<span class="tag g">${d.wait?d.wait+'분 내 진료':'지금 진료'}</span>`:'<span class="tag r">진료 종료</span>'}<span class="tag">~${d.end}</span>${d.tags.map(t=>`<span class="tag b">${t}</span>`).join('')}</div></div><span style="color:#fab005">☆</span></div></div>`;
+const phCard=(p,i)=>`<div class="card tap" onclick="S.ph=PHS[${i}];go('RX-08')"><div class="row sb"><div><div class="t3">${p.n}</div><div class="row" style="margin:4px 0"><span class="stars">★ ${p.star}</span><span class="mute">후기 ${p.rv} · ${p.km}km · 도보 ${p.walk}분</span></div><div class="row" style="gap:4px">${p.open?`<span class="tag g">영업 중 ~${p.end}</span>`:'<span class="tag r">영업 종료</span>'}${p.can?'<span class="tag b">조제 가능</span>':''}${p.park?'<span class="tag">주차</span>':''}</div></div><span style="color:#fab005">☆</span></div></div>`;
+const stepper=(i)=>{const L=['수락 대기 중',S.method+' 진료 대기 중','진료 중'];return `<div class="steps">${L.map((_,k)=>`<div class="${k<=i?'on':''}"></div>`).join('')}</div><div class="stepl">${L.map((l,k)=>`<span class="${k===i?'on':''}">${l}</span>`).join('')}</div>`};
+const rxSteps=(i)=>{const L=['처방전 도착','약국 전송','결제','조제','수령'];return `<div class="steps">${L.map((_,k)=>`<div class="${k<=i?'on':''}"></div>`).join('')}</div><div class="stepl">${L.map((l,k)=>`<span class="${k===i?'on':''}">${l}</span>`).join('')}</div>`};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('screen').appendChild(t);setTimeout(()=>t.remove(),1800)}
+function sys(code,name,desc,next){const o=document.createElement('div');o.className='sys';o.innerHTML=`<div class="spin"></div><div class="bx"><b>${code} ${name}</b><p>${desc}</p></div><div class="lb">시스템 처리 · 사용자에게는 로딩으로 보임</div>`;$('screen').appendChild(o);setTimeout(()=>{o.remove();typeof next==='function'?next():go(next)},S.auto?500:1300)}
+let BR=[];
+function branch(code,title,q,opts){if(S.auto){opts[0][2]();return}BR=opts;$('brw').innerHTML=`<div class="k">시연용 분기 선택 · 실제 앱에는 없는 창</div><h4>${code?code+' ':''}${title}</h4><div class="q">${q}</div>${opts.map((o,i)=>`<button class="o ${i===0?'d':''}" onclick="pick(${i})"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}<button class="btn g sm" style="width:100%;margin-top:4px" onclick="$('br').classList.remove('on')">취소</button>`;$('br').classList.add('on')}
+function pick(i){$('br').classList.remove('on');BR[i][2]()}
+function set(k,v){S[k]=v;render()}
+function tg(obj,k){S[obj][k]=!S[obj][k];render()}
+
+/* ================= navigation ================= */
+function go(id){if(S.cur!==id)S.hist.push(S.cur);S.cur=id;render(true)}
+function back(){if(S.hist.length){S.cur=S.hist.pop();render(true)}}
+function restart(){reset();render(true)}
+function jump(id){const p=SC[id].pre;if(p)p();S.hist.push(S.cur);S.cur=id;render(true);closeDrawer()}
+function render(top){const sc=SC[S.cur];let h=sc.over?SC[sc.over].r()+'<div class="dim"></div>'+sc.r():sc.r();$('screen').innerHTML=h;if(top)$('screen').querySelectorAll('.bd').forEach(e=>e.scrollTop=0);$('phone').style.background=sc.dark?'#1b1f24':'#fff';$('phone').style.color=sc.dark?'#fff':'';info();idx()}
+function info(){const sc=SC[S.cur];$('info').innerHTML=`${sc.code?`<span class="code">${sc.code}</span>`:'<span class="code" style="background:#868e96">플로우 박스</span>'}<div class="flow">${FLOW[sc.g]}</div><h2>${sc.t}</h2>${(sc.st||'확정').split(' ').map(s=>`<span class="st ${s}">${s}</span>`).join('')}${sc.kind?`<span class="st">${sc.kind}</span>`:''}<ul>${sc.d.map(x=>`<li>${x}</li>`).join('')}</ul><div class="legend"><div><i style="background:var(--demo)"></i>보라색 버튼·창 = 시연용 (실제 앱에 없음)</div><div><i style="background:#868e96"></i>점선 테두리 = OS·외부 화면</div><div><i style="background:#f8f9fa;border:2px solid #868e96"></i>회색 상자 = 시스템 처리</div></div><div class="note">화면 이름·ID는 플로우 그림(261130)과 기능정의서 v2를 따릅니다. [미결]·[가정]·[내용미결] 표시는 기능정의서의 상태 값이에요. 문구와 레이아웃은 확인용 초안입니다.</div>`}
+const FLOW={5:'⑤ 진료 탐색',6:'⑥ 진료 신청',7:'⑦ 대기 · 진료 · 결제',1:'처방전 ① 처방전 전달 ~ 약국 선택',2:'처방전 ② 처방전 전송 ~ 약 수령'};
+function idx(){let h='';for(const g of [5,6,7,1,2]){h+=`<h3>${FLOW[g]}</h3>`;for(const [id,sc] of Object.entries(SC))if(sc.g===g&&!sc.hide)h+=`<button class="${S.cur===id?'on':''}" onclick="jump('${id}')"><code>${sc.code||'·'}</code><span>${sc.t}</span></button>`}$('idx').innerHTML=h}
+function openDrawer(w){$('stage').classList.add('drawer');$(w==='idx'?'info':'idx').style.display='none';$(w).style.display='block'}
+function closeDrawer(){$('stage').classList.remove('drawer');$('info').style.display='';$('idx').style.display=''}
+
+/* ================= 분기 함수 ================= */
+function pickDept(name){S.dept=name;branch('','주민등록 주소지 · 본인확인','진료과를 고른 뒤 시스템이 확인하는 단계예요.',[
+ ['주소지 등록됨 · 본인확인 완료','TS-02 비대면 진료 대상 판정 → 진료 선택 옵션',()=>sys('TS-02','비대면 진료 대상 판정','EMR 대면 진료 기록 조회(동의한 경우) → 재진 · 초진 지역 · 예외 유형 순서로 판정','TS-03')],
+ ['주민등록 주소지 없음','주소지 등록 안내로 이동',()=>go('ADDR')],
+ ['주소지 있음 · 첫 신청이라 본인확인 필요','HM-02 본인확인 (주민등록번호)',()=>go('HM-02')]])}
+function applyDoc(){const d=S.doc;branch('','신청 전 확인','지금 진료 가능 → 진행 중인 진료 → 다른 시·도 재진 의원 순서로 확인해요.',[
+ ['모두 통과 (같은 시·도)','⑥ 진료 신청 (일반 모드)',()=>{S.mode='일반';go('RC-03')}],
+ ['의사가 지금 진료할 수 없음','진료 종료 · 휴진 → 신청 불가 안내',()=>go('TS-NA')],
+ ['진행 중인 진료 있음','진행 중인 진료 안내 팝업',()=>go('ONGO')],
+ ['다른 시·도 재진 의원','같은 증상 사전 확인',()=>go('SAME')]])}
+function prevDoc(){S.doc=DOCS[0];branch('','기존 의사 신청 전 확인','기존 의사 경로는 진행 중인 진료 → 다른 시·도 재진 의원 순서로 확인해요.',[
+ ['통과 (같은 시·도)','⑥ 진료 신청 (재진 간편 모드)',()=>{S.mode='재진 간편';go('RC-03')}],
+ ['진행 중인 진료 있음','진행 중인 진료 안내 팝업',()=>go('ONGO')],
+ ['다른 시·도 재진 의원','같은 증상 사전 확인',()=>go('SAME')]])}
+function submitApply(){sys('RC-12','신청 요청','의료기관에 신청 정보 전달 · 대기 순번 없음 (진료 순서는 의사가 정함)',()=>{if(S.mode==='간편')return go('WT-01');branch('','고른 시간대 마감?','신청을 보내는 사이 고른 시간이 마감됐는지 확인해요.',[['아니오','⑦ 신청 상태로',()=>go('WT-01')],['예 — 마감됨','신청서로 돌아가 진료 시간 다시 선택',()=>{S.time='';S.open={0:true};go('RC-03');setTimeout(()=>toast('고른 시간이 마감됐어요. 다른 시간을 골라 주세요'),50)}]])})}
+function hospitalResp(){branch('WT-03','의료기관 응답 (시스템)','의사가 재진 여부를 판단해 확정 또는 거절해요. 20분 안에 응답이 없으면 자동 취소돼요.',[
+ ['진료 확정','WT-05 진료 대기 · 진료 연결 알림',()=>go('WT-05')],
+ ['20분 안에 응답 없음','자동 취소 안내',()=>go('AUTO')],
+ ['진료 거절','WT-04 진료 거절 안내',()=>go('WT-04')]])}
+function endCall(){sys('WT-08','진료 결과 수신 · 진료비 자동 결제','진료비 확정 · 처방전 발행 여부 · 요청 서류 수신 → 신청 때 고른 결제수단으로 자동 결제',()=>branch('','결제 성공?','등록한 결제수단으로 진료비를 자동 결제한 결과예요.',[['결제 성공','WT-11 진료 · 결제 완료',()=>go('WT-11')],['결제 실패','WT-10 결제 실패 안내',()=>go('WT-10')]]))}
+function afterCare(){branch('','처방전 있음?','의사가 처방전을 발행했는지에 따라 갈라져요.',[['예','처방전 전송 · 약 수령 흐름으로 (RX-01)',()=>go('RX-01')],['아니오','진료 종료 (처방 없음)',()=>go('END')]])}
+function pickPharmacyStart(){sys('RX-24','처방전 기한 확인','교부일 당일 = 1일차 · 7일 이내인지 판정. 7일 기한이 약국 3일 수신 대기보다 우선',()=>branch('','7일 이내?','처방전 교부일부터 7일이 지났는지 확인해요.',[
+ ['예 · 지난번 약국 없음','RX-07 약국 목록',()=>go('RX-07')],
+ ['예 · 지난번 약국 있음 (재진)','지난번 약국으로 보내기',()=>go('LASTPH')],
+ ['아니오 — 기한 지남','RX-25 기한 만료 안내',()=>go('RX-25')]]))}
+function sendTo(){const p=S.ph;branch('','지금 보낼 수 있는 약국?','운영시간 · 약사 부재 · 임시 휴무를 확인해요.',[
+ [p.open?'예':'예 (시연)','RX-09 결제정보 · 약관 동의',()=>go('RX-09')],
+ ['아니오','처방전 보내기 불가 안내',()=>go('RX-NA')]])}
+function pharmResp(){branch('RX-12','약국 응답 확인 (시스템)','약국 PMS의 수신 · 수락 여부를 조회해요.',[
+ ['약국 수락','RX-14 약제비 확정 → 결제 요청',()=>sys('RX-14','약제비 확정','약국 수락 · 약제비 확정 · 알림 발송','RX-15')],
+ ['20분 무응답','20분 무응답 안내 (자동 취소 없음)',()=>go('RX-NR')],
+ ['3일 안에 수신 안 함','RX-26 약국 미수령 안내',()=>go('RX-26')],
+ ['약국 거절','RX-13 약국 거절 안내',()=>go('RX-13')]])}
+function reassign(){const o=[['아니오 — 첫 지정','① 약국 목록으로 (재지정 · 7일 안)',()=>{S.reassigned=true;go('RX-07');setTimeout(()=>toast('다른 약국을 다시 골라 주세요 (재지정은 1회)'),50)}],['예 — 이미 재지정함','RX-33 조제 불가 안내',()=>go('RX-33')]];if(S.reassigned)o.reverse();branch('','이미 재지정한 처방전?','재지정은 처방전 1건당 1회예요.',o)}
+function payRx(){branch('','결제 성공?','약제비 직접 결제 결과예요.',[['결제 성공','RX-18 결제 완료',()=>go('RX-18')],['결제 실패','RX-17 결제 실패 안내',()=>go('RX-17')]])}
+function guide(){branch('','복약지도 등록됨? [미결]','약사가 복약지도를 등록했는지 확인해요 (형식 · 시점은 유팜 협의 중).',[['예','RX-29 복약지도 보기',()=>go('RX-29')],['아니오','RX-30 복약지도 미등록 안내',()=>go('RX-30')]])}
+
+/* ================= 화면 정의 ================= */
+const SC={
+/* ---------- ⑤ 진료 탐색 ---------- */
+'HOME':{g:5,code:'HM-01',t:'홈 · 진료 대상 선택',d:['홈 맨 위에서 진료 대상을 골라요: 본인(기본) · 등록된 가족','대상을 바꾸면 주소지 · 예외 유형 · 이전에 받은 의사 · 의사 목록이 그 대상 기준으로 바뀌어요','진료과 · 증상 17개 중 하나를 누르면 비대면 진료가 시작돼요 (로그인 필수)'],
+ r:()=>{const w=WHO[S.who];return `<div class="scr"><div class="hd" style="padding:0 20px"><b style="font-size:19px">국민비서</b><span style="font-size:20px">🔔</span></div><div class="bd">
+ <div class="mute">진료받을 사람</div><div class="row" style="margin:8px 0 4px">${WHO.map((x,i)=>`<button class="chip ${S.who===i?'on':''}" onclick="set('who',${i})">${x.n} (${x.r})</button>`).join('')}<button class="chip">+ 가족</button></div>
+ <div class="mute">${w.age} · 주소지 ${w.addr} · 예외 유형 없음</div>
+ <div class="t2">어디가 불편하세요?</div><div class="grid4">${DEPTS.slice(0,11).map(([n,e])=>`<button class="dept" onclick="pickDept('${n}')"><span>${e}</span>${n}</button>`).join('')}<button class="dept" onclick="go('TS-01')"><span>⋯</span>전체 보기</button></div>
+ <div class="t2">이전에 받은 의사</div><div class="hscroll">${DOCS.slice(0,2).map((d,i)=>`<div class="card tap" style="min-width:220px" onclick="S.doc=DOCS[${i}];go('TS-07')"><div class="row"><div class="av" style="width:40px;height:40px;font-size:18px">${d.em}</div><div><div class="t3">${d.n}</div><div class="mute">${d.h}</div></div></div></div>`).join('')}</div>
+ </div>${TAB('홈')}</div>`}},
+'TS-01':{g:5,code:'TS-01',t:'진료과 · 증상 선택',d:['17개 진료과 · 증상','진행 중인 진료가 있어도 탐색은 가능 (신청할 때 막음)','고르면 주소지 → 본인확인 → 비대면 진료 대상 판정으로 이어져요'],
+ r:()=>SCR(H('진료과 · 증상'),`<div class="t1" style="margin-bottom:16px">어떤 진료가 필요하세요?</div><div class="grid4">${DEPTS.map(([n,e])=>`<button class="dept" onclick="pickDept('${n}')"><span>${e}</span>${n}</button>`).join('')}</div>`)},
+'ADDR':{g:5,t:'주소지 등록 안내',d:['주민등록 주소지가 없으면 초진 판정을 할 수 없어 먼저 안내','본인: 내 정보 > 주소관리 · 가족: 내 정보 > 가족관리','등록하면 다시 판정 (주소관리와 같은 화면)','현재 위치와 주소지 시 · 도가 다르면 "초진은 주소지 시 · 도 의원만 가능해요" 안내'],st:'미결',
+ r:()=>SCR(H('주소지 등록'),`<div class="t1">주민등록 주소지를<br>먼저 등록해 주세요</div><p class="sub" style="margin:10px 0 20px">처음 받는 진료(초진)는 주민등록 주소지와 같은 시 · 도의 의원에서만 받을 수 있어요.</p><div class="fld"><label>주민등록 주소지</label><input class="inp" placeholder="도로명, 건물명, 지번으로 검색"></div><div class="banner i">입력한 주소는 내 정보 &gt; 주소관리에 저장돼요.</div>`,F(B('등록하고 계속하기',"sys('TS-02','비대면 진료 대상 판정','주소지 저장 후 다시 판정','TS-03')")))},
+'HM-02':{g:5,code:'HM-02',t:'본인확인 (주민등록번호)',st:'미결',d:['1안: 매번 입력 (뒤 6자리) · 2안: 신분증 등록','고유식별정보 처리 근거 고지','미결: 저장 · 재사용 가능 여부 법무 확인'],
+ r:()=>SCR(H('본인확인'),`<div class="t1">주민등록번호 뒷자리를<br>입력해 주세요</div><p class="sub" style="margin:10px 0 20px">비대면 진료 대상인지 확인하는 데만 써요.</p><div class="row"><input class="inp" value="940512" disabled style="flex:1"><span>-</span><input class="inp" type="password" placeholder="●●●●●●●" maxlength="7" style="flex:1"></div><p class="mute" style="margin-top:14px">고유식별정보는 의료법 · 개인정보 보호법에 따라 처리되며 신청서 임시 저장에 남지 않아요.</p>`,F(B('확인',"sys('TS-02','비대면 진료 대상 판정','EMR 대면 진료 기록 조회(미동의면 초진) → 재진 → 초진 지역 → 예외 유형 순서','TS-03')")))},
+'TS-03':{g:5,code:'TS-03',t:'진료 선택 옵션',d:['대기없이 진료받기 → TS-04 자동 매칭 → 간편 모드 신청서','원하는 의사에게 진료받기 → TS-05 의사 목록','기존 의사에게 진료받기 (최근 1명 · 이력 있을 때만) → 재진 간편 모드','판정 결과에 따라 의사 목록이 초진 같은 시 · 도 / 재진 / 예외 유형 = 전국으로 구성'],
+ r:()=>SCR(H(S.dept),`<div class="t1" style="margin-bottom:18px">어떻게 진료받을까요?</div>
+ <button class="opt" onclick="go('TS-04')"><span class="ic">⚡</span><div><div class="tt">대기없이 진료받기</div><div class="mute">지금 진료 가능한 가까운 의사에게 바로 연결해요</div></div></button>
+ <button class="opt" onclick="go('TS-05')"><span class="ic">🔍</span><div><div class="tt">원하는 의사에게 진료받기</div><div class="mute">의사 목록에서 직접 골라요</div></div></button>
+ <button class="opt" onclick="prevDoc()"><span class="ic">🔁</span><div><div class="tt">기존 의사에게 진료받기</div><div class="mute">최근 진료: 이하늘 · 하늘내과의원 (26.10.14 대면)</div></div></button>`)},
+'TS-04':{g:5,code:'TS-04',t:'자동 매칭 (대기없이 진료받기)',st:'미결',kind:'시스템',d:['지금 진료 가능한 의사 중 주소지 기준 5km → 10km → 같은 시 · 도 순서로 찾기','후기 기준 매칭은 법무 검토 중 (정책 13번)','의사가 없으면 가장 빠른 시작 시각 · 시작 알림 신청','매칭되면 ⑥ 진료 신청 (간편 모드)'],
+ r:()=>SCR(H('대기없이 진료받기'),`<div class="center" style="padding-top:20px"><div class="big">⚡</div><div class="t1">바로 진료할 수 있는<br>의사를 찾았어요</div><p class="mute" style="margin:8px 0 20px">주소지 기준 5km 안 · ${S.dept}</p></div>${docCard(DOCS[1],1).replace('card tap','card')}`,F(B('이 의사에게 신청하기',"S.doc=DOCS[1];S.mode='간편';go('RC-03')")))},
+'TS-05':{g:5,code:'TS-05',t:'의사 목록',d:['표시 대상: 초진 = 주소지와 같은 시 · 도 / 재진 · 예외 유형 = 전국','Chip: 우리동네 병원(기본) · 전문의 · 이전에 받은 의사 · 단골의사','정렬: 기본순(법무 검토) · 거리 · 후기 많은 순 · 대기 짧은 순','위치 권한이 꺼져 있으면 다시 요청 · 미허용이면 주소 기준','결과 없음 → 필터 해제 · 다른 진료과 (‘단골의사’ 칩을 눌러 확인)'],
+ r:()=>{const empty=S.chip==='단골의사';return SCR(H(S.dept),`<div class="hscroll" style="margin-bottom:10px">${['우리동네 병원','전문의','이전에 받은 의사','단골의사'].map(c=>`<button class="chip ${S.chip===c?'on':''}" onclick="set('chip','${c}')">${c}</button>`).join('')}</div>
+ <div class="row sb" style="margin-bottom:12px"><span class="mute">서울특별시 의원 · ${empty?0:DOCS.length}곳</span><select class="mute" style="border:0;background:none" onchange="set('sort',this.value)">${['기본순','거리순','후기 많은 순','대기 짧은 순'].map(s=>`<option ${S.sort===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="banner w row sb"><span>위치 권한이 꺼져 있어 주소지 기준으로 보여드려요</span><button class="tag o" onclick="toast('OS 위치 권한 팝업 (외부)')">켜기</button></div>
+ ${empty?`<div class="center" style="padding:40px 10px"><div class="big">🩺</div><div class="t3">지금 진료 중인 의사가 없어요</div><p class="mute" style="margin:6px 0 18px">필터를 풀거나 다른 진료과를 골라 보세요</p><div class="row">${B('필터 해제',"set('chip','우리동네 병원')",'s')}${B('다른 진료과',"go('TS-01')",'g')}</div></div>`:DOCS.map(docCard).join('')}`)}},
+'TS-07':{g:5,code:'TS-07',t:'의사 상세',d:['의사 · 병원 정보 · 진료과 · 진료시간 · 별점','진료 후기 · 즐겨찾기 · 공유','‘비대면 진료 신청하기’ → 지금 진료 가능 / 진행 중인 진료 / 다른 시 · 도 재진 의원 확인'],
+ r:()=>{const d=S.doc;return SCR(H('',{right:'<span style="width:40px;font-size:18px">☆ ⤴</span>'}),`<div class="row" style="margin-bottom:16px"><div class="av" style="width:72px;height:72px;font-size:34px">${d.em}</div><div><div class="mute">${d.h}</div><div class="t1" style="font-size:20px">${d.n}</div><div class="mute">${d.sp}</div></div></div>
+ <div class="row" style="gap:4px;margin-bottom:16px">${d.now?`<span class="tag g">지금 진료 중</span>`:'<span class="tag r">진료 종료</span>'}${d.tags.map(t=>`<span class="tag b">${t}</span>`).join('')}</div>
+ <div class="card">${KV('비대면 진료시간','평일 09:00 ~ '+d.end)}${KV('진료 방식','화상 (재진은 전화 가능)')}${KV('병원 위치','서울특별시 마포구 · '+d.km+'km')}</div>
+ <div class="t2">진료 후기 <span class="stars">★ ${d.star}</span> <span class="mute">${d.rv}개</span></div>
+ ${['설명을 자세히 해 주셔서 좋았어요.','대기 없이 바로 연결됐어요.'].map(x=>`<div class="card"><div class="mute">김** · 26.11</div><div class="sub" style="margin-top:4px">${x}</div></div>`).join('')}`,F(B('비대면 진료 신청하기','applyDoc()')))}},
+'TS-NA':{g:5,t:'신청 불가 안내',over:'TS-07',kind:'팝업',d:['의사가 진료 종료 · 휴진이면 신청 버튼이 비활성','다음 진료 시작 시각 안내'],
+ r:()=>`<div class="pop"><div class="t3">지금은 진료 시간이 아니에요</div><p class="sub">${S.doc.n} 의사는 오늘 진료를 마쳤어요.<br>다음 진료는 <b>내일 오전 9:00</b>에 시작해요.</p><div class="row">${B('다른 의사 보기',"S.hist.pop();S.cur='TS-05';render(true)",'g')}${B('확인','back()')}</div></div>`},
+'ONGO':{g:5,t:'진행 중인 진료 안내',over:'TS-07',kind:'팝업',d:['신청 ~ 약 수령 완료 전이면 새 신청 불가','진행 중인 진료 보기 → WT-01'],
+ r:()=>`<div class="pop"><div class="t3">진행 중인 진료가 있어요</div><p class="sub">약을 받을 때까지는 새로 신청할 수 없어요.<br>진행 중인 진료를 먼저 확인해 주세요.</p><div class="row">${B('닫기','back()','g')}${B('진행 중인 진료 보기',"go('WT-01')")}</div></div>`},
+'SAME':{g:5,t:'같은 증상 사전 확인',kind:'바텀시트',over:'TS-07',d:['다른 시 · 도 의원에 재진으로 신청할 때 먼저 확인','마지막 대면 진료일 · 상병(EMR) 표시','같은 증상 → 재진으로 신청 진행 (최종 판단은 의사)','다른 증상 → 초진 · 예외 유형 없으면 진료 불가 안내'],
+ r:()=>`<div class="sheet"><div class="grab"></div><div class="bd"><div class="t1" style="font-size:20px">지난번과 같은 증상인가요?</div><p class="sub" style="margin:8px 0 14px">이 의원은 주소지(서울)와 다른 지역이라, 같은 증상일 때만 재진으로 신청할 수 있어요.</p><div class="card" style="background:var(--bg);border:0">${KV('마지막 대면 진료','26.10.14')}${KV('의원','하늘내과의원 (경기)')}${KV('상병','급성 비인두염')}</div></div>${F(B('다른 증상이에요',"go('DENY')",'g'),B('같은 증상이에요',"S.mode='재진 간편';go('RC-03')"))}</div>`},
+'DENY':{g:5,t:'진료 불가 안내',d:['사유: 기록 없음 · 6개월 경과 · 다른 증상 · EMR 미동의 · 다른 시 · 도','대안: 같은 지역 의사 보기 · 병원 가서 진료 받기'],
+ r:()=>SCR(H('진료 불가'),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">이 의원에서는 비대면으로<br>진료받을 수 없어요</div><p class="sub" style="margin-top:10px">다른 증상은 초진이라 주소지(서울특별시)와 같은 지역의 의원에서만 진료받을 수 있어요.</p></div>`,F(B('병원 가서 진료받기',"toast('병원 정보 · 길 찾기로 이동')",'g'),B('같은 지역 의사 보기',"go('TS-05')")))},
+
+/* ---------- ⑥ 진료 신청 ---------- */
+'RC-03':{g:6,code:'RC-03',t:'진료 신청서',d:['RC-01 신청서 모드: 일반(모든 항목) · 간편(진료 시간 없음 · 한 화면) · 재진 간편 [미결] (지난번 내용 미리 채움)','① 진료 시간: 지금 바로(진료 중일 때) · 오늘 20분 간격','② 진료 대상: 홈에서 고른 대상 · 바꾸면 본인확인 · 판정 다시','③ 본인확인 [미결] · ④ 진료 방식: 화상 기본 · 전화는 재진만 · 화상 필수 대상은 전화 불가','⑤ 주요 증상 · 이전 증상 불러오기 · 사진 최대 4장 · ⑥ 서류(기본 접힘 · 필요 없음)'],
+ r:()=>{const w=WHO[S.who],jae=S.mode==='재진 간편',simple=S.mode!=='일반';const secs=[];
+ if(S.mode==='일반')secs.push(['진료 시간',S.time||'선택해 주세요',`<div class="chips">${['지금 바로','14:20','14:40','15:00','15:20','15:40'].map((t,i)=>`<button class="chip ${S.time===t?'on':''} ${i===3?'dis':''}" ${i===3?'':`onclick="set('time','${t}')"`}>${t}</button>`).join('')}</div><p class="mute" style="margin-top:8px">오늘만 신청할 수 있어요 · 마감된 시간은 고를 수 없어요</p>`]);
+ secs.push(['진료 대상',`${w.n} (${w.r})`,`<div class="chips" style="margin-bottom:10px">${WHO.map((x,i)=>`<button class="chip ${S.who===i?'on':''}" onclick="set('who',${i})">${x.n} (${x.r})</button>`).join('')}<button class="chip" onclick="go('FAM')">+ 가족 추가</button></div><div class="mute">주소지 ${w.addr} · 예외 유형 없음 <a style="color:var(--p)">변경</a></div>${w.kid?'<div class="row" style="margin-top:10px"><input class="inp" value="128 cm"><input class="inp" value="26 kg"></div><p class="mute" style="margin-top:4px">고친 값은 이번 신청에만 적용돼요</p>':''}`]);
+ secs.push(['본인확인','완료',`<div class="banner i" style="margin:0">홈에서 확인을 마쳤어요 · ${w.kid?'보호자 진행 · 건강보험 자격 확인':'신분증 확인 완료'} <span class="tag o">미결</span></div>`]);
+ secs.push(['진료 방식',S.method,`<div class="thumbs"><button class="${S.method==='화상'?'on':''}" onclick="set('method','화상')">📹 화상</button><button class="${S.method==='전화'?'on':''}" ${w.kid?'disabled style="opacity:.4"':`onclick="set('method','전화')"`}>📞 전화</button></div><p class="mute" style="margin-top:8px">${w.kid?'만 13세 미만은 화상 진료만 가능해요':'전화 진료는 재진만 가능해요 (초진이면 의사가 거절할 수 있어요)'}</p>`]);
+ secs.push(['주요 증상',jae?'지난번 증상 불러옴':'콧물 · 기침',`<div class="chips" style="margin-bottom:10px">${['콧물','기침','인후통','발열','코막힘'].map((c,i)=>`<button class="chip ${i<2?'on':''}">${c}</button>`).join('')}</div><div class="row sb"><label class="mute">상세 설명 (필수)</label><button class="tag b">${jae?'지난번 증상 (26.10.14)':'이전 증상 불러오기'}</button></div><textarea class="inp" style="margin-top:6px">${jae?'지난번과 같이 콧물과 기침이 있어요. 3일째예요.':'어제부터 콧물이 나고 밤에 기침이 심해요.'}</textarea><div class="fld" style="margin-top:10px"><label>과거력 · 알레르기 · 복용 약 (내 정보에서 미리 채움)</label><input class="inp" value="없음 · 페니실린 알레르기 · 없음"></div><label class="mute">증상 사진 (선택 · 최대 4장)</label><div class="row" style="margin-top:6px"><button class="ph" onclick="go('RC-06')">＋</button></div>`]);
+ if(!simple||jae)secs.push(['서류','필요 없음',`${['진료확인서','진료비 영수증','세부내역서'].map(x=>CK(false,x,'')).join('')}`]);
+ return SCR(H('진료 신청서'),`<div class="row" style="margin-bottom:6px"><span class="tag b">${S.mode} 모드</span><span class="mute">${S.doc.h} · ${S.doc.n}</span></div>${jae?'<div class="banner i">새 증상이거나 다른 진료과면 초진으로 신청돼요.</div>':''}${secs.map((s,i)=>`<div class="sec"><button onclick="S.open[${i}]=!S.open[${i}];render()"><b>${i+1}. ${s[0]}</b><span class="v">${s[1]} ${S.open[i]?'▴':'▾'}</span></button>${S.open[i]?`<div class="in">${s[2]}</div>`:''}</div>`).join('')}`,F(B('다음',"go('RC-09')",'p',S.mode==='일반'&&!S.time)))}},
+'FAM':{g:6,t:'가족 추가',kind:'신청서 위에 뜸',st:'미결',d:['이름 · 주민번호 앞 7자리 · 관계 · 휴대폰번호','만 14세 미만: 법정대리인 동의 · 약관 (요구사항은 13세 미만 — 기준 확인 중)','저장하면 신청서로 돌아오고 입력한 내용은 유지'],
+ r:()=>SCR(H('가족 추가'),`<div class="fld"><label>이름</label><input class="inp" placeholder="이름"></div><div class="fld"><label>주민등록번호 앞 7자리</label><input class="inp" placeholder="000000-0"></div><div class="fld"><label>나와의 관계</label><div class="chips">${['자녀','배우자','부모','기타'].map((c,i)=>`<button class="chip ${i===0?'on':''}">${c}</button>`).join('')}</div></div><div class="fld"><label>휴대폰번호</label><input class="inp" placeholder="010-0000-0000"></div><div class="banner w">만 14세 미만이면 법정대리인(보호자) 동의가 필요해요.</div>${CK(true,'[필수] 가족 위임 확인','')}${CK(true,'[필수] 무단 대리처방 책임 확인','')}`,F(B('저장하고 신청서로',"back();toast('가족을 추가했어요')")))},
+'RC-06':{g:6,code:'RC-06',t:'사진 권한 팝업 (OS)',over:'RC-03',kind:'OS 화면',d:['처음 사진을 첨부할 때 OS 기본 팝업으로 요청','허용 / 허용 안 함'],
+ r:()=>`<div class="os"><span class="os-lb">OS 화면</span><div class="o1"><b>‘국민비서’이(가) 사진에 접근하려고 합니다</b>증상 사진을 첨부하려면 사진 접근 권한이 필요해요.</div><button onclick="back();toast('사진 1장 첨부됨')">전체 접근 허용</button><button onclick="back()">허용 안 함</button></div>`},
+'RC-09':{g:6,code:'RC-09',t:'결제수단 선택',st:'미결',d:['카드 · 간편결제 (최종 구성은 PG 계약)','‘진료가 끝나기 전에는 결제되지 않아요’ 안내','추가 → RC-10 결제수단 등록 (외부 PG)'],
+ r:()=>SCR(H('결제수단'),`<div class="t1" style="font-size:20px">진료비를 결제할<br>수단을 골라 주세요</div><div class="banner i" style="margin:14px 0">진료가 끝나기 전에는 결제되지 않아요. 진료비가 확정되면 자동으로 결제돼요.</div>${['신한카드 ****1234','카카오페이','토스페이'].map(p=>`<div class="card tap row sb" onclick="set('pay','${p}')"><span class="t3">${p}</span><span style="color:var(--p);font-size:20px">${S.pay===p?'●':'○'}</span></div>`).join('')}<button class="card tap" style="width:100%;text-align:left;color:var(--p);font-weight:600" onclick="go('RC-10')">＋ 결제수단 추가</button>`,F(B('다음',"go('RC-11')")))},
+'RC-10':{g:6,code:'RC-10',t:'결제수단 등록 (외부 PG)',kind:'외부 화면',d:['PG 화면에서 카드 등록 · 간편결제 연결','등록이 끝나면 결제수단 선택으로 돌아옴'],
+ r:()=>SCR(H('결제수단 등록'),`<div style="outline:2px dashed #868e96;outline-offset:6px;border-radius:12px;padding:6px"><div class="mute" style="margin-bottom:12px">PG사 화면 (외부)</div><div class="fld"><label>카드번호</label><input class="inp" placeholder="0000-0000-0000-0000"></div><div class="row"><div class="fld" style="flex:1"><label>유효기간</label><input class="inp" placeholder="MM/YY"></div><div class="fld" style="flex:1"><label>비밀번호 앞 2자리</label><input class="inp" placeholder="●●"></div></div></div>`,F(B('등록하기',"back();toast('결제수단을 등록했어요')")))},
+'RC-11':{g:6,code:'RC-11',t:'약관 동의',st:'가정',d:['필수 5종: 민감정보 · 제3자 제공 · 유의사항 · 진료비 자동 결제 + 고유식별정보(주민번호)','하나라도 미동의면 신청 불가 → RC-14 임시 저장','재진(같은 병원 · 같은 증상)은 다시 받지 않음 — 법무 검토'],
+ r:()=>{const L=['[필수] 민감정보(건강정보) 수집 · 이용','[필수] 고유식별정보 처리','[필수] 개인정보 제3자 제공 (의료기관 · 약국)','[필수] 비대면 진료 유의사항 확인','[필수] 진료비 자동 결제'];const all=L.every((_,i)=>S.agree[i]);return SCR(H('약관 동의'),`<div class="t1" style="font-size:20px;margin-bottom:16px">진료 신청을 위해<br>동의가 필요해요</div>${S.mode==='재진 간편'?'<div class="banner i">같은 병원 · 같은 증상 재진이라 지난번 동의가 유지돼요 (가정)</div>':''}${CK(all,'전체 동의',`L5(${!all})`)}${L.map((l,i)=>CK(S.agree[i],l,`tg('agree',${i})`,"toast('약관 전문 보기')")).join('')}`,F(B('나중에 할게요',"go('RC-14')",'g'),B('신청하기','submitApply()','p',!all)))}},
+'RC-14':{g:6,code:'RC-14',t:'신청서 임시 저장',st:'가정',d:['약관 미동의로 멈추거나 나가면 자동 저장 · 7일 보관','주민번호 · 신분증은 저장하지 않음','같은 의사를 다시 고르면 ‘이어서 작성’'],
+ r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">📝</div><div class="t1" style="font-size:20px">작성한 내용을 저장했어요</div><p class="sub" style="margin-top:10px">7일 동안 보관돼요. 같은 의사를 다시 고르면<br>이어서 작성할 수 있어요.</p><p class="mute" style="margin-top:8px">주민등록번호 · 본인확인은 다시 입력해야 해요</p></div>`,F(B('홈으로','restart()','g'),B('이어서 작성',"go('RC-11')")))},
+
+/* ---------- ⑦ 대기 · 진료 · 결제 ---------- */
+'WT-01':{g:7,code:'WT-01',t:'신청 상태',d:['수락 대기 중 → 전화 · 화상 진료 대기 중 → 진료 중','병원 · 의사명 · 신청 정보 · 신청 취소','대기 순서 · 예상 대기 시간은 표시하지 않음','의료기관 응답은 WT-03 (시스템)에서 처리 — 보라색 버튼으로 시연'],
+ r:()=>SCR(H('진료 신청 완료',{noBack:true,right:`<button class="ib" style="font-size:18px" onclick="restart()">✕</button>`}),`<div class="t1" style="font-size:20px">병원에서 신청을<br>확인하고 있어요</div>${stepper(0)}<div class="banner i" style="margin-top:16px">20분 안에 병원이 응답하지 않으면 자동으로 취소돼요. 결제는 되지 않아요.</div><div class="card">${KV('병원',S.doc.h)}${KV('의사',S.doc.n)}${KV('진료 대상',WHO[S.who].n)}${KV('진료 방식',S.method)}${KV('진료 시간',S.mode==='간편'?'지금 바로':S.time||'지금 바로')}</div>${DEMO('병원 응답','hospitalResp()')}`,F(B('신청 취소',"go('WT-02')",'g')))},
+'WT-02':{g:7,code:'WT-02',t:'신청 취소',st:'내용미결',kind:'바텀시트',over:'WT-01',d:['진료에 입장하기 전까지 취소 가능','취소 사유 선택 (선택) · 결제 없음'],
+ r:()=>`<div class="sheet"><div class="grab"></div><div class="bd"><div class="t1" style="font-size:20px">신청을 취소할까요?</div><p class="sub" style="margin:6px 0 10px">결제된 금액은 없어요.</p>${['증상이 나아졌어요','다른 의사에게 받을래요','대기가 길어요','기타'].map((x,i)=>CK(i===0,x,'')).join('')}</div>${F(B('닫기','back()','g'),B('취소하기',"restart();setTimeout(()=>toast('신청을 취소했어요'),50)",'r'))}</div>`},
+'AUTO':{g:7,t:'자동 취소 안내',d:['의사가 20분 안에 응답하지 않으면 자동 취소 (푸시 · 알림톡)','결제 없음 · 다른 의사 선택으로'],
+ r:()=>SCR(H('',{noBack:true}),`${PUSH('진료 신청이 취소됐어요','의사가 응답하지 않아 자동으로 취소됐어요.','AUTO')}<div class="center"><div class="big">⏱️</div><div class="t1" style="font-size:20px">의사가 응답하지 않아<br>신청이 취소됐어요</div><p class="sub" style="margin-top:10px">결제된 금액은 없어요.<br>다른 의사에게 다시 신청해 보세요.</p></div>`,F(B('홈으로','restart()','g'),B('다른 의사 보기',"go('TS-05')")))},
+'WT-04':{g:7,code:'WT-04',t:'진료 거절 안내',d:['사유: 재진 · 지역 · 예외 유형 · 초진 전화 진료 등','결제 없음 · 다른 의사 보기'],
+ r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">🙅</div><div class="t1" style="font-size:20px">병원에서 진료를<br>받을 수 없다고 했어요</div><div class="card" style="text-align:left;margin-top:18px;width:100%"><div class="mute">거절 사유</div><div class="t3" style="margin-top:4px">초진은 전화 진료를 받을 수 없어요</div></div><p class="sub">결제된 금액은 없어요.</p></div>`,F(B('홈으로','restart()','g'),B('다른 의사 보기',"go('TS-05')")))},
+'WT-05':{g:7,code:'WT-05',t:'진료 대기 · 진료 연결 알림',d:['수락하면 진료 대기 안내','시작하면 연결 알림 (푸시 · 알림톡) · ‘진료 입장’','화상: 처음이면 WT-06 권한 · 기기 점검 → WT-07','전화: 병원에서 건 전화 받기 (점검 건너뜀)'],
+ r:()=>SCR(H('진료 대기',{noBack:true}),`${PUSH('곧 진료가 시작돼요',S.doc.n+' 의사가 진료를 시작해요. 입장해 주세요.','WT-05')}<div class="t1" style="font-size:20px">진료가 확정됐어요</div>${stepper(1)}<div class="card" style="margin-top:16px">${KV('병원',S.doc.h)}${KV('의사',S.doc.n)}${KV('진료 방식',S.method)}</div>${S.method==='전화'?'<div class="banner i">병원에서 전화를 걸어요. 전화를 받을 수 있게 준비해 주세요.</div>':''}`,F(S.method==='화상'?B('진료 입장',"go('WT-06')"):B('전화 받기 (시연)',"go('WT-07P')")))},
+'WT-06':{g:7,code:'WT-06',t:'카메라 · 마이크 권한 · 기기 점검',kind:'OS 화면 포함',d:['화상 진료만 · 처음 1회 OS 권한 팝업','허용하지 않으면 화상 진료에 꼭 필요함을 안내','카메라 · 마이크 · 네트워크 점검'],
+ r:()=>SCR(H('기기 점검'),`<div class="t1" style="font-size:20px;margin-bottom:16px">진료 전에 기기를<br>확인할게요</div>${[['📷','카메라','정상'],['🎙️','마이크','정상'],['📶','네트워크','양호']].map(x=>`<div class="card row sb"><span class="row"><span style="font-size:22px">${x[0]}</span><span class="t3">${x[1]}</span></span><span class="tag g">${x[2]}</span></div>`).join('')}<div class="os" style="top:58%"><span class="os-lb">OS 화면 · 처음 1회</span><div class="o1"><b>‘국민비서’이(가) 카메라에 접근하려고 합니다</b>화상 진료에 필요해요.</div><button onclick="this.closest('.os').remove()">허용</button><button onclick="this.closest('.os').remove();toast('화상 진료에는 카메라 권한이 꼭 필요해요')">허용 안 함</button></div>`,F(B('진료 입장',"go('WT-07')")))},
+'WT-07':{g:7,code:'WT-07',t:'진료 (화상)',dark:true,st:'미결',d:['의사 화면 · 내 화면 · 음소거 · 카메라 전환 · 연결 상태 · 진료 종료','화상 → 전화 전환은 의사가 결정','연결 끊김 · 미입장 대응은 아직 없음 (미결)'],
+ r:()=>`<div class="vid"><div class="top2"><span>● 진료 중 04:12</span><span>📶 양호</span></div><div class="doc"><div class="fc">${S.doc.em}</div><div>${S.doc.n} · ${S.doc.h}</div></div><div class="me">🙂</div><div class="ctl"><button>🎙️</button><button>🔄</button><button class="end" onclick="endCall()">✆</button></div></div>${DEMO('의사가 진료 종료','endCall()')}`},
+'WT-07P':{g:7,t:'진료 (전화)',dark:true,kind:'OS 화면',d:['재진 + 의사 판단일 때만','병원에서 건 전화를 받음 · 기기 점검 · 카메라 권한 건너뜀','전화로 진료한 사유는 의사랑 진료기록부에 기록'],
+ r:()=>`<div class="vid" style="outline:2px dashed #868e96;outline-offset:-8px"><div class="doc"><div class="mute" style="color:#adb5bd">OS 전화 화면</div><div class="fc">📞</div><div style="font-size:22px">${S.doc.h}</div><div style="color:#adb5bd">02-000-0000 · 통화 중 03:20</div></div><div class="ctl"><button class="end" onclick="endCall()">✆</button></div></div>${DEMO('통화 종료','endCall()')}`},
+'WT-10':{g:7,code:'WT-10',t:'결제 실패 안내',st:'내용미결',d:['실패 사유 6종 · 결제수단 변경 · 다시 결제','결제가 끝날 때까지 처방전 보류 (법무 확인)'],
+ r:()=>SCR(H('결제 실패',{noBack:true}),`<div class="center" style="flex:none;padding:20px 0"><div class="big">⚠️</div><div class="t1" style="font-size:20px">진료비 결제에 실패했어요</div></div><div class="card">${KV('진료비','6,900원')}${KV('결제수단',S.pay)}${KV('실패 사유','카드 한도 초과')}</div><div class="banner w">결제가 끝나면 처방전을 받을 수 있어요.</div>`,F(B('결제수단 변경',"go('RC-09')",'g'),B('다시 결제','endCall()')))},
+'WT-11':{g:7,code:'WT-11',t:'진료 · 결제 완료',d:['결제 알림 · 영수증 · 진료 요약','요청 서류는 진료내역에서 확인','후기 → 진료 후기 작성 [내용미결]'],
+ r:()=>SCR(H('진료 완료',{noBack:true}),`${PUSH('진료비 6,900원이 결제됐어요','영수증을 확인해 보세요.','WT-11')}<div class="t1" style="font-size:20px;margin-top:6px">진료가 끝났어요</div><div class="card" style="margin-top:14px">${KV('병원 · 의사',S.doc.h+' · '+S.doc.n)}${KV('진료 방식',S.method)}${KV('진료비','6,900원')}${KV('결제수단',S.pay)}<div class="hr"></div><button class="tag b" onclick="toast('영수증 (PDF)')">영수증 보기</button></div><div class="card"><div class="mute">진료 요약</div><div class="sub" style="margin-top:4px">급성 비인두염 · 처방전 발행됨</div></div><button class="card tap" style="width:100%;text-align:left" onclick="go('REVIEW')"><div class="t3">진료는 어떠셨나요?</div><div class="mute">후기를 남겨 주세요 ›</div></button>`,F(B('다음','afterCare()')))},
+'REVIEW':{g:7,t:'진료 후기 작성',st:'내용미결',d:['의사 · 병원 평가 (긍정 / 부정) · 선택 항목 · 자유 리뷰','건너뛰기 가능','치료 · 약 효과 내용 금지 · 부적절한 후기는 AI 검수로 삭제'],
+ r:()=>SCR(H('진료 후기'),`<div class="t3">의사는 어땠나요?</div><div class="thumbs" style="margin:8px 0 18px"><button class="on">👍 좋았어요</button><button>👎 아쉬워요</button></div><div class="t3">병원은 어땠나요?</div><div class="thumbs" style="margin:8px 0 18px"><button class="on">👍 좋았어요</button><button>👎 아쉬워요</button></div><div class="chips" style="margin-bottom:12px">${['예약 시간','친절','설명','아쉬운 점'].map((c,i)=>`<button class="chip ${i<3?'on':''}">${c}</button>`).join('')}</div><textarea class="inp" placeholder="자유롭게 남겨 주세요"></textarea><p class="mute" style="margin-top:8px">치료 · 약 효과에 대한 내용은 쓸 수 없고, 부적절한 후기는 삭제될 수 있어요.</p>`,F(B('건너뛰기','back()','g'),B('후기 남기기',"back();toast('후기를 남겼어요')")))},
+'END':{g:7,t:'진료 종료 (처방 없음)',d:['처방전이 없으면 진료는 여기서 끝','진료내역에서 서류 · 영수증 확인'],
+ r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">✅</div><div class="t1" style="font-size:20px">진료가 모두 끝났어요</div><p class="sub" style="margin-top:10px">이번 진료는 처방전이 없어요.<br>진료내역에서 영수증과 서류를 볼 수 있어요.</p></div>`,F(B('처음부터','restart()')))},
+
+/* ---------- 처방전 ① ---------- */
+'RX-01':{g:1,code:'RX-01',t:'처방전 발행 확인 · 알림',kind:'시스템 + 푸시',d:['의사가 처방전을 발행했는지 조회','약국 선택 요청 알림 (푸시 · 알림톡)','진료비 결제가 끝난 뒤에만 진행 (미결: 법무 확인)'],dark:true,
+ r:()=>`<div class="lock"><div style="font-size:15px">12월 4일 금요일</div><div class="tm">14:52</div>${PUSH('처방전이 도착했어요','약을 받을 약국을 골라 주세요. 교부일부터 7일 안에 보내야 해요.','RX-04').replace('class="push"','class="push" style="top:190px"')}</div>`},
+'RX-04':{g:1,code:'RX-04',t:'처방전 있는 진료내역',d:['처방전 도착 · 진료비 결제 금액 · 진행 단계','약국 선택하기 · 처방전 보기 · 세부 결제내역','받은 진료 서류 · 병원 정보 · 병원 전화'],
+ r:()=>`<div class="scr">${H('진료내역')}<div class="bd g"><div class="card"><div class="row sb"><span class="t3">${S.doc.h}</span><span class="tag b">약 조제 전</span></div><div class="mute" style="margin-top:4px">${S.doc.n} · 감기·비염 · ${WHO[S.who].n}(${WHO[S.who].r})</div>${rxSteps(0)}</div><div class="card"><div class="banner i" style="margin:0 0 12px">처방전이 도착했어요. 7일 안에 약국으로 보내 주세요.</div><div class="row">${B('처방전 보기',"go('RX-05')",'g')}${B('약국 선택하기','pickPharmacyStart()')}</div></div><div class="card">${KV('진료비 결제','6,900원')}${KV('서류 발급비','0원')}${KV('결제 일시','26.12.04 14:50')}<button class="tag b" style="margin-top:6px">세부 결제내역</button></div><div class="card row sb"><span class="t3">병원 정보</span><span class="row"><button class="tag">전화</button><button class="tag" onclick="go('TS-07')">의사 상세 ›</button></span></div></div>${TAB('진료내역')}</div>`},
+'RX-05':{g:1,code:'RX-05',t:'처방전 보기',d:['워터마크가 씌워진 처방전','화면 캡처 제한 (OS 허용 범위) — 결정 필요','원본 다운로드 · 공유 버튼 없음'],
+ r:()=>SCR(H('처방전'),`<div class="rx"><div class="wm">${'국민비서 열람용 '.repeat(40)}</div><b style="font-size:15px">처 방 전</b><span class="mute" style="float:right">교부 26.12.04 · 7일 이내</span><table><tr><th>환자</th><td>${WHO[S.who].n}</td><th>의료기관</th><td>${S.doc.h}</td></tr><tr><th>상병</th><td colspan="3">J00 급성 비인두염</td></tr></table><table><tr><th>약 이름</th><th>1회</th><th>횟수</th><th>일수</th></tr><tr><td>예시약A정</td><td>1</td><td>3</td><td>3</td></tr><tr><td>예시약B캡슐</td><td>1</td><td>3</td><td>3</td></tr><tr><td>예시시럽C</td><td>10mL</td><td>3</td><td>3</td></tr></table></div><p class="mute" style="margin-top:10px">열람용이에요. 캡처 · 다운로드 · 공유는 할 수 없어요.</p>`)},
+'RX-25':{g:1,code:'RX-25',t:'기한 만료 안내',d:['교부일부터 7일이 지나면 약국에 보낼 수 없음','약이 필요하면 다시 진료 신청 · 의료기관 문의'],
+ r:()=>SCR(H(''),`<div class="center"><div class="big">📅</div><div class="t1" style="font-size:20px">처방전 기한이 지났어요</div><p class="sub" style="margin-top:10px">교부일(11.26)부터 7일이 지나 약국으로 보낼 수 없어요.<br>약이 필요하면 다시 진료를 신청하거나 의료기관에 문의해 주세요.</p></div>`,F(B('처방 내역',"go('RX-04')",'g'),B('다시 진료 신청',"go('TS-03')")))},
+'LASTPH':{g:1,t:'지난번 약국으로 보내기',d:['재진이면 지난번에 처방전을 보낸 약국 표시','지금 영업 중인지 확인 · 약사 부재 · 임시 휴무면 보낼 수 없음 → 약국 목록','영업 중이면 바로 ② 처방전 전송 (RX-09)'],
+ r:()=>SCR(H('약국 선택'),`<div class="t1" style="font-size:20px;margin-bottom:14px">지난번 약국으로<br>보낼까요?</div>${phCard(PHS[0],0).replace('card tap','card').replace(/onclick="[^"]*"/,'')}<div class="banner i">지난번(26.10.14)에 처방전을 보낸 약국이에요. 지금 영업 중이에요.</div>`,F(B('다른 약국 고르기',"go('RX-07')",'g'),B('이 약국으로 보내기',"S.ph=PHS[0];go('RX-09')")))},
+'RX-07':{g:1,code:'RX-07',t:'약국 목록 (지도 / 목록)',st:'미결',d:['유팜 쓰는 약국만 표시 (모바일 팩스 없음) — 특정 약국 유도 검토 중','정렬: 가까운 순 · Chip: 영업 중 · 주차 가능 · 조제 가능 [미결]','약국 카드: 별점 · 후기 · 영업 중 · 거리 · 도보 N분 · 즐겨찾기','위치 권한 꺼짐 → 요청 · 미허용이면 주소 기준 · 결과 없음 → 필터 해제'],
+ r:()=>{const L=PHS.filter(p=>S.phChip==='영업 중'?p.open:S.phChip==='주차 가능'?p.park:S.phChip==='조제 가능'?p.can:true);return SCR(H('약국 선택',{right:`<button class="tag" style="margin-right:8px" onclick="set('view','${S.view==='목록'?'지도':'목록'}')">${S.view==='목록'?'지도':'목록'}</button>`}),`${S.reassigned?'<div class="banner w">다시 지정하는 약국이에요. 재지정은 1회만 할 수 있어요.</div>':''}<div class="hscroll" style="margin-bottom:12px">${['영업 중','주차 가능','조제 가능'].map(c=>`<button class="chip ${S.phChip===c?'on':''}" onclick="set('phChip',S.phChip==='${c}'?'':'${c}')">${c}</button>`).join('')}</div>${S.view==='지도'?`<div class="map"><div class="road" style="left:0;right:0;top:55%;height:12px"></div><div class="road" style="top:0;bottom:0;left:48%;width:12px"></div><div class="me-dot" style="left:46%;top:50%"></div>${L.map(p=>`<div class="pin ${p.open?'':'off'}" style="left:${p.x}%;top:${p.y}%" onclick="S.ph=PHS[${PHS.indexOf(p)}];go('RX-08')">${p.n}</div>`).join('')}</div>`:''}<div class="mute" style="margin-bottom:8px">가까운 순 · ${L.length}곳 · 모두 처방전을 바로 받을 수 있어요</div>${L.map(p=>phCard(p,PHS.indexOf(p))).join('')||`<div class="center"><div class="t3">조건에 맞는 약국이 없어요</div><div style="margin-top:12px">${B('필터 해제',"set('phChip','')",'s')}</div></div>`}`)}},
+'RX-08':{g:1,code:'RX-08',t:'약국 상세 (바텀시트)',over:'RX-07',kind:'바텀시트',st:'미결',d:['영업 상태 · 영업 종료 시각 · 거리 · 주차','처방약 안내 [미결]: 조제 기록 있음 / 없으면 약사가 재고 확인','방문 후기 · 길 찾기 · 전화 (외부 앱)','‘이 약국으로 처방전 보내기’ → 지금 보낼 수 있는지 확인'],
+ r:()=>{const p=S.ph;return `<div class="sheet"><div class="grab"></div><div class="bd"><div class="row sb"><div class="t1" style="font-size:20px">${p.n}</div><span style="color:#fab005;font-size:20px">☆</span></div><div class="row" style="gap:4px;margin:6px 0 12px">${p.open?`<span class="tag g">영업 중 ~${p.end}</span>`:'<span class="tag r">영업 종료</span>'}<span class="tag">${p.km}km · 도보 ${p.walk}분</span>${p.park?'<span class="tag">주차</span>':''}</div><div class="banner ${p.can?'i':'w'}">${p.can?'이 처방약을 조제한 기록이 있는 약국이에요.':'조제 기록이 없어요. 접수하면 약사가 재고를 확인해요.'} <span class="tag o">미결</span></div><div class="row" style="margin-bottom:12px">${B('🗺 길 찾기',"toast('지도 앱으로 이동 (외부)')",'g')}${B('📞 전화',"toast('전화 앱으로 이동 (외부)')",'g')}</div><div class="t3">방문 후기 <span class="stars">★ ${p.star}</span> <span class="mute">${p.rv}</span></div><div class="sub" style="margin-top:6px">설명을 친절하게 해 주셨어요. · 박**</div></div>${F(B('이 약국으로 처방전 보내기','sendTo()'))}</div>`}},
+'RX-NA':{g:1,t:'처방전 보내기 불가',over:'RX-07',kind:'팝업',d:['운영시간 아님 · 약사 부재 · 임시 휴무','버튼 비활성 · 사유 안내'],
+ r:()=>`<div class="pop"><div class="t3">지금은 처방전을 보낼 수 없어요</div><p class="sub">${S.ph.n}은(는) 지금 약사가 자리에 없어요.<br>다른 약국을 골라 주세요.</p><div class="row">${B('다른 약국 보기',"S.hist.pop();S.cur='RX-07';render(true)")}</div></div>`},
+
+/* ---------- 처방전 ② ---------- */
+'RX-09':{g:2,code:'RX-09',t:'결제정보 · 약관 동의 (결제 전)',d:['약국 이름 · 연락처 · 주소','결제수단: 카드 · 간편결제 · 결제수단 등록 (RX-37)','[필수] 약제비 결제 · 대체조제 · 진료 요청사항 제3자 제공 (약국명 표시)','약관 상세 → RX-34 ~ 36'],
+ r:()=>{const L=['[필수] 약제비 결제 동의','[필수] 대체조제 동의',`[필수] 진료 요청사항 제3자 제공 동의 (${S.ph.n})`];const all=L.every((_,i)=>S.agree2[i]);return SCR(H('처방전 보내기'),`<div class="card">${KV('약국',S.ph.n)}${KV('연락처','02-000-0000')}${KV('주소','서울특별시 마포구 OO로 12')}</div><div class="t2">약제비 결제수단</div><div class="card tap row sb" onclick="go('RX-37')"><span class="t3">${S.pay}</span><span class="mute">변경 ›</span></div><p class="mute">약국이 약값을 확정하면 직접 결제해요 (자동 결제 아님).</p><div class="t2">약관 동의</div>${CK(all,'전체 동의',`L3(${!all})`)}${L.map((l,i)=>CK(S.agree2[i],l,`tg('agree2',${i})`,"go('RX-34')")).join('')}`,F(B('처방전 보내기',"sys('RX-10','처방전 전송 · 조제 요청','유팜(약국 PMS)으로 전송 · 전송한 처방전은 ‘전송됨’으로 잠금 (중복 조제 방지)','RX-11')",'p',!all)))}},
+'RX-37':{g:2,code:'RX-37',t:'결제수단 등록',d:['카드 · 간편결제 등록 / 변경','카드사별 무이자 할부 안내'],
+ r:()=>SCR(H('결제수단'),`${['신한카드 ****1234','카카오페이','토스페이'].map(p=>`<div class="card tap row sb" onclick="S.pay='${p}';back()"><span class="t3">${p}</span><span style="color:var(--p);font-size:20px">${S.pay===p?'●':'○'}</span></div>`).join('')}<button class="card tap" style="width:100%;text-align:left;color:var(--p);font-weight:600" onclick="go('RC-10')">＋ 결제수단 추가</button><div class="banner i">카드사별 무이자 할부 안내 ›</div>`)},
+'RX-34':{g:2,code:'RX-34~36',t:'약관 상세',d:['약관 전문 보기 · 확인하면 RX-09로 돌아감'],
+ r:()=>SCR(H('약관 상세'),`<div class="t3" style="margin-bottom:10px">진료 요청사항 제3자 제공 동의</div><div class="card">${KV('제공받는 자',S.ph.n)}${KV('제공 항목','처방전 · 증상분류')}${KV('제공 목적','처방약 조제')}${KV('보유 기간','조제 완료 후 법정 기간')}</div><p class="mute">문구는 법무 확인 중인 초안이에요.</p>`,F(B('확인','back()')))},
+'RX-11':{g:2,code:'RX-11',t:'수령 가이드',d:['처방전 전송 완료 · 약국 수신 대기','약국 위치 · 영업시간 · 방문 수령 안내','약국 응답은 RX-12 (시스템) — 보라색 버튼으로 시연'],
+ r:()=>SCR(H('약 받기',{noBack:true}),`<div class="t1" style="font-size:20px">${S.ph.n}에<br>처방전을 보냈어요</div>${rxSteps(1)}<div class="banner i" style="margin-top:16px">약국이 처방전을 확인하면 약값을 알려드려요. 결제 후 조제가 시작돼요.</div><div class="card">${KV('약국',S.ph.n)}${KV('영업시간','~'+S.ph.end)}${KV('받는 방법','약국 방문 수령')}<div class="row" style="margin-top:8px"><button class="tag">길 찾기</button><button class="tag">전화</button></div></div>${DEMO('약국 응답','pharmResp()')}`)},
+'RX-NR':{g:2,t:'20분 무응답 안내',d:['약국이 아직 응답하지 않았어요 (푸시 · 알림톡)','자동 취소 없음 · 기다리면 3일 수신 대기 계속','원하면 전송 취소 → 다른 약국 (재지정 1회)'],
+ r:()=>SCR(H(''),`${PUSH('약국이 아직 응답하지 않았어요','기다리거나 다른 약국을 고를 수 있어요.','RX-NR')}<div class="center"><div class="big">⏳</div><div class="t1" style="font-size:20px">${S.ph.n}이 아직<br>응답하지 않았어요</div><p class="sub" style="margin-top:10px">기다리면 약국이 3일 동안 받을 수 있어요.<br>다른 약국으로 바꾸려면 전송을 취소해 주세요 (1회).</p></div>`,F(B('전송 취소',"reassign()",'g'),B('기다릴게요',"go('RX-11')")))},
+'RX-26':{g:2,code:'RX-26',t:'약국 미수령 안내',st:'미결',d:['3일 안에 처방전을 받지 않음','작성일부터 7일 안에 다른 약국 다시 선택','공단 전달시스템 개통 후 범위 (최대 9-4 · 9-5)'],
+ r:()=>SCR(H(''),`<div class="center"><div class="big">📭</div><div class="t1" style="font-size:20px">약국이 3일 안에<br>처방전을 받지 않았어요</div><p class="sub" style="margin-top:10px">교부일부터 7일 안에 다른 약국을 다시 골라 주세요.</p></div>`,F(B('다른 약국 고르기','reassign()')))},
+'RX-13':{g:2,code:'RX-13',t:'약국 거절 안내',st:'내용미결',d:['거절 사유: 재고 없음 · 영업 종료 임박 · 처방 확인 필요 등','다른 약국 선택 = 재지정 1회'],
+ r:()=>SCR(H(''),`<div class="center"><div class="big">🚫</div><div class="t1" style="font-size:20px">약국이 조제할 수 없다고 했어요</div><div class="card" style="text-align:left;margin-top:18px;width:100%"><div class="mute">사유</div><div class="t3" style="margin-top:4px">처방약 재고가 없어요</div></div></div>`,F(B('다른 약국 고르기','reassign()')))},
+'RX-33':{g:2,code:'RX-33',t:'조제 불가 안내',d:['이미 재지정한 처방전','다른 약국에 보낼 수 없음 → 다시 진료 신청 · 의료기관에 재발급 문의'],
+ r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">❌</div><div class="t1" style="font-size:20px">이 처방전은 다른 약국에<br>보낼 수 없어요</div><p class="sub" style="margin-top:10px">약국은 한 번만 다시 고를 수 있어요.<br>다시 진료를 신청하거나 의료기관에 재발급을 문의해 주세요.</p></div>`,F(B('홈으로','restart()','g'),B('병원에 전화',"toast('전화 앱으로 이동 (외부)')")))},
+'RX-15':{g:2,code:'RX-15',t:'약국 수락 · 결제 요청 알림',d:['약 가격(본인부담금) 안내 (푸시 · 알림톡)','약제비 결제하기 · 약국 정보 보기'],
+ r:()=>SCR(H('약 받기',{noBack:true}),`${PUSH('약국이 처방전을 받았어요','약값 5,300원을 결제하면 조제가 시작돼요.','RX-15')}<div class="t1" style="font-size:20px;margin-top:6px">약값을 결제해 주세요</div>${rxSteps(2)}<div class="card" style="margin-top:16px">${KV('약국',S.ph.n)}${KV('약값 (본인부담금)','5,300원')}</div>`,F(B('약국 정보',"go('RX-08')",'g'),B('약제비 결제하기',"go('RX-16')")))},
+'RX-16':{g:2,code:'RX-16',t:'약제비 직접 결제',d:['약 가격 · 결제수단 확인 → 결제하기','결제 기한 없음 (처방전 유효기간 안에서)'],
+ r:()=>SCR(H('약제비 결제'),`<div class="mute">${S.ph.n}</div><div class="t1" style="margin:4px 0 18px">5,300원</div><div class="card">${KV('약값 (본인부담금)','5,300원')}${KV('결제수단',S.pay)}</div><button class="card tap row sb" style="width:100%" onclick="go('RX-37')"><span class="t3">결제수단 변경</span><span class="mute">›</span></button>`,F(B('5,300원 결제하기','payRx()')))},
+'RX-17':{g:2,code:'RX-17',t:'결제 실패 안내',st:'내용미결',d:['실패 사유 8종 (잔액 · 한도 · 카드 · 간편결제 · 승인 거절 · 점검 · 인증 · 중단)','결제수단 변경 · 다시 결제'],
+ r:()=>SCR(H('결제 실패'),`<div class="center" style="flex:none;padding:20px 0"><div class="big">⚠️</div><div class="t1" style="font-size:20px">약제비 결제에 실패했어요</div></div><div class="card">${KV('실패 사유','카드 승인 거절')}${KV('결제수단',S.pay)}</div>`,F(B('결제수단 변경',"go('RX-37')",'g'),B('다시 결제',"go('RX-16')")))},
+'RX-18':{g:2,code:'RX-18',t:'결제 완료 · 내역',d:['결제 완료 알림 · 영수증 · 조제 시작 안내','대체조제가 있으면 약국 정보에 표시','결제 내역 보기 → RX-41'],
+ r:()=>SCR(H('결제 완료',{noBack:true}),`<div class="center" style="flex:none;padding:16px 0"><div class="big">💊</div><div class="t1" style="font-size:20px">결제가 끝났어요<br>조제를 시작해요</div></div>${rxSteps(3)}<div class="card" style="margin-top:16px">${KV('약국',S.ph.n)}${KV('결제 금액','5,300원')}<button class="tag b" style="margin-top:6px" onclick="go('RX-41')">결제 내역 보기</button></div><div class="banner i">대체조제가 있으면 여기에서 알려드려요.</div>${DEMO('약국 조제 완료',"sys('RX-19','약 조제','약국 조제 · 조제 완료 등록 · 알림 발송','RX-20')")}`)},
+'RX-41':{g:2,code:'RX-41',t:'약제비 결제 내역 상세',d:['약 가격 · 결제수단 · 결제 일시 · 영수증'],
+ r:()=>SCR(H('결제 내역'),`<div class="card">${KV('약국',S.ph.n)}${KV('약 가격','5,300원')}${KV('결제수단',S.pay)}${KV('결제 일시','26.12.04 15:10')}</div>`,F(B('영수증 보기',"toast('영수증 (PDF)')",'s')))},
+'RX-20':{g:2,code:'RX-20',t:'조제 완료 · 방문 수령 안내',d:['‘약국에 방문해 받아 주세요’ (푸시 · 알림톡)','약국 정보 보기 · 방문 수령만 (배송 없음)'],
+ r:()=>SCR(H('약 받기',{noBack:true}),`${PUSH('약이 준비됐어요',S.ph.n+'에 방문해 받아 주세요.','RX-20')}<div class="t1" style="font-size:20px;margin-top:6px">약이 준비됐어요<br>약국에 방문해 주세요</div>${rxSteps(3)}<div class="card" style="margin-top:16px">${KV('약국',S.ph.n)}${KV('영업시간','~'+S.ph.end)}${KV('거리',S.ph.km+'km · 도보 '+S.ph.walk+'분')}<div class="row" style="margin-top:8px"><button class="tag">길 찾기</button><button class="tag">전화</button></div></div><p class="mute">배송은 하지 않아요. 약국에서 직접 받아 주세요.</p>${DEMO('약 수령',"sys('RX-22','수령 완료 처리','약국이 수령 완료 등록 · 알림 발송','RX-23')")}`)},
+'RX-23':{g:2,code:'RX-23',t:'약 수령 완료 알림',d:['수령 완료 · 복약 안내 (푸시 · 알림톡)','복약 정보 보기 · 약국 후기 작성 [내용미결]'],
+ r:()=>SCR(H('약 받기',{noBack:true}),`${PUSH('약을 받았어요','복약 안내를 확인해 보세요.','RX-23')}<div class="center" style="flex:none;padding:16px 0"><div class="big">🎉</div><div class="t1" style="font-size:20px">약을 받았어요</div></div>${rxSteps(4)}<button class="card tap" style="width:100%;text-align:left;margin-top:16px" onclick="go('PHREV')"><div class="t3">${S.ph.n}은 어떠셨나요?</div><div class="mute">약국 후기를 남겨 주세요 ›</div></button>`,F(B('복약 정보 보기','guide()')))},
+'PHREV':{g:2,t:'약국 후기 작성',st:'내용미결',d:['약국 평가 · 별점 · 선택 항목 · 자유 리뷰','약 효과 내용 금지 · AI 검수 · 건너뛰기 가능'],
+ r:()=>SCR(H('약국 후기'),`<div class="t3">${S.ph.n}</div><div style="font-size:30px;color:#fab005;margin:10px 0">★★★★★</div><div class="chips" style="margin-bottom:12px">${['친절해요','설명이 자세해요','빨라요','주차 편해요'].map((c,i)=>`<button class="chip ${i<2?'on':''}">${c}</button>`).join('')}</div><textarea class="inp" placeholder="자유롭게 남겨 주세요"></textarea><p class="mute" style="margin-top:8px">약 효과에 대한 내용은 쓸 수 없어요.</p>`,F(B('건너뛰기','back()','g'),B('후기 남기기',"back();toast('후기를 남겼어요')")))},
+'RX-29':{g:2,code:'RX-29',t:'복약지도 보기',st:'미결',d:['유팜에서 받은 복약 안내','형식 · 시점은 유팜 협의 중 (최대 스펙 10-2)'],
+ r:()=>SCR(H('복약 안내'),`<div class="mute">${S.ph.n} · 26.12.04</div>${[['예시약A정','하루 3번 · 식후 30분','졸릴 수 있어요'],['예시약B캡슐','하루 3번 · 식후 30분','물과 함께 드세요'],['예시시럽C','하루 3번 · 10mL','흔들어서 드세요']].map(x=>`<div class="card" style="margin-top:10px"><div class="t3">${x[0]}</div><div class="sub">${x[1]}</div><div class="mute">${x[2]}</div></div>`).join('')}`,F(B('완료',"go('DONE')")))},
+'RX-30':{g:2,code:'RX-30',t:'복약지도 미등록 안내',st:'미결',d:['아직 등록되지 않았어요','등록되면 같은 화면에서 확인'],
+ r:()=>SCR(H('복약 안내'),`<div class="center"><div class="big">🗒️</div><div class="t1" style="font-size:20px">복약 안내가 아직<br>등록되지 않았어요</div><p class="sub" style="margin-top:10px">약사가 등록하면 이 화면에서 볼 수 있어요.</p></div>`,F(B('확인',"go('DONE')")))},
+'DONE':{g:2,t:'약 수령 완료',d:['처방전 전송 · 약 수령 흐름의 끝','진료내역 · 처방 내역에서 다시 볼 수 있음'],
+ r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">✅</div><div class="t1" style="font-size:20px">진료부터 약 수령까지<br>모두 끝났어요</div><p class="sub" style="margin-top:10px">진료내역과 처방 내역에서 언제든 다시 볼 수 있어요.</p></div>`,F(B('처음부터','restart()')))},
+};
+function L5(v){for(let i=0;i<5;i++)S.agree[i]=v;render()}
+function L3(v){for(let i=0;i<3;i++)S.agree2[i]=v;render()}
+/* jump 시 맥락 보정 */
+SC['RC-03'].pre=()=>{S.mode=S.mode||'일반'};
+SC['WT-07P'].pre=()=>{S.method='전화'};
+SC['WT-07'].pre=()=>{S.method='화상'};
+
+reset();render(true);
+</script>
+</body>
+</html>
