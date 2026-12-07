@@ -415,7 +415,8 @@ function go(id){if(S.cur!==id)S.hist.push(S.cur);S.cur=id;render(true)}
 function back(){if(S.hist.length){S.cur=S.hist.pop();render(true)}}
 function restart(){reset();resetP();render(true)}
 function jump(id){const p=SC[id].pre;if(p)p();S.hist.push(S.cur);S.cur=id;render(true);closeDrawer()}
-function render(top){const sc=SC[S.cur];let h=sc.over?SC[sc.over].r()+'<div class="dim"></div>'+sc.r():sc.r();$('screen').innerHTML=h;if(top)$('screen').querySelectorAll('.bd').forEach(e=>e.scrollTop=0);$('phone').style.background=sc.dark?'#1b1f24':'#fff';$('phone').style.color=sc.dark?'#fff':'';info();idx();if(S.link){sync();pcRender()}}
+function render(){if(S.link&&typeof full==='function'&&DOCS[0])DOCS[0].now=!full();return render0.apply(this,arguments)}
+function render0(top){const sc=SC[S.cur];let h=sc.over?SC[sc.over].r()+'<div class="dim"></div>'+sc.r():sc.r();$('screen').innerHTML=h;if(top)$('screen').querySelectorAll('.bd').forEach(e=>e.scrollTop=0);$('phone').style.background=sc.dark?'#1b1f24':'#fff';$('phone').style.color=sc.dark?'#fff':'';info();idx();if(S.link){sync();pcRender()}}
 function info(){const sc=SC[S.cur];$('info').innerHTML=`${sc.code?`<span class="code">${sc.code}</span>`:'<span class="code" style="background:#868e96">플로우 박스</span>'}<div class="flow">${FLOW[sc.g]}</div><h2>${sc.t}</h2>${(sc.st||'확정').split(' ').map(s=>`<span class="st ${s}">${s}</span>`).join('')}${sc.kind?`<span class="st">${sc.kind}</span>`:''}<ul>${sc.d.map(x=>`<li>${x}</li>`).join('')}</ul>${sc.diff?`<div class="banner w" style="margin-top:14px">기능정의서(26.12.04)와 다름: ${sc.diff}</div>`:''}<div class="legend"><div><i style="background:var(--demo)"></i>보라색 버튼·창 = 시연용 (실제 앱에 없음)</div><div><i style="background:#868e96"></i>점선 테두리 = OS·외부 화면</div><div><i style="background:#f8f9fa;border:2px solid #868e96"></i>회색 상자 = 시스템 처리</div></div><div class="note">기능정의서 26.12.04와 플로우 그림(261130) 기준입니다. [미결]·[가정]·[내용미결]은 기능정의서의 상태 값이에요. 문구와 레이아웃은 확인용 초안입니다.</div>`}
 const FLOW={5:'⑤ 진료 탐색',6:'⑥ 진료 신청',7:'⑦ 대기 · 진료 · 결제',1:'처방전 ① 처방전 전달 ~ 약국 선택',2:'처방전 ② 처방전 전송 ~ 약 수령'};
 function idx(){let h='';for(const g of [5,6,7,1,2]){h+=`<h3>${FLOW[g]}</h3>`;for(const [id,sc] of Object.entries(SC))if(sc.g===g&&!sc.hide)h+=`<button class="${S.cur===id?'on':''}" onclick="jump('${id}')"><code>${sc.code||'·'}</code><span>${sc.t}</span></button>`}$('idx').innerHTML=h}
@@ -651,7 +652,7 @@ function sync(){const id=S.cur,g=SC[id].g,oc=P.c,op=P.p;
   if(['none','rejected','expired','noshow','confirmed','paid'].includes(P.c))P.dlg=null;
   if(P.c==='confirmed'&&oc==='applied')P.dwin='front'}
  if(P.p!==op){if(['none','sent','cancel'].includes(P.p)){P.psel=false;P.applied=false;P.visit=false;P.pdlg=null;P.pwin='main'}}
- if(P.c!==oc||P.p!==op){P.manual=false;P.focus=(g===1||g===2)?'pharm':'clinic'}}
+ syncExtra(oc,op);if(P.c!==oc||P.p!==op){P.manual=false;P.focus=(g===1||g===2)?'pharm':'clinic'}}
 const PN=()=>WHO[S.who],RRN=()=>PN().rrn.replace(' - ','-')+'******',SEX=()=>/- [24]/.test(PN().rrn)?'여':'남',AGE=()=>PN().age.replace('만 ','');
 const DRUGS=[['EXA1','예시약A정','1정',3,3],['EXB2','예시약B캡슐','1캡슐',3,3],['EXC3','예시시럽C','10mL',3,3]];
 let PCT=null;
@@ -794,7 +795,7 @@ function fSave(){pcToast('pharm','조제 완료 · 환자에게 수령 안내를
 function fHand(){P.pwin='main';P.visit=false;pcToast('pharm','수령 완료로 바꿨어요');sys('RX-22','수령 완료 처리','약국이 수령 완료 등록 · 알림 발송','RX-23')}
 
 /* ---- 다음 행동 안내 ---- */
-function nextStep(){const c=P.c,p=P.p,g=SC[S.cur].g,n=PN().n;
+function nextStepBase(){const c=P.c,p=P.p,g=SC[S.cur].g,n=PN().n;
  if(c==='none')return ['phone','환자 앱에서 진료를 신청해 보세요. 신청하면 의원 PC(의사랑) 원무과의 비대면 대기실에 들어와요.'];
  if(c==='applied')return P.dlg==='reject'?['clinic','반려 사유를 고르고 반려하기를 누르세요.','rejok']:P.dlg==='reg'?['clinic','접수 창에서 주소 · 증상을 확인하고 접수(F8)를 누르세요. 진료가 어려우면 반려를 눌러요.','reg']:['clinic',`의사랑 원무과 › 비대면 대기실에서 ${n}을(를) 눌러 접수 창을 여세요.`,'vrow'];
  if(c==='confirmed')return P.dwin!=='room'?['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room']:!P.dsel?['clinic',`진료실 환자 목록에서 ${n}[비대면]을 고르세요.`,'drow']:['clinic','통화시작을 눌러 환자에게 화상전화를 거세요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),'call'];
@@ -817,7 +818,7 @@ const PCLBL={clinic:()=>`의원 PC · 의사랑 (${S.doc.h})`,pharm:()=>`약국 
 function pcHTML(w){if(w==='clinic')return `<div class="pc">${P.dwin==='room'?dRoom():dFront()}<div class="task"><button class="${P.dwin==='front'?'on':''}" onclick="P.dwin='front';pcRender()" ${HK('task-front')}>🗂️ 원무과 외래</button><button class="${P.dwin==='room'?'on':''} ${P.c==='confirmed'&&P.dwin!=='room'?'blink':''}" onclick="P.dwin='room';pcRender()" ${HK('task-room')}>🩺 진료실</button><span style="flex:1"></span><span>오후 2:${P.c==='none'?'10':'52'}</span></div>${P.toast&&P.toast[0]==='clinic'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`;
  return `<div class="pc">${fMain()}<div class="task"><button class="on">💊 유팜 - 처방조제</button><span style="flex:1"></span><span>오후 3:05</span></div>${P.toast&&P.toast[0]==='pharm'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`}
 function pcRender(){if(!S.link)return;const [who,txt,key]=nextStep();const big=P.focus,small=big==='clinic'?'pharm':'clinic';
- $('pcs').innerHTML=`<div class="gbar"><span class="gw">${who==='phone'?'📱 환자 폰':who==='clinic'?'🏥 의원 PC':'💊 약국 PC'} 차례</span><span>${txt}</span></div><div class="pchd"><b>${PCLBL[big]()}</b><span class="mute">빨간 점선 = 의사랑 · 유팜에 새로 들어가는 부분 · 보라 테두리 = 지금 누를 곳</span></div><div class="pcbox" id="pcbig">${pcHTML(big)}</div>`;
+ $('pcs').innerHTML=`<div class="gbar"><span class="gw">${who==='phone'?'📱 환자 폰':who==='clinic'?'🏥 의원 PC':'💊 약국 PC'} 차례</span><span>${txt}</span><span style="flex:1"></span>${pcDemo()}</div><div class="pchd"><b>${PCLBL[big]()}</b><span class="mute">빨간 점선 = 의사랑 · 유팜에 새로 들어가는 부분 · 보라 테두리 = 지금 누를 곳</span></div><div class="pcbox" id="pcbig">${pcHTML(big)}</div>`;
  $('mini').innerHTML=`<div class="pchd"><b>${PCLBL[small]()}</b><button class="tag" onclick="P.focus='${small}';P.manual=true;pcRender()">크게 보기 ⇄</button></div><div class="pcbox" id="pcmini" onclick="P.focus='${small}';P.manual=true;pcRender()">${pcHTML(small)}</div>`;
  if(key)document.querySelectorAll(`#pcbig [data-h="${key}"]`).forEach(e=>e.classList.add('hint'));
  if(key&&who!==big){$('mini').classList.add('attn')}else $('mini').classList.remove('attn');
@@ -826,6 +827,235 @@ function fitPC(){const b=$('pcbig'),m=$('pcmini');if(!b)return;const a=$('pcs');
  const mm=$('mini');const mw=mm.clientWidth-24,mh=mm.clientHeight-top(m,mm)-10;s=Math.min(mw/1280,mh/760);m.style.width=1280*s+'px';m.style.height=760*s+'px';m.firstChild.style.transform=`scale(${s})`}
 window.addEventListener('resize',()=>S.link&&fitPC());
 function setLink(on){S.link=on;$('stage').classList.toggle('link',on);if(on){sync();pcRender()}}
+
+/* ===== 의사랑 기획 3.3 · 4.2 신규 기능 (연동판) ===== */
+/* ================= v2 · 기획 3.3 / 4.2 의사랑 신규 기능 ================= */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.wtb button.newo{outline:2px dashed #e03131;outline-offset:-3px}
+.nbadge{position:absolute;top:2px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#e03131;color:#fff;font-size:10px;line-height:16px;font-style:normal;padding:0 4px}
+.vstat{display:flex;align-items:center;gap:8px;background:#f1f8ff;border:1px solid #a9c7ef;padding:3px 8px;font-size:12px}
+.vstat .dotg{width:9px;height:9px;border-radius:50%;background:#2b8a3e}.vstat .dotr{width:9px;height:9px;border-radius:50%;background:#e03131}
+table.g tr.old td{color:#999}
+.jud{border:1px solid #9cc0ea;background:#eef6ff;padding:7px 10px;margin:4px 0 6px;font-size:12.5px;display:flex;gap:10px;align-items:center}
+.jud.f{background:#fff4e6;border-color:#f0b37a}
+.jud b{font-size:13px}
+.rtabs{display:flex;gap:2px;margin:6px 0 0}
+.rtabs button{border:1px solid #999;border-bottom:0;background:#e2e2e2;padding:3px 16px;font-size:12px}
+.rtabs button.on{background:#f0f0f0;font-weight:700}
+.appv{background:#fff;border:1px solid #aaa;padding:10px 12px;display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12.5px;align-content:start}
+.appv>span{color:#555}
+.chip2{display:inline-block;border:1px solid #9bb;border-radius:10px;padding:0 8px;margin-right:4px;background:#f3f8f8}
+.phx{width:70px;height:52px;background:#ddd;display:inline-flex;align-items:center;justify-content:center;border:1px solid #bbb;margin-right:4px}
+.setg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setb{background:#fff;border:1px solid #aaa;padding:8px 10px;font-size:12px}
+.setb h4{font-size:12.5px;color:#1c4fd8;margin-bottom:6px}
+.setb table{width:100%;border-collapse:collapse}.setb td,.setb th{border:1px solid #ccc;padding:3px 5px;font-weight:400;text-align:left}.setb th{background:#eee}
+.tg{display:inline-flex;border:1px solid #888;border-radius:3px;overflow:hidden}.tg button{padding:2px 10px;font-size:12px;background:#f6f6f6}.tg button.on{background:#2f5fa7;color:#fff}
+.ai{background:#f8f5ff;border:1px solid #b9a7f0;padding:6px 8px;font-size:11.5px;line-height:1.5;min-height:0;overflow:hidden}
+.ai h5{font-size:12px;color:#5f3dc4;display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.ai .wave{color:#7048e8;animation:hint 1.2s infinite;border-radius:4px;padding:0 4px}
+.npop{position:absolute;right:12px;bottom:40px;width:300px;background:#fff;border:1px solid #888;box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:8;font-size:12px}
+.npop .nh{background:#1e3a6e;color:#fff;padding:5px 10px;display:flex;justify-content:space-between}
+.npop .nb{padding:10px}.npop b{display:block;font-size:13px;margin-bottom:3px}
+.nl{display:grid;grid-template-columns:64px 96px 1fr;gap:4px 8px;font-size:12px;padding:5px 0;border-bottom:1px solid #ddd}
+</style>`);
+Object.assign(S,{accepting:true,limit:30,today:12,
+ depts:{'감기·비염':true,'소아과':true,'위장장애':true,'당뇨·고혈압':true,'피부질환':false,'탈모':false},
+ hours:[['월 ~ 금','09:00 ~ 18:00','13:00 ~ 14:00'],['토','09:00 ~ 13:00','없음'],['일 · 공휴일','휴진','']],
+ docs:[{n:'이하늘',sp:'내과 전문의',on:true,m:'화상 · 전화'},{n:'정다온',sp:'일반의',on:false,m:'화상'}]});
+const full=()=>!S.accepting||S.today>=S.limit;
+let NPT=null;
+function notify(kind,msg){P.ntf.unshift([now(),kind,msg]);P.nPop=[kind,msg];clearTimeout(NPT);NPT=setTimeout(()=>{P.nPop=null;pcRender()},3800)}
+function pDrop(){P.drop='re';log('시스템','화상 연결이 끊김 · 30초 동안 자동으로 다시 연결');pcRender()}
+function pReconn(ok){P.drop=ok?'none':'fail';log('시스템',ok?'다시 연결됨 · 진료 이어감':'30초 안에 다시 연결하지 못함');pcRender()}
+function pLimit(){S.today=S.limit;log('시스템',`오늘 비대면 접수 ${S.limit}건 도달 · 환자 앱 의사 목록에 ‘오늘 마감’`);pcRender()}
+/* ---- 의사랑 동작 ---- */
+function dToPhone(){S.method='전화';P.drop='none';log('의사랑','화상 → 전화 진료로 전환 · 의원 전화로 환자에게 걸기 · 환자 앱에 안내');pcToast('clinic','전화 진료로 바꿨어요');pcRender()}
+function dRecall(){P.drop='none';log('의사랑','화상전화 다시 걸기');setC('calling')}
+function dConvert(){const ph=S.method==='전화';S.noRecord=true;P.conv=true;if(ph)S.method='화상';
+ log('의사랑',`재진 → 초진 전환 · 환자 앱에 안내 · 처방 7일까지`+(ph?' · 초진은 전화 진료가 안 돼 화상으로 바꿈':''));pcToast('clinic','초진으로 바꿨어요'+(ph?' · 화상 진료로 변경':''));pcRender()}
+function dHang(){P.call='ended';if(P.ai==='listen')P.ai='draft';log('의사랑','통화 종료'+(P.ai==='draft'?' · AI 차팅 초안 생성':''));pcRender()}
+function dAi(ok){P.ai=ok?'in':'off';log('의사랑',ok?'AI 차팅 초안을 확인하고 진료기록에 넣음':'AI 차팅 초안을 쓰지 않음');pcRender()}
+function dSaveSet(){P.setOpen=false;log('의사랑',`비대면 설정 저장 · ${S.accepting?'접수 중':'접수 중지'} · 하루 ${S.limit}건 · 참여 의사 ${S.docs.filter(d=>d.on).map(d=>d.n).join(', ')}`);pcToast('clinic','저장했어요 · 환자 앱 의사 목록에 바로 반영돼요');pcRender()}
+
+/* ---- 원무과 ---- */
+function vStatus(){const f=full();return `<div class="vstat"><i class="${f?'dotr':'dotg'}"></i><b>${!S.accepting?'접수 중지':S.today>=S.limit?'오늘 한도 도달':'비대면 접수 중'}</b><span>오늘 ${S.today} / ${S.limit}건</span><span class="gray">진료 시간 09:00 ~ 18:00 (점심 13~14)</span><span style="flex:1"></span>${f?'<span class="red">환자 앱에 ‘오늘 마감’으로 보여요</span>':''}${WB('설정',"P.setOpen=true;pcRender()")}</div>`}
+function dFront(){const n=PN().n,c=P.c;
+ const me=(extra)=>({c:['13:52','2350',n,RRN(),SEX(),AGE(),...extra]});
+ const q=[{c:['13:21','1340','박가영','970423-2******','여','29세','1진료실','']},{c:['13:28','834','이나리','940813-2******','여','32세','1진료실','']}];
+ if(['confirmed','calling','incall'].includes(c))q.push({...me(['1진료실',BDG]),cls:'me'});
+ const v=[];if(c==='applied')v.push({c:['13:52','2350',n,AGE(),S.noRecord?'콧물 · 기침':'지난번과 같은 증상',S.method,`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'}</b>`,'<b class="red">수락 대기 17분</b>'],cls:'me'+(P.dlg?' sel':''),on:"P.dlg='reg';P.regTab='접수';pcRender()",k:'vrow'});
+ v.push({c:['13:05','2311','김가람','51세','허리 통증','화상','초진','자동 취소'],cls:'old'},{c:['12:40','1953','김나래','63세','혈압약','전화','재진','진료 완료'],cls:'old'});
+ const rxs={sent:P.phRecv?'<b class="green">약국 수신</b>':'<b class="green">전송됨</b>',hold:'<b class="red">보류</b>',none:'-'}[P.rxState];
+ const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',n,AGE(),'14:21','6,900','1진료실','건강보험',rxs,c==='paid'?'<b class="green">비대면 자동결제 완료</b>':c==='paying'?'<b class="org">자동 결제 중</b>':'<b class="red">결제 실패 · 환자 재결제 대기</b>'],cls:'me'}]:[];
+ const nn=P.ntf.length;
+ return `<div class="win full">${WT('🗂️',`원무과 외래 [틀버전 : 5.5.6.0] [사용자정보 : ${S.doc.n}(doctor)] - ${S.doc.h}`)}${WM(['환자찾기(P)','대기(D)','수납(R)','마감(C)','도구(T)','실행','화면(V)','공단연계','도움말(H)'])}
+ ${WTB([['🧾','영수증'],['💳','진료비'],['🖨️','차트출력'],['🧪','검사결과'],['📄','발급조회'],['|'],['💰','미수환불'],['📇','보험이력'],['📅','예약현황'],['🔎','처방조회'],['📤','원외처방'],['|'],['🛠️','비대면 설정',"P.setOpen=true;pcRender()",'setbtn','newo'],['🔔','비대면 알림'+(nn?`<em class="nbadge">${nn}</em>`:''),"P.nOpen=true;pcRender()",'nbtn','newo'],['|'],['⚙️','환경설정'],['⏻','종료']])}
+ <div class="dfront">
+  ${PNL('환자 찾기 [F3] : 마지막 차트번호 2350',`<div class="srch">검색 <select><option>수진자명</option></select><input value="김"></div>`+GT(['차트번호','수진자명','성별','주민등록번호'],[{c:['547','김가람','여','761013-2******']},{c:['1953','김나래','여','631005-2******']},{c:['167','김도윤','남','891111-1******']}],6)+`<div class="srch" style="justify-content:flex-end">${WB('신규(N)')}${WB('수정(E)')}${WB('접수(J)')}</div>`)}
+  ${PNL(`진료대기[F4]: 1진료실(진료중: ${c==='incall'?1:0}명, 대기: ${q.length}명)`,`<div class="srch"><select><option>1진료실</option></select><span style="flex:1"></span>☐ 보류 ☐ 똑닥 접수</div>`+GT(['수시','차트번호','수진자명','주민등록번호','성별','나이','진료실','구분'],q,6)+SRCH)}
+  ${NW(PNL(`진료대기[F4]: 비대면 대기실(수락 대기: ${c==='applied'?1:0}명)`,vStatus()+GT(['수신','차트','수진자명','나이','증상','방식','재진 판별','상태'],v,6)+`<div class="srch"><span class="gray">수락 대기 행을 누르면 신청서와 접수 창이 열려요 · 20분 안에 접수 또는 반려</span></div>`),'신규 · 비대면 대기실 · 신청서')}
+  ${PNL('진료대기[F4]: 접수실(진료중: 0명, 대기: 0명)',`<div class="srch"><select><option>접수실</option></select></div>`+GT(['수시','차트번호','수진자명','주민등록번호','성별','나이','특기사항','진료실','구분'],[],8)+SRCH)}
+  ${PNL('수납 대기 [F5]: 1진료실 ( '+pay.length+' 명 )',`<div class="srch"><span class="tabb on">수납대기</span><span class="tabb">수납완료</span></div>`+NW(GT(['차트번호','수진자명','나이','접수시간','본인부담','진료실','보험구분','처방전','결제'],pay,8),'신규 · 처방전 상태')+`<div class="srch"><span style="flex:1"></span>${WB('일괄수납(A)')}${WB('자동수납(+)')}${WB('확인수납(B)')}</div>`)}
+ </div>
+ ${P.dlg==='reg'||P.dlg==='reject'?dReg():''}${P.dlg==='reject'?dReject():''}${P.setOpen?dSet():''}${P.nOpen?dNtf():''}</div>`}
+function jud(){return S.noRecord?`<div class="jud f"><b>초진</b><span>${P.conv?'의사가 재진 → 초진으로 전환함':'의사랑에 6개월 안 대면 기록 없음'} · 주민등록 주소지 서울 = 의원 서울 ✓ · 화상만 · 처방 7일까지</span></div>`:`<div class="jud"><b>재진</b><span>최종 대면 진료 2026-10-14 · 같은 진료과(내과) · 6개월 안 ✓ · 전화 진료 가능</span><span style="flex:1"></span>${WB('초진으로 전환','dConvert()','conv','','red')}</div>`}
+function dReg(){const w=PN(),t=P.regTab;return `<div class="modal" style="left:300px;top:30px;width:680px">${WT('🗂️',`접수 (차트번호: 2350 이름: ${w.n} 주민등록번호: ${RRN()})`)}<div class="mb">
+ ${NW(jud(),'신규 · 재진 판별 결과')}
+ <div class="rtabs"><button class="${t==='접수'?'on':''}" onclick="P.regTab='접수';pcRender()">접수정보</button>${NW(`<button class="${t==='신청서'?'on':''}" onclick="P.regTab='신청서';pcRender()" ${HK('apptab')}>비대면 신청서</button>`,'신규')}</div>
+ ${t==='신청서'?dApp():`<div class="dsec"><b class="blue">✔ 환자정보 내역</b><span style="flex:1"></span><span class="blue">개인정보 동의 ☑ 동의 ☐ 거부</span></div>
+ <div class="frm">
+  <label>차트번호</label><input value="2350"><span class="blue" style="grid-column:span 2">최종진료일: ${S.noRecord&&!P.conv?'없음 (신규)':'2026년 10월 14일'}</span>
+  <label>이름</label><input value="${w.n}"><label>휴대전화</label><input value="010-0000-0000">
+  <label>주민번호</label><input value="${RRN()}"><label>생일/나이</label><input value="${w.age}">
+  <label>주소</label>${NW(`<input class="req" value="서울특별시 마포구 (시 · 도 확인 완료)">`,'필수 · 비대면')}
+  <label>환자메모</label>${NW(`<input value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요 · 알레르기: 페니실린">`,'신규 · 증상')}
+ </div>
+ <div class="dsec"><b class="blue">✔ 접수정보 내역</b></div>
+ <div class="frm">
+  <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
+  <label>진찰구분</label><select><option>${S.noRecord?'1 초진':'2 재진'}</option></select><label>방식</label><select><option>${S.method} 진료</option></select>
+ </div>
+ <div class="cks">☐ 결과 문의 우선 접수 &nbsp; ☐ 비급여 시술 &nbsp; ☑ <u>비대면진료</u> &nbsp; ☐ 건강검진 &nbsp; ☐ 당일 내원 재접수</div>`}
+ <div class="mbtn">${WB('가족접수(E)')}${NW(WB('반려',"P.dlg='reject';pcRender()",'rej','','red'),'신규')}${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
+ </div></div>`}
+function dApp(){const w=PN();return `<div class="appv">
+ <span>진료 대상</span><b>${w.n} (${w.r} · ${w.age}) · 본인확인 완료</b>
+ <span>진료 방식 · 시간</span><b>${S.method} · 지금 바로 · 신청 13:52</b>
+ <span>진료과 · 의사</span><b>감기·비염 · ${S.doc.n}</b>
+ <span>주요 증상</span><span><i class="chip2">콧물</i><i class="chip2">기침</i></span>
+ <span>상세 설명</span><b style="font-weight:400">${S.noRecord?'어제부터 콧물이 나고 밤에 기침이 심해요.':'지난번과 같이 콧물과 기침이 있어요. 3일째예요.'}</b>
+ <span>증상 사진</span><span><i class="phx">사진 1</i><span class="gray">위치 정보 지움</span></span>
+ <span>과거력</span><b style="font-weight:400">없음</b>
+ <span>알레르기</span><b class="red">페니실린</b>
+ <span>복용 중인 약</span><b style="font-weight:400">없음</b>
+ ${w.kid?'<span>키 · 몸무게</span><b style="font-weight:400">128cm · 26kg</b>':''}
+ <span>요청 서류</span><b style="font-weight:400">없음</b>
+ <span>결제수단</span><b style="font-weight:400">등록됨 (진료 후 자동 결제)</b>
+ <span>동의</span><b style="font-weight:400">민감정보 · 제3자 제공 · 유의사항 · 자동 결제 ✓</b>
+ <span>재진 판별 근거</span><b style="font-weight:400">${S.noRecord?'대면 기록 없음 → 초진 지역(주소지 시 · 도) 확인 통과':'2026-10-14 대면 진료 (상병 J00) · 같은 증상이라고 응답'}</b>
+ </div>`}
+function dSet(){const D=Object.keys(S.depts);return `<div class="modal" style="left:150px;top:40px;width:980px">${WT('🛠️','비대면 진료 설정')}<div class="mb">${NW(`<div class="setg">
+ <div class="setb"><h4>접수 상태</h4><span class="tg"><button class="${S.accepting?'on':''}" onclick="S.accepting=true;pcRender()">접수 중</button><button class="${!S.accepting?'on':''}" onclick="S.accepting=false;pcRender()">일시 중지</button></span><p class="gray" style="margin-top:6px">일시 중지하면 환자 앱 의사 목록에 ‘오늘 진료 마감’으로 보이고 새 신청을 받지 않아요.</p>
+  <h4 style="margin-top:10px">하루 접수 한도</h4><span><input style="width:60px" value="${S.limit}" oninput="S.limit=Math.max(1,+this.value||1)"> 건 · 오늘 ${S.today}건 접수</span><p class="gray" style="margin-top:4px">한도에 닿으면 자동으로 ‘오늘 마감’ · 다음 날 0시에 다시 열려요.</p></div>
+ <div class="setb"><h4>진료 가능 시간</h4><table><tr><th>요일</th><th>비대면 진료 시간</th><th>점심</th></tr>${S.hours.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</table><p class="gray" style="margin-top:4px">진료 시간 밖에는 신청을 받지 않아요 · 휴진일은 의사랑 휴진 설정을 따름</p></div>
+ <div class="setb"><h4>비대면 진료과목 (환자 앱 진료과 · 증상)</h4>${D.map(d=>`<label style="display:inline-block;width:110px;cursor:pointer" onclick="S.depts['${d}']=!S.depts['${d}'];pcRender()">${S.depts[d]?'☑':'☐'} ${d}</label>`).join('')}</div>
+ <div class="setb"><h4>참여 의사 · 오늘 상태</h4><table><tr><th>의사</th><th>전문의</th><th>참여</th><th>방식</th><th>오늘 상태 (환자 앱 표시)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td><td>${d.sp}</td><td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td><td>${d.m}</td><td>${!d.on?'<span class="gray">목록에 안 보임</span>':full()?'<b class="red">오늘 마감 (한도 도달)</b>':'<b class="green">진료 중 · ~18:00</b>'}</td></tr>`).join('')}</table></div>
+ </div><p class="gray" style="margin-top:8px">여기서 정한 진료 시간 · 한도 · 진료과목 · 참여 의사가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요.</p>`,'신규 · 3.3.1')}
+ <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
+function dNtf(){return `<div class="modal" style="left:700px;top:80px;width:520px">${WT('🔔','비대면 알림')}<div class="mb">${NW(`<div style="background:#fff;border:1px solid #aaa;padding:6px 10px;height:330px;overflow:hidden">${P.ntf.length?P.ntf.map(([t,k,m])=>`<div class="nl"><span class="gray">${t}</span><b class="${k.includes('실패')||k.includes('취소')?'red':'blue'}">${k}</b><span>${m}</span></div>`).join(''):'<p class="gray">아직 알림이 없어요.</p>'}</div><p class="gray" style="margin-top:6px">신규 신청 · 취소(환자 · 자동) · 결제 완료 · 결제 실패 · 처방전 수신 확인을 알려요. 의사랑이 최소화돼 있어도 오른쪽 아래에 떠요.</p>`,'신규 · 3.3.7')}<div class="mbtn">${WB('닫기',"P.nOpen=false;pcRender()")}</div></div></div>`}
+function dEnd(){const W=['처방이 필요 없음','비대면으로 처방할 수 없는 약'];return `<div class="modal" style="left:380px;top:110px;width:520px">${WT('🩺','비대면 진료 완료 · 진료비 확정')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${PN().n} (${S.method} · ${S.noRecord?'초진':'재진'})"><label>진료 결과</label><select><option>진료 완료</option></select>
+ <label>총 진료비</label><input value="23,000원 (의사랑 수가 계산)"><label>본인부담</label><input value="6,900원 · 자동 결제">
+ <label>서류</label><input value="없음"><label>결제수단</label><input value="환자 앱 등록 카드"></div>
+ <div class="dsec"><b class="blue">✔ 처방전</b></div><div style="background:#e8e8e8;border:1px solid #aaa;padding:8px;border-radius:4px">
+ <label class="rad" onclick="P.rx='발행';pcRender()">${P.rx==='발행'?'◉':'○'} 처방전 발행 · 페이퍼리스 전송 (출력 안 함) ${S.noRecord?'<b class="red">· 초진 7일까지</b>':''}</label>
+ <label class="rad" onclick="P.rx='없음';pcRender()">${P.rx==='없음'?'◉':'○'} 처방 없음 ${P.rx==='없음'?`— 사유 <select onchange="P.rxWhy=this.selectedIndex">${W.map((w,i)=>`<option ${P.rxWhy===i?'selected':''}>${w}</option>`).join('')}</select>`:''}</label></div>
+ <p class="gray" style="margin:8px 0">진료 완료를 누르면 진료 결과 · 진료비 · 처방전이 환자 앱으로 가고 등록된 결제수단으로 자동 결제돼요. 결제가 실패하면 처방전은 결제될 때까지 보류돼요.</p>`,'신규 · 3.3.5')}
+ <div class="mbtn">${WB('진료 완료(F12)','dEndOk()','endok','','pri')}${WB('취소',"P.dlg=null;pcRender()")}</div></div></div>`}
+
+/* ---- 진료실 ---- */
+function aiPanel(){const a=P.ai;let b;
+ if(a==='idle')b='<span class="gray">통화를 시작하면 대화를 듣고 진료기록 초안을 만들어요.</span>';
+ else if(a==='listen')b=`<span class="wave">● 듣는 중</span> 대화에서 증상 · 소견을 정리하고 있어요…<br><span class="gray">S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음</span>`;
+ else if(a==='draft')b=`S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음 (신청서 + 대화)<br>O&gt; 화상 관찰: 인후 발적 경미 · 호흡 곤란 없음<br>A&gt; 급성 비인두염 의심<br>P&gt; 대증 처방 3일 · 증상 이어지면 대면 진료 권유<div style="margin-top:4px;display:flex;gap:4px">${WB('차트에 넣기','dAi(true)','aiin','','pri')}${WB('버리기','dAi(false)')}</div>`;
+ else b=a==='in'?'<b class="green">✓ 진료기록에 넣었어요</b> · 의사가 고칠 수 있어요':'<span class="gray">초안을 쓰지 않았어요</span>';
+ return `<div class="ai"><h5>🤖 AI 자동 차팅 <span class="tag o" style="font-size:10px;background:#fff4e6;color:#e8590c;padding:0 4px">미결 · 개발 주체</span></h5>${b}</div>`}
+function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall','paying','paid','payfail'].includes(c);
+ const fs=P.fsel!=null&&!sel;const pts=FACE.map((f,i)=>({c:[f.ch,f.n,f.age,'여',f.t,'재진','1진료실'],cls:P.fsel===i&&!sel?'sel':'',on:`P.fsel=${i};P.dsel=false;P.fsent='none';pcRender()`,k:'frow'}));
+ if(['confirmed','calling','incall'].includes(c)||sel)pts.push({c:['2350',`<b class="red">${n}[비대면]</b>`,AGE(),SEX(),'13:52:10',S.noRecord?'초진':'재진','1진료실'],cls:'me'+(sel?' sel':''),on:"P.dsel=true;P.fsel=null;pcRender()",k:'drow'});
+ const rx=(sel||fs)?DRUGS.map(d=>({c:[d[0],d[1],d[2],d[3],d[4],'#1','☑','']})):[];
+ const canCall=sel&&c==='confirmed';
+ const hist=sel?(P.ai==='in'?`<b>${S.doc.n} 2026-12-07 (AI 초안 확인)</b><br>S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음<br>O&gt; 인후 발적 경미 · 호흡 곤란 없음<br>A&gt; # 급성 비인두염<br>P&gt; 대증 처방 3일<br><br>`:'')+(!S.noRecord||P.conv?`${S.doc.n} 2026-10-14<br>S&gt; 콧물 · 기침 3일<br>A&gt; # 급성 비인두염<br>P&gt; 예시약A정 외 2종 3일`:'과거 기록 없음 (초진)'):'';
+ return `<div class="win full">${WT('🩺',`진료실-${sel?n:''} [외래] [틀버전 : 5.5.6.0] [사용자: ${S.doc.n}(doctor)]`)}${WM(['환자','편집','코드조회','보기','환자조회','도구','작성','실행','창','공단연계','도움말'])}
+ ${WTB([['🪟','화면정리'],['🔄','새로고침'],['👥','전체환자'],['✅','외래완료'],['❎','환자닫기'],['|'],['🧾','청구환자'],['👪','가족조회'],['⭐','특정처방'],['🔬','검사뷰어'],['📌','진료F/U'],['|'],['📄','증명서'],['🖨️','차트출력'],['⚙️','환경설정'],['⏻','종료'],['📹','통화시작',canCall?'dCall()':'','call','new'+(canCall?'':' dis')]])}
+ <div class="droom">
+  <div class="col">
+   <div class="bar">✔ 접수일:2026-12-07, 진료시간:${sel?'13:52:10':''} &lt;진료기록(F4,F5)&gt;</div>
+   ${GT(['코드','명칭','좌','우','주','진료과'],(sel||fs)?[{c:['J00','급성 비인두염(감기)','☐','☐','☑','14']}]:[],3)}
+   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'} · ${S.method}</b>`:''}${sel&&!S.noRecord&&['confirmed'].includes(c)?WB('초진으로 전환','dConvert()','conv2','','red'):''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
+   <div style="position:relative">${GT(['코드','명칭','용량','일투수','일수','용법','원외','특정내역'],rx,8)}
+   ${sel&&S.noRecord?`<div class="warn7">${NW('<b>초진 7일까지</b><br><span>처방 일수 7일 넘으면 저장 안 됨</span>','신규')}</div>`:''}</div>
+   <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>`<button>${x}</button>`).join('')}<button class="wb">청구</button><button class="wb">계속</button></div>
+  </div>
+  <div class="col" style="width:130px">${GT(['내원일','약'],sel&&(!S.noRecord||P.conv)?[{c:['26-12-07','3']},{c:['26-10-14','3']}]:[{c:['26-12-07','']}],14)}</div>
+  <div class="col" style="flex:1.1">
+   <div class="tabs"><span class="on">전체 ${pts.length}명</span><span>대기 ${pts.length}명</span><span>보류 0명</span></div>
+   ${NW(GT(['차트번','이름','나이','성별','접수시간','초/재','진료실'],pts,4),'신규 · [비대면] 표시')}
+   <div class="bar">✔ 명세서 기재메모</div><div class="memo">${sel?'[비대면] '+S.method+' 진료 · 증상: 콧물 · 기침 · 알레르기: 페니실린':''}</div>
+   <div class="bar">✔ 과거기록(^F3)</div><div class="memo tall">${hist}</div>
+  </div>
+  <div class="col" style="flex:1.1">
+   ${NW(aiPanel(),'신규 · 3.3.4')}
+   ${NW(dVideo(),'신규 · 화상 통화')}
+  </div>
+ </div>${P.dlg==='end'?dEnd():''}${P.fdlg?faceDlg():''}</div>`}
+function dVideo(){const n=PN().n,c=P.c,sel=P.dsel,ph=S.method==='전화';
+ if(!sel||!['confirmed','calling','incall','paying','paid','payfail'].includes(c))return `<div class="vbox"><div class="vt"><div class="vi">👤</div><b>환자를 고르세요</b><span>진료실 환자 목록에서 비대면 환자를 고르면 통화할 수 있어요</span></div></div>`;
+ if(P.call==='on'&&P.drop==='re')return `<div class="vbox"><div class="vt vbig"><div class="vi ring">📶</div><b>연결이 끊겼어요</b><span>다시 연결하는 중… (30초)</span>${WB('전화로 전환','dToPhone()','tophone')}</div></div>`;
+ if(P.call==='on'&&P.drop==='fail')return `<div class="vbox"><div class="vt vbig"><div class="vi">⚠️</div><b>다시 연결하지 못했어요</b><span>화상전화를 다시 걸거나 전화로 바꿔 진료를 이어가세요</span><button class="vbtn" onclick="dRecall()" ${HK('recall')}>화상 다시 걸기</button><button class="vbtn gray" onclick="dToPhone()" ${HK('tophone')}>전화로 전환</button></div></div>`;
+ if(P.call==='on')return `<div class="vbox on"><div class="vt vbig"><div class="vi">${ph?'📞':'🙂'}</div><b>${n} 환자</b><span class="green">● ${S.method} 통화 중 04:12</span></div><div class="vt"><div class="vi">🩺</div><b>${S.doc.n}</b><span>${ph?'의원 전화':'내 화면'}</span></div><div class="vctl"><button>🎙️</button><button>📷</button><button class="end" onclick="dHang()" ${HK('hang')}>통화 종료</button></div></div>`;
+ if(P.call==='ring')return `<div class="vbox"><div class="vt vbig"><div class="vi ring">${ph?'📞':'📹'}</div><b>${n} 환자</b><span>연결 중… 환자가 받기를 기다리고 있어요</span><button class="vbtn gray" onclick="back()">끊기 (안 받음)</button></div></div>`;
+ if(P.call==='ended')return `<div class="vbox"><div class="vt vbig"><div class="vi">✅</div><b>통화가 끝났어요</b><span>${c==='paid'?'진료비 자동 결제 완료':c==='payfail'?'결제 실패 · 처방전 보류 중':c==='paying'?'진료비 자동 결제 중…':'AI 초안을 확인하고 진료 완료를 누르세요'}</span>${c==='incall'?`<button class="vbtn" onclick="P.dlg='end';pcRender()" ${HK('endbtn')}>진료 완료</button>`:''}</div></div>`;
+ return `<div class="vbox"><div class="vt vbig"><div class="vi">👤</div><b>${n} 환자</b><span>통화를 시작해주세요${P.miss?` · 안 받음 ${P.miss}/3`:''}</span><button class="vbtn" onclick="dCall()" ${HK('call2')}>통화 시작</button>${P.miss>=3?`<button class="vbtn red" onclick="go('NOSHOW')">미입장 종료</button>`:''}</div></div>`}
+
+/* ---- 추가: 대면 환자 전자처방전 앱 전송 ---- */
+const FACE=[{ch:'1340',n:'박가영',age:'29세',t:'13:21:45',rrn:'970423-2******'},{ch:'834',n:'이나리',age:'32세',t:'13:28:33',rrn:'940813-2******'}];
+function faceBar(){const f=FACE[P.fsel];const st={none:'',sent:'<b class="green">✓ 앱으로 전송됨</b>',recv:'<b class="green">✓ 약국 수신</b>',paper:'<b>종이 처방전 출력함</b>'}[P.fsent];
+ return `<div class="nvbar"><b>[대면 진료] ${f.n}</b>${st}<span style="flex:1"></span>${P.fsent==='none'?WB('📲 전자처방전 앱 전송',"P.fdlg=true;pcRender()",'fsend','','pri')+WB('🖨️ 종이 처방전 출력',"fPaper()"):''}</div>`}
+function faceDlg(){const f=FACE[P.fsel];return `<div class="modal" style="left:380px;top:150px;width:520px">${WT('📲','전자처방전 앱 전송 (대면 진료)')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${f.n} (${f.rrn})"><label>휴대전화</label><input value="010-****-1234">
+ <label>앱 가입</label><span style="grid-column:span 3">${P.fapp?'<b class="green">국민비서 앱 가입 · 처방전 받기 동의 ✓</b>':'<b class="red">앱 미가입 · 전자처방전을 보낼 수 없어요</b>'}</span>
+ <label>처방전</label><span style="grid-column:span 3">예시약A정 외 2종 · 사용기간 교부일부터 3일</span></div>
+ <label class="rad" onclick="P.fpaper=!P.fpaper;pcRender()">${P.fpaper?'☑':'☐'} 종이 처방전도 함께 출력</label>
+ <p class="gray" style="margin:6px 0">보내면 환자 앱에 ‘처방전이 나왔어요’ 알림이 가고, 환자가 앱에서 약국을 골라 처방전을 보내요. 진료비는 원무과에서 평소처럼 수납해요.</p>`,'추가 · 대면 전자처방전')}
+ <div class="mbtn">${P.fapp?WB('전송','fSend()','fok','','pri'):WB('종이 처방전 출력','fPaper()','fok','','pri')}${WB('취소',"P.fdlg=false;pcRender()")}</div></div></div>`}
+function fSend(){const f=FACE[P.fsel];P.fdlg=false;P.fsent='sent';notify('처방전 전송',`${f.n}님 앱으로 전자처방전을 보냈어요`);log('의사랑',`대면 환자 ${f.n} · 전자처방전 앱 전송${P.fpaper?' (종이도 출력)':''} → 환자 앱 ‘처방전이 나왔어요’`);pcRender()}
+function fPaper(){const f=FACE[P.fsel];P.fdlg=false;P.fsent='paper';log('의사랑',`대면 환자 ${f.n} · 종이 처방전 출력`);pcRender()}
+function fRecv(){const f=FACE[P.fsel];P.fsent='recv';notify('처방전 수신 확인',`햇살약국이 ${f.n}님 처방전을 받았어요`);log('시스템',`${f.n} · 환자가 앱에서 약국 선택 → 약국 수신 · 의원에 알림`);pcRender()}
+function fStart(){P.fmode=true;P.fsel=null;P.fsent='none';P.dsel=false;P.dwin='room';log('시연','대면 환자 전자처방전 시연 시작');pcRender()}
+function fEnd(){P.fmode=false;P.fsel=null;P.fdlg=false;P.fsent='none';pcRender()}
+/* ---- 연동판 연결부: 의사랑 기획 3.3 기능 ↔ 환자 앱 ---- */
+function now(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function log(){}
+function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,call:'idle',miss:0,rx:'발행',rxWhy:0,dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null,
+ ntf:[],nOpen:false,nPop:null,setOpen:false,regTab:'접수',conv:false,drop:'none',ai:'idle',rxState:'none',phRecv:false,fmode:false,fsel:null,fdlg:false,fsent:'none',fapp:true,fpaper:false});S.today=12;S.accepting=true}
+function syncExtra(oc,op){const n=PN().n;
+ if(P.c!==oc){
+  if(P.c==='applied'){S.today++;P.regTab='접수';notify('신규 신청',`${n} · ${S.method} · ${S.noRecord?'초진':'재진'} · 20분 안에 접수해 주세요`)}
+  if(P.c==='expired')notify('자동 취소',`${n} 신청이 20분 무응답으로 취소됐어요`);
+  if(P.c==='none'&&['applied','confirmed'].includes(oc))notify('신청 취소',`${n}님이 신청을 취소했어요`);
+  if(P.c==='incall'&&P.ai==='idle')P.ai='listen';
+  if(P.c==='paid'){const rx=P.rx==='발행';P.rxState=rx?'sent':'none';notify('결제 완료',`${n} 진료비 6,900원 결제 완료`+(rx?' · 처방전을 환자 앱으로 보냈어요':''))}
+  if(P.c==='payfail'){P.rxState=P.rx==='발행'?'hold':'none';notify('결제 실패',`${n} 진료비 결제 실패`+(P.rx==='발행'?' · 처방전 보류':''))}
+  if(P.c==='none'){P.ai='idle';P.drop='none';P.conv=false;P.rxState='none';P.phRecv=false}}
+ if(P.p!==op&&P.p==='sent'&&!P.phRecv){P.phRecv=true;notify('처방전 수신 확인',`${S.ph.n}이 ${n}님 처방전을 받았어요`)}}
+function dToPhone(){S.method='전화';P.drop='none';pcToast('clinic','전화 진료로 바꿨어요 · 의원 전화로 환자에게 걸기');go('WT-07P')}
+function dRecall(){P.drop='none';go('CALLIN')}
+const _fStart=fStart;
+function fStartL(){P.focus='clinic';P.manual=true;_fStart()}
+function pcDemo(){const b=(l,fn)=>`<button class="gd" onclick="${fn}">${l}</button>`;
+ if(P.fmode)return b(P.fapp?'앱 가입 ✓ (바꾸기)':'앱 미가입 (바꾸기)','P.fapp=!P.fapp;pcRender()')+(P.fsent==='sent'?b('약국이 처방전 받음','fRecv()'):'')+b('대면 시연 끝내기','fEnd()');
+ if(P.c==='incall'&&P.call==='on'){if(P.drop==='re')return b('다시 연결됨','pReconn(true)')+b('다시 연결 실패','pReconn(false)');if(P.drop==='none'&&S.method==='화상')return b('시연 ▶ 화상 연결 끊김','pDrop()')}
+ if(P.c==='none'&&P.p==='none')return b('시연 ▶ 대면 환자 전자처방전','fStartL()')+(full()?'':b(`시연 ▶ 오늘 한도 도달 (${S.today}/${S.limit})`,'pLimit()'));
+ return ''}
+function nextStep(){const c=P.c,n=PN().n;
+ if(P.setOpen)return ['clinic','진료 시간 · 한도 · 진료과목 · 참여 의사를 바꿔 보고 저장하세요. 환자 앱 의사 목록에 바로 반영돼요.','saveset'];
+ if(P.nOpen)return ['clinic','받은 비대면 알림 목록이에요. 닫기를 누르세요.'];
+ if(P.fmode){if(P.dwin!=='room')return ['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room'];if(P.fsel==null)return ['clinic','진료실 환자 목록에서 대면 환자(박가영)를 고르세요.','frow'];if(P.fdlg)return ['clinic',P.fapp?'앱 가입을 확인하고 전송을 누르세요.':'앱 미가입이라 종이 처방전으로 출력해요.','fok'];if(P.fsent==='none')return ['clinic','진료를 마치면 ‘전자처방전 앱 전송’을 누르세요.','fsend'];if(P.fsent==='sent')return ['clinic','환자 앱으로 처방전을 보냈어요. 오른쪽 ‘약국이 처방전 받음’을 눌러 보세요.'];return ['clinic','끝났어요. ‘대면 시연 끝내기’로 돌아가세요.']}
+ if(c==='none'&&SC[S.cur].g<=6)return full()?['clinic','오늘 마감이라 환자 앱 목록에 ‘오늘 진료 마감’으로 보여요. 의사랑 ‘비대면 설정’에서 한도나 접수 상태를 바꿔 보세요.','setbtn']:['phone','환자 앱에서 진료를 신청해 보세요. 신청하면 의원 PC(의사랑) 비대면 대기실에 들어와요.'];
+ if(c==='applied')return P.dlg==='reject'?['clinic','반려 사유를 고르고 반려하기를 누르세요.','rejok']:P.dlg==='reg'?(P.regTab==='접수'?['clinic','재진 판별 결과를 보고 ‘비대면 신청서’ 탭에서 신청 내용을 확인하세요.','apptab']:['clinic','신청서를 확인했으면 접수(F8)를 누르세요. 진료가 어려우면 반려를 눌러요.','reg']):['clinic',`비대면 대기실에서 ${n}을(를) 눌러 신청서와 접수 창을 여세요.`,'vrow'];
+ if(c==='confirmed')return P.dwin!=='room'?['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room']:!P.dsel?['clinic',`진료실 환자 목록에서 ${n}[비대면]을 고르세요.`,'drow']:['clinic','통화시작을 눌러 환자에게 '+(S.method==='화상'?'화상전화':'전화')+'를 거세요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),P.miss>=3?'':'call'];
+ if(c==='incall'){if(P.dlg==='end')return ['clinic','진료비를 확인하고 처방전 발행 여부를 고른 뒤 진료 완료(F12)를 누르세요.','endok'];
+  if(P.call==='ended')return P.ai==='draft'?['clinic','AI 차팅 초안을 확인하고 차트에 넣으세요.','aiin']:['clinic','진료 완료를 눌러 진료비를 확정하세요.','endbtn'];
+  if(P.drop==='re')return ['clinic','화상 연결이 끊겼어요. 오른쪽 시연 버튼으로 다시 연결 결과를 고르세요.'];
+  if(P.drop==='fail')return ['clinic','화상을 다시 걸거나 전화로 전환하세요.','recall'];
+  return ['clinic','진료 중이에요. AI 차팅이 대화를 정리하고 있어요. 끝나면 통화 종료를 누르세요.','hang']}
+ if(c==='payfail'&&SC[S.cur].g===7)return ['phone','진료비 결제가 실패해 처방전이 보류됐어요. 환자 앱에서 결제수단을 바꾸거나 다시 결제하세요.'];
+ return nextStepBase()}
+function pcHTML(w){if(w==='clinic')return `<div class="pc">${P.dwin==='room'?dRoom():dFront()}<div class="task"><button class="${P.dwin==='front'?'on':''}" onclick="P.dwin='front';pcRender()" data-h="task-front">🗂️ 원무과 외래</button><button class="${P.dwin==='room'?'on':''} ${P.c==='confirmed'&&P.dwin!=='room'?'blink':''}" onclick="P.dwin='room';pcRender()" data-h="task-room">🩺 진료실</button><span style="flex:1"></span><span>🔔 ${P.ntf.length}</span><span>오후 2:52</span></div>${P.nPop?`<div class="npop" onclick="P.nOpen=true;P.dwin='front';pcRender()"><div class="nh"><span>🔔 의사랑 비대면 알림</span><span>✕</span></div><div class="nb"><b>${P.nPop[0]}</b>${P.nPop[1]}</div></div>`:''}${P.toast&&P.toast[0]==='clinic'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`;
+ return `<div class="pc">${fMain()}<div class="task"><button class="on">💊 유팜 - 처방조제</button><span style="flex:1"></span><span>오후 3:05</span></div>${P.toast&&P.toast[0]==='pharm'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`}
+document.head.insertAdjacentHTML('beforeend','<style>.gbar .gd{background:#fff;color:var(--demo);border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}</style>');
+function pLimit(){S.today=S.limit;render()}
+const _dSaveSet=dSaveSet;dSaveSet=function(){_dSaveSet();render()};
 
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
