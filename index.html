@@ -1161,12 +1161,120 @@ function dSetDlg(){const D=Object.keys(S.depts);return `<div class="modal" style
   ${limBox()}</div>
  <div class="setb"><h4>진료 가능 시간</h4><table><tr><th>요일</th><th>비대면 진료 시간</th><th>점심</th></tr>${S.hours.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</table><p class="gray" style="margin-top:4px">진료 시간 밖에는 신청을 받지 않아요 · 휴진일은 의사랑 휴진 설정을 따름</p>
   <h4 style="margin-top:10px">비대면 진료과목 (환자 앱 진료과 · 증상)</h4>${D.map(d=>`<label style="display:inline-block;width:110px;cursor:pointer" onclick="S.depts['${d}']=!S.depts['${d}'];pcRender()">${S.depts[d]?'☑':'☐'} ${d}</label>`).join('')}</div>
- <div class="setb" style="grid-column:span 2"><h4>참여 의사 · 오늘 상태</h4><table><tr><th>의사</th><th>전문의</th><th>참여</th><th>방식</th><th>20분당 최대 인원</th><th>이번 달 비대면 (월 500건)</th><th>오늘 상태 (환자 앱 표시)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td><td>${d.sp}</td><td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td><td>${d.m}</td><td><input style="width:44px" type="number" min="1" value="${d.cap}" oninput="S.docs[${i}].cap=Math.max(1,+this.value||1)"> 명</td><td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td><td>${!d.on?'<span class="gray">목록에 안 보임</span>':(i===0?full():(!S.mobi||!S.accepting))?'<b class="red">오늘 마감</b>':'<b class="green">진료 중 · ~18:00</b>'}</td></tr>`).join('')}</table></div>
+ <div class="setb" style="grid-column:span 2"><h4>참여 의사 · 오늘 상태</h4><table><tr><th>의사</th><th>전문의</th><th>참여</th><th>방식</th><th>20분당 최대 인원</th><th>이번 달 비대면 (월 500건)</th><th>오늘 상태 (환자 앱 표시)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td><td>${d.sp}</td>${d.reg===false?'<td class="gray">모비 미가입 (본인 동의 · 등록 필요)</td>':`<td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td>`}<td>${d.m}</td><td><input style="width:44px" type="number" min="1" value="${d.cap}" oninput="S.docs[${i}].cap=Math.max(1,+this.value||1)"> 명</td><td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td><td>${!d.on?'<span class="gray">목록에 안 보임</span>':(i===0?full():(!S.mobi||!S.accepting))?'<b class="red">오늘 마감</b>':'<b class="green">진료 중 · ~18:00</b>'}</td></tr>`).join('')}</table></div>
  </div><p class="gray" style="margin-top:8px">20분당 최대 인원이 차면 환자 앱에서 그 시간을 고를 수 없고, 오늘 남은 시간이 모두 차면 ‘오늘 마감’이에요 (반려 · 취소 건은 세지 않음 · 기본값 미정). 여기서 정한 진료 시간 · 진료과목 · 참여 의사와 법정 기준 · 하루 한도 상태가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요. 건수 · 비율 숫자는 예시예요.</p>`,'신규 · 3.3.1 · 4.2.2')}
  <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
 if(typeof NOTE2!=='undefined'){NOTE2.set=['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','법정 기준 현황: 반기 비대면 비율 30% · 의사 월평균 500건 (90%면 주의 · 닿으면 경고 · 접수는 계속)','하루 접수 한도는 선택 (기본 제한 없음 · 의원이 직접 정함) · 정하면 닿을 때 오늘 마감','진료 가능 시간 · 비대면 진료과목 · 참여 의사 · 20분당 최대 인원 (차면 그 시간 마감 · 기본값 미정)','환자 앱 의사 목록 · 상세의 진료 중 / 오늘 마감에 바로 반영']];
  NOTE2.env[2][2]='비대면 진료 설정: 접수 상태 · 법정 기준(30% · 500건) · 하루 한도(선택) · 진료 시간 · 진료과목 · 참여 의사'}
 const _resetPL=resetP;resetP=function(){_resetPL();S.docs[0].mon=312;S.docs.forEach(d=>d.cap=2);S.limitOn=false;S.ratio=18;S.mobi=true};
+
+/* ---- 모비 처음 사용: 환경설정 체크 → 약관 동의(브라우저) → 모비 의사웹 '비대면 진료 정보' 등록 → 사용 ---- */
+(function(){const st=document.createElement('style');st.textContent=`
+.brw{left:24px;top:8px;right:24px;bottom:34px;background:#fff;border:1px solid #888;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;z-index:6;font-size:12px;color:#191f28}
+.brw .bt{display:flex;align-items:flex-end;gap:4px;background:#dee1e6;padding:6px 8px 0}
+.brw .bt .tab{background:#fff;border-radius:8px 8px 0 0;padding:6px 12px;font-size:12px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brw .bt .wcx{margin-left:auto;padding:4px 8px;cursor:pointer}
+.brw .ba{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #e5e5e5}
+.brw .ba .url{flex:1;background:#f1f3f4;border-radius:14px;padding:4px 12px;font-size:12px}
+.brw .bw{flex:1;display:flex;min-height:0}
+.brw .side{width:150px;background:#2b2d31;color:#cfd2d6;padding:14px 8px;flex:none}
+.brw .side .logo{color:#fff;font-weight:800;font-size:15px;margin:0 6px 18px}.brw .side .logo small{font-weight:400;font-size:10px;color:#aaa;margin-left:4px}
+.brw .side div{padding:7px 8px;border-radius:6px;font-size:11.5px}.brw .side .sub{padding-left:22px}.brw .side .on{background:#3d4046;color:#fff;font-weight:700}.brw .side .off{opacity:.4}
+.brw .main{flex:1;display:flex;flex-direction:column;min-width:0}
+.brw .hd{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 18px;border-bottom:1px solid #eee;font-size:11.5px}.brw .hd i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px 0 6px}
+.brw .bc{flex:1;overflow:auto;padding:18px 28px 28px}
+.brw h3{font-size:18px;margin-bottom:6px}.brw .subt{color:#6b7684;margin-bottom:12px}
+.brw h4{font-size:13.5px;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid #e5e8eb}
+.brw .steps{display:flex;gap:6px;margin-bottom:14px}.brw .steps span{flex:1;text-align:center;padding:6px;border-radius:6px;background:#f2f4f6;color:#8b95a1;font-size:11.5px}.brw .steps span.on{background:#f76707;color:#fff;font-weight:700}.brw .steps span.ok{background:#fff4e6;color:#f76707}
+.brw .agall{border:1px solid #d1d6db;border-radius:8px;padding:11px;font-weight:700;cursor:pointer;margin-bottom:6px}
+.brw .ag{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #f2f4f6;cursor:pointer}.brw .ag em{font-style:normal;color:#f76707;font-size:11px}.brw .ag .v{margin-left:auto;color:#8b95a1;font-size:11px;text-decoration:underline}
+.brw .obtn{display:block;margin:20px auto 0;min-width:120px;padding:10px 22px;border-radius:6px;background:#f76707;color:#fff;font-weight:700;font-size:13px}.brw .obtn:disabled{background:#f5c9a5;cursor:default}.brw .obtn.gray{background:#f2f4f6;color:#333;margin-top:8px}
+.brw .chip{display:inline-block;margin:0 5px 6px 0;padding:3px 10px;border:1px solid #d1d6db;border-radius:14px;cursor:pointer;font-size:11px;background:#fff}.brw .chip.on{border-color:#f76707;color:#f76707;background:#fff4e6}
+.brw .sg{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;align-items:start}.brw .sg>span{color:#4e5968;padding-top:4px;font-size:11.5px}
+.brw .ftabs{display:flex;gap:16px;border-bottom:1px solid #e5e8eb;margin-bottom:10px}.brw .ftabs b{font-weight:400;color:#8b95a1;padding:6px 2px;cursor:pointer}.brw .ftabs b.on{color:#191f28;font-weight:700;border-bottom:2px solid #191f28}
+.brw .fee{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}.brw .fee h5{font-size:12px;margin:6px 0}.brw .fr{display:grid;grid-template-columns:50px 1fr;gap:6px;align-items:center;margin-bottom:5px}
+.brw input.n{border:1px solid #e5e8eb;background:#f9fafb;border-radius:6px;padding:6px 8px;font:inherit;width:100%}.brw input.n.bad{border-color:#e03131;background:#fff}
+.brw .hr{display:grid;grid-template-columns:52px 64px 64px 10px 64px 64px 1fr;gap:6px;align-items:center;margin-bottom:5px}.brw .hr select{border:1px solid #d1d6db;border-radius:6px;padding:4px;font:inherit}.brw .hr select:disabled{background:#f2f4f6;color:#bbb}
+.brw .sat{color:#1c7ed6}.brw .sun{color:#e03131}.brw .hint{color:#8b95a1;font-size:11px}.brw .err{color:#e03131;font-size:11.5px;margin-top:8px;text-align:center}
+.brw .done{text-align:center;padding-top:50px}.brw .done .ic{font-size:40px}`;document.head.appendChild(st)})();
+S.docs[0].reg=true;S.docs[1].reg=false;
+const OBT=[['svc','모비 비대면 진료 서비스 이용약관',1],['priv','의사 개인정보 수집 · 이용 동의',1],['ent','환자 진료 정보 처리 위탁 동의 (신청서 · 처방전 전달)',1],['rule','비대면 진료 운영 기준 확인 (화상 원칙 · 처방 제한 · 반기 30% · 월 500건)',1],['mkt','서비스 소식 · 이벤트 안내 받기',0]];
+const OB_DEPT=['가정의학과','소아청소년과','내과','외과','응급의학과','피부과','정신건강의학과','신경과','비뇨의학과','산부인과','재활의학과','성형외과','치의학','영상의학과','마취통증의학과'];
+const OB_SYM=[['감기/독감',['감기/독감','비염','코로나']],['소화기 질환',['복통','설사/변비','소화불량','속쓰림','역류성 식도염','기타 소화기 질환']],['소아 진료',['감기/고열','설사/변비/배변','소아 발진','기타 소아 질환']],['눈 질환',['결막염','다래끼','인공눈물','기타 눈 질환']],['여성 질환',['방광염/질염','생리통','임신초기증상','기타 여성 질환']],['남성 질환',['전립선','기타 남성 질환']],['피부 질환',['대상포진','모낭염','무좀','아토피','여드름','피부 발진','다한증','기타 피부 질환']],['만성 질환',['고지혈증','고혈압','당뇨','통풍','기타 만성 질환']],['정신 질환',['공황장애/불안','우울','기타 정신질환']],['한방의학',['한방 미용','공진단/경옥고','기타 한방 의학']]];
+const OB_FEE={'탈모':[['피나스테리드 (프로페시아, 피나온 등)',['1개월','2개월','3개월']],['두타스테리드 (아보다트, 다모다트 등)',['1개월','2개월','3개월']],['뿌리는 피나스테리드 (핀쥬베)',['1개','2개','3개','4개','5개','6개']]],'여드름':null,'한방 미용':null,'공진단/경옥고':null};
+const OB_DAYS=['월요일','화요일','수요일','목요일','금요일','토요일','일요일','공휴일'];
+function obNew(){const hrs=OB_DAYS.map(d=>d==='토요일'?{s:[9,0],e:[13,0],off:false}:d==='일요일'||d==='공휴일'?{s:[0,0],e:[23,0],off:true}:{s:[9,0],e:[18,0],off:false});
+ const brk=OB_DAYS.map(d=>({s:[13,0],e:[14,0],off:d==='토요일'||d==='일요일'||d==='공휴일'}));
+ return {step:'terms',ag:{},err:'',f:{dept:{'가정의학과':true,'내과':true},sym:{'감기/독감':true,'비염':true,'소화불량':true,'기타 만성 질환':true},feeTab:'탈모',fee:{},hTab:'진료 시간',hrs,brk,bulk:{s:[9,0],e:[18,0]}}}}
+function mobiToggle(){if(S.mobi){S.mobi=false;pcRender();return}
+ if(S.docs[0].reg){S.mobi=true;pcRender();return}
+ P.ob=obNew();log('의사랑','모비 비대면 진료 연동 체크 · 처음 사용 → 약관 동의 창 (인터넷 브라우저)');pcRender()}
+function obReqOK(){return OBT.filter(t=>t[2]).every(t=>P.ob.ag[t[0]])}
+function obAll(){const v=!OBT.every(t=>P.ob.ag[t[0]]);OBT.forEach(t=>P.ob.ag[t[0]]=v);pcRender()}
+function obNext(){if(!obReqOK())return;P.ob.step='form';log('의사랑',`모비 약관 동의 · 필수 4개${P.ob.ag.mkt?' · 선택 1개':''} → 모비 의사웹 비대면 진료 정보`);pcRender()}
+function obTog(map,k){P.ob.f[map][k]=!P.ob.f[map][k];P.ob.err='';pcRender()}
+function obFee(k,el){const v=el.value.replace(/[^0-9]/g,'');el.value=v;P.ob.f.fee[k]=v}
+function obTime(tab,i,part,j,v){P.ob.f[tab][i][part][j]=+v}
+function obBulk(){const f=P.ob.f,t=f.hTab==='진료 시간'?f.hrs:f.brk;t.forEach(r=>{if(!r.off){r.s=[...f.bulk.s];r.e=[...f.bulk.e]}});pcRender()}
+function obReg(){const f=P.ob.f;const ds=OB_DEPT.filter(d=>f.dept[d]),ss=OB_SYM.flatMap(g=>g[1]).filter(s=>f.sym[s]);
+ if(!ds.length){P.ob.err='진료 과목을 하나 이상 골라 주세요.';pcRender();return}
+ if(!ss.length){P.ob.err='진료 증상을 하나 이상 골라 주세요.';pcRender();return}
+ if(f.hrs.every(r=>r.off)){P.ob.err='진료하는 요일이 하나 이상 있어야 해요.';pcRender();return}
+ P.ob.err='';P.ob.step='done';const d=S.docs[0];d.reg=true;d.on=true;S.mobiInfo={dept:ds,sym:ss,fee:{...f.fee}};
+ const p2=n=>String(n).padStart(2,'0'),hm=a=>p2(a[0])+':'+p2(a[1]);
+ S.hours=[['월~금',hm(f.hrs[0].s)+' ~ '+hm(f.hrs[0].e),f.brk[0].off?'없음':hm(f.brk[0].s).slice(0,2)+'~'+hm(f.brk[0].e).slice(0,2)],['토',f.hrs[5].off?'휴무':hm(f.hrs[5].s)+' ~ '+hm(f.hrs[5].e),f.brk[5].off?'없음':'-'],['일 · 공휴일',f.hrs[6].off?'휴무':hm(f.hrs[6].s)+' ~ '+hm(f.hrs[6].e),'-']];
+ const fc=Object.values(f.fee).filter(Boolean).length;
+ log('모비 의사웹',`비대면 진료 정보 등록 · ${d.n} · 진료 과목 ${ds.join(', ')} · 증상 ${ss.length}개 · 비급여 진료비 ${fc}건 · 진료 시간 · 휴식 시간`);
+ log('시스템','플랫폼 서버에 의원 · 의사 등록 (약관 동의 기록 포함) · 환자 앱 의사 목록에 나올 준비');pcRender()}
+function obFinish(goSet){P.ob=null;S.mobi=true;pcToast('clinic','모비 비대면 진료를 쓸 수 있어요 · 저장(A)하면 적용돼요');if(goSet)P.setOpen=true;pcRender()}
+function obClose(){const done=P.ob&&P.ob.step==='done';if(P.ob&&!done)log('의사랑','약관 동의 · 등록 창을 닫음 · 모비 연동은 꺼진 채로 둬요');P.ob=null;if(done)S.mobi=true;pcRender()}
+function obStart(){S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;P.ob=null;log('시연',`${S.docs[0].n} 원장 · 모비를 아직 쓰지 않는 의사랑 사용자로 시작`);if(S.link&&typeof render0==='function')render();envOpen()}
+function obHours(tab){const f=P.ob.f,rows=f[tab],sel=(i,part,j,max,step,dis)=>`<select ${dis?'disabled':''} onchange="obTime('${tab}',${i},'${part}',${j},this.value)">${Array.from({length:Math.floor(max/step)+1},(_,k)=>k*step).map(v=>`<option value="${v}" ${rows[i][part][j]===v?'selected':''}>${String(v).padStart(2,'0')}${j?'분':'시'}</option>`).join('')}</select>`;
+ const b=f.bulk,bs=(part,j,max,step)=>`<select onchange="P.ob.f.bulk['${part}'][${j}]=+this.value">${Array.from({length:Math.floor(max/step)+1},(_,k)=>k*step).map(v=>`<option value="${v}" ${b[part][j]===v?'selected':''}>${String(v).padStart(2,'0')}${j?'분':'시'}</option>`).join('')}</select>`;
+ return `<div class="hr"><span>일괄</span>${bs('s',0,23,1)}${bs('s',1,50,10)}<span>-</span>${bs('e',0,23,1)}${bs('e',1,50,10)}<span><button class="chip" onclick="obBulk()">적용</button></span></div>`+
+ OB_DAYS.map((d,i)=>{const r=rows[i];return `<div class="hr"><span class="${d==='토요일'?'sat':d==='일요일'||d==='공휴일'?'sun':''}">${d}</span>${sel(i,'s',0,23,1,r.off)}${sel(i,'s',1,50,10,r.off)}<span>-</span>${sel(i,'e',0,23,1,r.off)}${sel(i,'e',1,50,10,r.off)}<label style="cursor:pointer" onclick="P.ob.f['${tab}'][${i}].off=!P.ob.f['${tab}'][${i}].off;pcRender()">${r.off?'☑':'☐'} 휴무</label></div>`}).join('')}
+function obForm(){const f=P.ob.f,o=P.ob;const fees=OB_FEE[f.feeTab];
+ const feeCol=([t,opts])=>`<div><h5>${t}</h5>${opts.map(x=>{const k=f.feeTab+'|'+t+'|'+x;return `<div class="fr"><span>${x}</span><input class="n" placeholder="숫자만 입력" value="${f.fee[k]||''}" oninput="obFee('${k.replace(/'/g,"\\'")}',this)"></div>`}).join('')}</div>`;
+ return `<h3>비대면 진료 정보</h3><p class="subt">처음 한 번 등록하면 환자 앱 의사 목록 · 상세에 보여요. 나중에 마이페이지에서 고칠 수 있어요.</p>
+ <h4>진료 과목 <b style="color:#e03131">*</b></h4><div>${OB_DEPT.map(d=>`<span class="chip ${f.dept[d]?'on':''}" onclick="obTog('dept','${d}')">${d}</span>`).join('')}</div>
+ <h4>진료 증상 <b style="color:#e03131">*</b></h4><div class="sg">${OB_SYM.map(([g,a])=>`<span>${g}</span><div>${a.map(s=>`<span class="chip ${f.sym[s]?'on':''}" onclick="obTog('sym','${s}')">${s}</span>`).join('')}</div>`).join('')}</div>
+ <h4>비급여 진료비</h4><div class="ftabs">${Object.keys(OB_FEE).map(t=>`<b class="${f.feeTab===t?'on':''}" onclick="P.ob.f.feeTab='${t}';pcRender()">${t}</b>`).join('')}</div>
+ ${fees?`<div class="fee">${feeCol(fees[0])}${feeCol(fees[1])}${feeCol(fees[2])}</div><p class="hint">진료비만 입력 · 약값은 약국에서 따로 결제해요 (가정)</p>`:`<p class="hint">‘${f.feeTab}’ 탭 항목 구성은 받으면 채워요.</p>`}
+ <h4>진료 시간 <b style="color:#e03131">*</b></h4><div class="ftabs">${['진료 시간','휴식 시간'].map(t=>`<b class="${f.hTab===t?'on':''}" onclick="P.ob.f.hTab='${t}';pcRender()">${t}</b>`).join('')}</div>
+ ${obHours(f.hTab==='진료 시간'?'hrs':'brk')}
+ ${o.err?`<div class="err">${o.err}</div>`:''}
+ <button class="obtn" onclick="obReg()" data-h="ob-reg">등록</button>`}
+function dBrowser(){const o=P.ob;const url=o.step==='terms'?'https://doctor.mobi.example.com/join/terms':o.step==='form'?'https://doctor.mobi.example.com/mypage/telemedicine':'https://doctor.mobi.example.com/dashboard';
+ const steps=['약관 동의','비대면 진료 정보 등록','사용 시작'],cur=o.step==='terms'?0:o.step==='form'?1:2;
+ const stepBar=`<div class="steps">${steps.map((s,i)=>`<span class="${i===cur?'on':i<cur?'ok':''}">${i+1}. ${s}</span>`).join('')}</div>`;
+ let body;
+ if(o.step==='terms'){const all=OBT.every(t=>o.ag[t[0]]);
+  body=`${stepBar}<h3>모비 비대면 진료를 시작해요</h3><p class="subt">의사랑에서 바로 비대면 진료를 받으려면 약관에 동의해 주세요. 동의는 의사 한 명씩 받아요.</p>
+  <div class="agall" onclick="obAll()">${all?'☑':'☐'} 전체 동의</div>
+  ${OBT.map(([k,l,r])=>`<div class="ag" onclick="P.ob.ag['${k}']=!P.ob.ag['${k}'];pcRender()">${o.ag[k]?'☑':'☐'} <em>${r?'(필수)':'(선택)'}</em> ${l}<span class="v">보기</span></div>`).join('')}
+  <button class="obtn" ${obReqOK()?'':'disabled'} onclick="obNext()" data-h="ob-next">동의하고 다음</button>`}
+ else if(o.step==='form')body=stepBar+obForm();
+ else body=`${stepBar}<div class="done"><div class="ic">✅</div><h3>등록을 마쳤어요</h3><p class="subt">${S.docs[0].n} 원장님은 이제 모비 비대면 진료를 쓸 수 있어요.<br>의사랑 환경설정으로 돌아가 접수 상태 · 하루 한도를 확인하고 저장(A)해 주세요.</p>
+  <button class="obtn" onclick="obFinish(true)" data-h="ob-done">창 닫고 비대면 진료 설정 열기</button><button class="obtn gray" onclick="obFinish(false)">창 닫기</button></div>`;
+ const side=o.step==='terms'?'':`<div class="side"><div class="logo">✚ 모비<small>의사웹</small></div>${[['📊 대시보드',0],['🩺 진료 리스트',0],['👤 마이페이지',1],['비대면 진료 정보',2],['의사 정보',3],['병원 정보',3],['계정 관리',3],['📢 공지사항',0],['❓ 서비스 문의',0]].map(([l,k])=>`<div class="${k===2?'sub on':k===3?'sub':''} ${o.step==='form'&&k!==2&&k!==1?'off':''}">${l}</div>`).join('')}</div>`;
+ const hd=o.step==='terms'?'':`<div class="hd"><b>${S.docs[0].n} 의사</b><span><i style="background:${o.step==='done'?'#2f9e44':'#adb5bd'}"></i>비대면<i style="background:#adb5bd"></i>대면</span></div>`;
+ return `<div class="modal brw"><div class="bt"><span class="tab">🌐 모비 의사웹 · ${steps[cur]}</span><span class="wcx" onclick="obClose()">✕</span></div><div class="ba"><span>←</span><span>→</span><span>⟳</span><span class="url">🔒 ${url}</span></div><div class="bw">${side}<div class="main">${hd}<div class="bc">${body}</div></div></div></div>`}
+const _dEnvOB=dEnv;dEnv=function(){let h=_dEnvOB().replace(`onclick="S.mobi=!S.mobi;pcRender()"`,`onclick="mobiToggle()" data-h="mobi-chk"`);
+ if(!S.docs[0].reg&&!S.mobi)h=h.replace('연동을 켜면 비대면 진료 설정 · 알림 설정을 쓸 수 있어요.','처음 켜면 인터넷 창(모비 의사웹)에서 약관 동의 · 비대면 진료 정보 등록을 한 번 해요. 등록을 마치면 비대면 진료 설정 · 알림 설정을 쓸 수 있어요.');
+ return h+(P.ob?dBrowser():'')};
+const _nsOB=nextStep;nextStep=function(){
+ if(P.ob){const o=P.ob;if(o.step==='terms')return ['clinic','인터넷 창에서 필수 약관 4개에 동의하고 ‘동의하고 다음’을 누르세요.','ob-next'];
+  if(o.step==='form')return ['clinic','모비 의사웹에서 진료 과목 · 진료 증상 · 비급여 진료비 · 진료 시간을 정하고 ‘등록’을 누르세요.','ob-reg'];
+  return ['clinic','등록을 마쳤어요. 창을 닫고 비대면 진료 설정을 확인하세요.','ob-done']}
+ if(P.envOpen&&!P.setOpen&&!P.nOpen&&!S.mobi&&!S.docs[0].reg)return ['clinic','부가2 탭 ‘모비(비대면 진료)’에서 ‘모비 비대면 진료 연동’에 체크하세요. 처음이라 약관 동의 창이 열려요.','mobi-chk'];
+ return _nsOB()};
+if(typeof noteKey==='function'){const _nkOB=noteKey;noteKey=function(){return P.ob?'ob':_nkOB()};
+ NOTE2.ob=['모비 처음 사용 · 약관 동의 · 비대면 진료 정보 등록','신규',['의사랑 환경설정 › 부가2 › ‘모비 비대면 진료 연동’을 처음 체크하면 인터넷 브라우저로 모비 의사웹이 열려요','① 약관 동의: 필수 4개 + 선택 1개 · 의사 한 명씩 동의','② 비대면 진료 정보 (마이페이지와 같은 화면): 진료 과목 · 진료 증상 · 비급여 진료비(탈모 · 여드름 · 한방 미용 · 공진단/경옥고) · 진료 시간 · 휴식 시간 · 요일별 휴무 · 공휴일','③ 등록하면 플랫폼 서버에 의원 · 의사가 등록되고 바로 사용 · 운영 승인 없음','의사 정보 · 병원 정보는 의사랑에서 불러오는 것으로 가정 (의사웹 마이페이지에서 확인)','창을 중간에 닫으면 연동은 꺼진 채로 남아요','[확인 필요] 진료 시간 · 진료과목을 의사웹과 의사랑 비대면 진료 설정 중 어디서 관리할지 · 여드름 등 다른 비급여 탭 구성 · 약관 문안']]}
+if(typeof demoPanel==='function'){const _dpOB=demoPanel;demoPanel=function(){let h=_dpOB();if(P.c==='none'&&!P.fmode&&!P.ob)h+=`<div class="dl" style="margin-top:12px"><b>모비 처음 사용</b></div><button class="dbtn" onclick="obStart()">${S.docs[0].reg?'모비를 아직 안 쓰는 의사로 시작해 보기':'모비 미가입 상태예요 · 환경설정 열기'}</button>`;return h}}
+if(typeof pcDemo==='function'){const _pdOB=pcDemo;pcDemo=function(){const b=(l,fn)=>`<button class="gd" onclick="${fn}">${l}</button>`;let h=_pdOB();if(P.c==='none'&&P.p==='none'&&!P.fmode&&!P.ob&&S.docs[0].reg)h+=b('시연 ▶ 모비 처음 가입','obStart()');return h}}
+const _hoursOB=JSON.stringify(S.hours);
+const _resetPOB=resetP;resetP=function(){_resetPOB();S.docs[0].reg=true;S.docs[0].on=true;S.docs[1].reg=false;P.ob=null;S.hours=JSON.parse(_hoursOB)};
+const _pcROB=pcRender;pcRender=function(){const el=document.querySelector('.brw .bc'),y=el?el.scrollTop:0,st=P.ob&&P.ob.step;const r=_pcROB.apply(this,arguments);const n=document.querySelector('.brw .bc');if(n&&y&&P.ob&&P.ob.step===st)n.scrollTop=y;return r};
 
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
