@@ -975,20 +975,20 @@ const DRS_LIST=[
 {g:'가입 · 설정',id:'DR-01',t:'환경설정 › 모비 연동',ref:'3.3.1',
  sum:'의사랑 환경설정 › 기타 설정 › 부가2 탭에 ‘모비(비대면 진료)’ 묶음을 넣어요. 비대면 진료의 시작점이에요.',
  st:[['연동 켜짐',()=>{envOpen()}],['연동 꺼짐 (처음 사용)',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen()}]],
- m:[['h:mobi-chk','모비 비대면 진료 연동','처음 켜는 의사(모비 미가입)면 약관 동의 창이 인터넷 브라우저로 열려요 (DR-02). 이미 등록한 의사는 바로 켜져요.'],
+ m:[['h:mobi-chk','모비 비대면 진료 연동','의원이 처음 켤 때(모비 미가입)는 대표원장 계정에서만 켤 수 있고, 약관 동의 창이 인터넷 브라우저로 열려요 (DR-02). 의원이 이미 동의했으면 바로 켜져요.'],
     ['t:비대면 진료 설정','비대면 진료 설정 · 비대면 알림 설정','연동이 켜졌을 때만 보여요. 꺼져 있으면 안내 문구가 대신 보여요.'],
     ['h:envsave','저장(A)','저장해야 연동 상태가 반영돼요. 연동을 끄면 환자 앱 의사 목록에 ‘오늘 진료 마감’으로 보여요.']],
- pol:['연동 상태는 의원 단위예요. 의사별 참여는 비대면 진료 설정에서 정해요 (DR-05).','모비 가입(약관 동의 · 비대면 진료 정보 등록)은 의사 단위예요.'],
+ pol:['연동 상태는 의원 단위예요. 의사별 참여는 비대면 진료 설정에서 정해요 (DR-05).','모비 이용 동의(약관)는 의원 단위로 대표원장이 해요 (BQ-09 결정). 비대면 진료 정보 등록은 의사마다 해요.'],
  q:[]},
 {g:'가입 · 설정',id:'DR-02',t:'모비 의사웹 › 약관 동의',ref:'3.3.1 · BQ-01',
- sum:'처음 연동을 켜면 의사랑이 일회용 접속 주소를 받아 기본 브라우저로 모비 의사웹을 열어요. 로그인 없이 그 의사로 들어가요.',
+ sum:'대표원장이 처음 연동을 켜면 의사랑이 일회용 접속 주소를 받아 기본 브라우저로 모비 의사웹을 열어요. 로그인 없이 대표원장으로 들어가 의원을 대표해 동의해요.',
  st:[['약관 동의 전',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();mobiToggle()}],['모두 동의',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();P.ob=obNew();OBT.forEach(t=>P.ob.ag[t[0]]=true)}]],
  m:[['t:전체 동의','전체 동의','필수 4개(서비스 이용약관 · 의사 개인정보 수집 · 이용 · 환자 진료 정보 처리 위탁 · 비대면 진료 운영 기준)와 선택 1개(마케팅 정보 수신)를 한 번에 체크해요. 약관마다 ‘보기’로 원문을 열어요.'],
     ['h:ob-next','다음','필수 약관에 모두 동의해야 켜져요. 동의 기록은 약관 버전과 함께 남겨요.']],
- pol:['접속 주소는 한 번만 쓸 수 있고 5분 안에 열어야 해요 (가안).','중간에 창을 닫으면 연동은 꺼진 채로 남고, 다시 체크하면 이어서 해요.'],
- q:['약관 원문 · 버전 관리 주체 (법무)']},
+ pol:['동의 주체는 대표원장이에요 (12.09 결정). 같은 의원의 다른 의사는 이 화면 없이 비대면 진료 정보만 등록해요.','대표원장이 철회하면 의원 전체 연동이 해제돼요. 의사 한 명만 빠질 때는 비대면 진료 설정에서 참여를 꺼요.','접속 주소는 한 번만 쓸 수 있고 5분 안에 열어야 해요 (가안).','중간에 창을 닫으면 연동은 꺼진 채로 남고, 다시 체크하면 이어서 해요.'],
+ q:['약관 원문 · 버전 관리 주체 (법무)','BQ-09 대표원장이 아닌 의사의 개인정보 수집 · 이용 동의를 따로 받을지 · 대표원장 교체 시 동의 승계','의사랑에서 대표원장 계정을 구분할 수 있는지 (의사랑 확인 질문 6번)']},
 {g:'가입 · 설정',id:'DR-03',t:'모비 의사웹 › 비대면 진료 정보 등록',ref:'BQ-12 결정',
- sum:'모비 의사웹 마이페이지의 ‘비대면 진료 정보’와 같은 화면이에요. 의사마다 등록하고, 등록이 끝나야 환자 앱에 보여요.',
+ sum:'모비 의사웹 마이페이지의 ‘비대면 진료 정보’와 같은 화면이에요. 대표원장이 동의한 뒤 의사마다 등록하고, 등록이 끝나야 환자 앱에 보여요.',
  st:[['입력 중',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();P.ob=obNew();OBT.forEach(t=>P.ob.ag[t[0]]=true);P.ob.step='form'}],['휴식 시간 탭',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();P.ob=obNew();OBT.forEach(t=>P.ob.ag[t[0]]=true);P.ob.step='form';P.ob.f.hTab='휴식 시간'}]],
  m:[['t:진료 과목','진료 과목 (필수)','환자 앱 진료과 목록과 같은 코드예요. 1개 이상 골라야 해요.'],
     ['t:진료 증상','진료 증상 (필수)','분류별 증상 칩이에요. 환자가 고른 증상과 맞춰 의사 목록에 보여요.'],
@@ -1153,6 +1153,35 @@ function pcRender(){if(DRQ)return;const det=drDetect();if(DRS&&det!==DRS){DRS=de
  fitPC();drMarks();$('pcbig').addEventListener('scroll',()=>drMarks(),true)}
 window.addEventListener('resize',()=>{fitPC();drMarks()});
 drGo('DR-10');
+
+/* ================= 의사랑 측 확인 질문 (기획 초안 마지막 화면) ================= */
+const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가","now":"미정","ref":"2~4번 방식이 달라짐"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. 의원마다 비대면 기능을 켜고 끌 수 있나","now":"미정","ref":"—"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나","now":"5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정","ref":"BQ-18, 기능정의서 §6.2A"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 / 같은 의사, 재진 인정 기간, 주민번호 · 이름 매칭","now":"같은 의원 · 있음/없음만","ref":"기능정의서 §6.2A"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만","ref":"README §1"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (재진 조건 아님 · 초진 지역 아님 · 대면 진료 필요 등)","now":"코드 7개","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 국민비서 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"모비 자동결제 결과(성공 · 실패)를 의사랑 수납에 반영할 수 있나. 실패하면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림","ref":"API명세 §4.2"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
+document.head.insertAdjacentHTML('beforeend',`<style>
+.qadoc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;overflow:auto;height:100%;box-sizing:border-box}
+.qadoc h2{font-size:20px;margin:0 0 4px}.qadoc .sub{font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.55}
+.qadoc h3{font-size:14.5px;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--nav)}
+.qadoc table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+.qadoc th{background:#f1f3f5;text-align:left;padding:7px 9px;font-size:12px;color:var(--sub);font-weight:600}
+.qadoc td{padding:8px 9px;border-bottom:1px solid #edf0f2;vertical-align:top}
+.qadoc td.n{width:34px;font-weight:700;color:var(--mute)}.qadoc td.now{width:200px;color:var(--sub);font-size:12.5px}.qadoc td.ref{width:150px;color:var(--mute);font-size:12px}
+.qadoc tr.first td.n{color:#e03131}.qadoc tr.first{background:#fff5f5}
+.qadoc code{font-size:11.5px;background:#f1f3f5;padding:1px 4px;border-radius:3px}
+</style>`);
+DRS_LIST.push({g:'확인 질문',id:'QA',t:'의사랑 측 확인 질문',ref:'백엔드 문서',doc:true,
+ sum:'모비와 의사랑 연동을 제안하면서 의사랑 측에 확인할 질문이에요. 백엔드 기능정의서의 확인 필요(BQ)와 API 명세의 가정 · 가안에서 뽑았어요.',
+ st:[['전체',()=>{}]],m:[],pol:[],q:[]});
+DRMAP.QA=DRS_LIST[DRS_LIST.length-1];
+function drQaMd(s){return s.replace(/~~([^~]+)~~/g,'<s>$1</s>').replace(/[*][*]([^*]+)[*][*]/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')}
+function drQaHTML(){return `<div class="qadoc"><h2>의사랑 측 확인 질문 (${DRQA.reduce((a,s)=>a+s.q.length,0)}개)</h2><p class="sub">‘지금 문서’는 현재 백엔드 문서의 가정 · 가안이에요. 빨간 번호는 먼저 확인할 질문이에요. 답에 따라 연동 구조 자체가 바뀌어요.</p>`+
+ DRQA.map((s,i)=>`<h3>${i+1}. ${s.t}</h3><table><tr><th>#</th><th>질문</th><th>지금 문서</th><th>관련</th></tr>${s.q.map(x=>`<tr class="${DRQA1.includes(x.n)?'first':''}"><td class="n">${x.n}</td><td>${drQaMd(x.q)}</td><td class="now">${drQaMd(x.now)}</td><td class="ref">${drQaMd(x.ref)}</td></tr>`).join('')}</table>`).join('')+'</div>'}
+const _pcRenderQA=pcRender;pcRender=function(){if(DRQ)return;const s=DRMAP[DRS];if(!s||!s.doc)return _pcRenderQA();
+ const scroll=$('didx')?$('didx').scrollTop:0;
+ $('pcs').innerHTML=drQaHTML();
+ let g='';$('didx').innerHTML=DRS_LIST.map(x=>{const h=x.g!==g?`<h3>${x.g}</h3>`:'';g=x.g;return h+`<button class="${x.id===DRS?'on':''}" onclick="drGo('${x.id}')"><i>${x.id}</i><span>${x.t}</span></button>`}).join('');$('didx').scrollTop=scroll;
+ $('dinfo').innerHTML=`<span class="code">${s.id}</span> <span class="code ref">${s.ref}</span><h2>${s.t}</h2><p class="dsum">${s.sum}</p>
+  <h4>먼저 확인할 것</h4><ul class="q">${DRQA.flatMap(x=>x.q).filter(x=>DRQA1.includes(x.n)).map(x=>`<li><b>${x.n}.</b> ${drQaMd(x.q)}</li>`).join('')}</ul>
+  <h4>주제</h4><ul>${DRQA.map((x,i)=>`<li>${i+1}. ${x.t} · ${x.q.length}개</li>`).join('')}</ul>
+  <h4>출처</h4><ul><li>document/backend/의사랑_연동_확인질문.md</li><li>기능정의서 §10 확인 필요 · API 명세의 가정</li></ul>`};
 
 </script>
 </body>
