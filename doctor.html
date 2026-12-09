@@ -730,7 +730,7 @@ function limBox(){const bar=(v,max,cls)=>`<span style="display:inline-block;widt
 function dSetDlg(){const D=Object.keys(S.depts);return `<div class="modal" style="left:110px;top:30px;width:1000px">${WT('🛠️','모비 · 비대면 진료 설정')}<div class="mb">${NW(`<div class="setg">
  <div class="setb" style="grid-column:span 2"><h4>접수 상태</h4><span class="tg"><button class="${S.accepting?'on':''}" onclick="S.accepting=true;pcRender()">접수 중</button><button class="${!S.accepting?'on':''}" onclick="S.accepting=false;pcRender()">일시 중지</button></span><p class="gray" style="margin-top:6px">일시 중지하면 환자 앱 의사 목록에 ‘오늘 진료 마감’으로 보이고 새 신청을 받지 않아요.</p>
   ${limBox()}</div>
- <div class="setb" style="grid-column:span 2"><h4>참여 의사</h4><table><tr><th>의사</th><th>참여</th><th>이번 달 비대면 (월 500건)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td>${d.reg===false?'<td class="gray">모비 미가입 (본인 동의 · 등록 필요)</td>':`<td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td>`}<td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td></tr>`).join('')}</table></div>
+ <div class="setb" style="grid-column:span 2"><h4>참여 의사</h4><table><tr><th>의사</th><th>참여</th><th>이번 달 비대면 (월 500건)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td>${d.reg===false?'<td class="gray">모비 미등록 (의사웹에서 비대면 진료 정보 등록 필요)</td>':`<td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td>`}<td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td></tr>`).join('')}</table></div>
  </div><p class="gray" style="margin-top:8px">진료 시간 · 진료 과목 · 20분당 최대 인원은 의사마다 모비 의사웹 › 비대면 진료 정보에서, 전문의 · 진료 방식은 의사웹 › 의사 정보에서 정해요. 여기서 정한 접수 상태 · 참여 의사와 법정 기준 · 하루 한도 상태가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요. 건수 · 비율 숫자는 예시예요.</p>`,'신규 · 3.3.1 · 4.2.2')}
  <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
 if(typeof NOTE2!=='undefined'){NOTE2.set=['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','법정 기준 현황: 반기 비대면 비율 30% · 의사 월평균 500건 (90%면 주의 · 닿으면 경고 · 접수는 계속)','하루 접수 한도는 선택 (기본 제한 없음 · 의원이 직접 정함) · 정하면 닿을 때 오늘 마감','참여 의사: 의사웹에 등록한 의사 중 오늘 비대면을 받을 의사 · 의사별 이번 달 비대면 건수 (월 500건)','진료 시간 · 진료 과목 · 20분당 최대 인원은 의사웹 › 비대면 진료 정보, 전문의 · 진료 방식은 의사웹 › 의사 정보에서 의사별로 관리','환자 앱 의사 목록 · 상세의 진료 중 / 오늘 마감에 바로 반영']];
@@ -819,7 +819,7 @@ function dBrowser(){const o=P.ob;const url=o.step==='terms'?'https://doctor.mobi
  const stepBar=`<div class="steps">${steps.map((s,i)=>`<span class="${i===cur?'on':i<cur?'ok':''}">${i+1}. ${s}</span>`).join('')}</div>`;
  let body;
  if(o.step==='terms'){const all=OBT.every(t=>o.ag[t[0]]);
-  body=`${stepBar}<h3>모비 비대면 진료를 시작해요</h3><p class="subt">의사랑에서 바로 비대면 진료를 받으려면 약관에 동의해 주세요. 동의는 의사 한 명씩 받아요.</p>
+  body=`${stepBar}<h3>모비 비대면 진료를 시작해요</h3><p class="subt">의사랑에서 바로 비대면 진료를 받으려면 약관에 동의해 주세요. 대표원장이 의원을 대표해 한 번 동의해요.</p>
   <div class="agall" onclick="obAll()">${all?'☑':'☐'} 전체 동의</div>
   ${OBT.map(([k,l,r])=>`<div class="ag" onclick="P.ob.ag['${k}']=!P.ob.ag['${k}'];pcRender()">${o.ag[k]?'☑':'☐'} <em>${r?'(필수)':'(선택)'}</em> ${l}<span class="v">보기</span></div>`).join('')}
   <button class="obtn" ${obReqOK()?'':'disabled'} onclick="obNext()" data-h="ob-next">동의하고 다음</button>`}
@@ -845,6 +845,28 @@ if(typeof pcDemo==='function'){const _pdOB=pcDemo;pcDemo=function(){const b=(l,f
 const _hoursOB=JSON.stringify(S.hours);
 const _resetPOB=resetP;resetP=function(){_resetPOB();S.docs[0].reg=true;S.docs[0].on=true;S.docs[1].reg=false;P.ob=null;S.hours=JSON.parse(_hoursOB)};
 const _pcROB=pcRender;pcRender=function(){const el=document.querySelector('.brw .bc'),y=el?el.scrollTop:0,st=P.ob&&P.ob.step;const r=_pcROB.apply(this,arguments);const n=document.querySelector('.brw .bc');if(n&&y&&P.ob&&P.ob.step===st)n.scrollTop=y;return r};
+
+/* ================= 등록한 뒤 의사웹 마이페이지 열기 ================= */
+function myOpen(){if(!S.docs[0].reg)return;P.ob=obNew();P.ob.step='form';P.ob.my=true;P.ob.f.cap=S.docs[0].cap||2;
+ log('의사랑',`모비 의사웹 열기 · ${S.docs[0].n} · 일회용 접속 주소 받음 → 마이페이지 (인터넷 브라우저)`);pcRender()}
+function mySave(){const f=P.ob.f;const ds=OB_DEPT.filter(d=>f.dept[d]),ss=OB_SYM.flatMap(g=>g[1]).filter(s=>f.sym[s]);
+ if(!ds.length){P.ob.err='진료 과목을 하나 이상 골라 주세요.';pcRender();return}
+ if(!ss.length){P.ob.err='진료 증상을 하나 이상 골라 주세요.';pcRender();return}
+ if(f.hrs.every(r=>r.off)){P.ob.err='진료하는 요일이 하나 이상 있어야 해요.';pcRender();return}
+ P.ob.err='';P.ob.saved=true;S.docs[0].cap=f.cap;S.mobiInfo={dept:ds,sym:ss,fee:{...f.fee}};
+ log('모비 의사웹',`비대면 진료 정보 수정 · ${S.docs[0].n} · 환자 앱에 바로 반영`);pcRender()}
+const _dBrowserMY=dBrowser;dBrowser=function(){let h=_dBrowserMY();if(!P.ob||!P.ob.my)return h;
+ h=h.replace(/<div class="steps">.*?<[/]div>/,'').replace('🌐 모비 의사웹 · 비대면 진료 정보 등록','🌐 모비 의사웹 · 마이페이지')
+  .replace(/<div class="side">[^]*?<div class="main">/,m=>m.replace(/ off"/g,'"'))
+  .replace('<i style="background:#adb5bd"></i>비대면','<i style="background:#2f9e44"></i>비대면')
+  .replace('처음 한 번 등록하면 환자 앱 의사 목록 · 상세에 보여요. 나중에 마이페이지에서 고칠 수 있어요.','고치고 저장하면 환자 앱 의사 목록 · 상세에 바로 반영돼요. 의사랑에서 열 때마다 새 일회용 주소로 들어와요.')
+  .replace('<button class="obtn" onclick="obReg()" data-h="ob-reg">등록</button>',(P.ob.saved?'<div class="hint" style="color:#2f9e44;margin:8px 0">✓ 저장했어요 · 환자 앱에 반영됐어요</div>':'')+'<button class="obtn" onclick="mySave()" data-h="my-save">저장</button>');
+ return h};
+const _obCloseMY=obClose;obClose=function(){if(P.ob&&P.ob.my){P.ob=null;log('의사랑','모비 의사웹 창 닫음');pcRender();return}_obCloseMY()};
+const _dSetDlgMY=dSetDlg;dSetDlg=function(){const h=_dSetDlgMY();const a='</div><p class="gray" style="margin-top:8px">진료 시간';const i=h.indexOf(a);if(i<0)return h;
+ const b=`<div class="setb" style="grid-column:span 2;display:flex;align-items:center;gap:10px"><h4 style="margin:0">내 비대면 진료 정보</h4>${S.docs[0].reg?WB('🌐 모비 의사웹 열기','myOpen()','myweb'):'<span class="gray">모비 미등록</span>'}<span class="gray">진료 시간 · 진료 과목 · 20분당 최대 인원 · 비급여 진료비 · 의사 정보는 의사웹에서 고쳐요. 로그인 없이 내 마이페이지가 열려요.</span></div>`;
+ return h.slice(0,i)+b+h.slice(i)};
+const _nsMY=nextStep;nextStep=function(){if(P.ob&&P.ob.my)return P.ob.saved?['clinic','저장했어요. 창을 닫으면 의사랑으로 돌아가요.']:['clinic','의사웹 마이페이지에서 고치고 저장을 누르세요.','my-save'];return _nsMY()};
 
 /* ================= 의사랑AI = 별도 브라우저 창 (영상 통화 · AI 차팅) ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -1009,6 +1031,7 @@ const DRS_LIST=[
  m:[['t:접수 상태','접수 상태','접수 중 / 일시 중지. 일시 중지하면 환자 앱 의사 목록에 ‘오늘 진료 마감’으로 보이고 새 신청을 받지 않아요.'],
     ['t:법정 기준 현황','법정 기준 현황','의원 반기 비대면 비율 30% · 의사 1명 월평균 500건이에요. 90%면 주의, 닿으면 경고와 알림을 띄우지만 접수는 막지 않아요 (의원이 판단).'],
     ['t:하루 접수 한도','하루 접수 한도 (선택)','기본은 제한 없음이에요. 직접 정하면 닿을 때 ‘오늘 마감’, 다음 날 0시에 다시 열려요. 반려 · 취소 건은 세지 않아요.'],
+    ['h:myweb','모비 의사웹 열기','내 비대면 진료 정보(진료 시간 · 진료 과목 · 20분당 최대 인원 등)를 고치러 의사웹 마이페이지를 열어요 (DR-07).'],
     ['t:참여 의사','참여 의사','의사웹에 등록한 의사 중 오늘 비대면을 받을 의사를 골라요. 의사별 이번 달 비대면 건수(월 500건 기준)를 보여요. 미가입 의사는 ‘모비 미가입’으로 보여요.'],
     ['h:saveset','저장','저장하면 환자 앱 의사 목록 · 의사 상세의 진료 중 / 오늘 마감에 바로 반영돼요.']],
  pol:['접수를 막는 것은 일시 중지 · 휴진 · 하루 한도 · 20분 칸 마감뿐이에요. 법정 기준은 경고만 해요 (SBR-07).','휴진일은 의사랑 휴진 설정을 따라요.'],
@@ -1021,6 +1044,15 @@ const DRS_LIST=[
     ['t:최근 알림','최근 알림','끈 알림도 목록에는 남아요.']],
  pol:[],q:[]},
 
+{g:'가입 · 설정',id:'DR-07',t:'모비 의사웹 › 마이페이지 (등록 뒤 수정)',ref:'추가',
+ sum:'등록을 마친 의사가 비대면 진료 정보를 고칠 때 들어가는 곳이에요. 의사랑 비대면 진료 설정의 ‘모비 의사웹 열기’를 누르면 일회용 접속 주소를 받아 로그인 없이 내 마이페이지가 열려요.',
+ st:[['수정 중',()=>{envOpen('set');myOpen()}],['저장함',()=>{envOpen('set');myOpen();mySave()}]],
+ m:[['h:my-save','저장','처음 등록과 같은 필수 항목 검사를 해요. 저장하면 환자 앱 의사 목록 · 상세에 바로 반영돼요.'],
+    ['t:비대면 진료 정보','비대면 진료 정보','진료 과목 · 진료 증상 · 비급여 진료비 · 진료 시간 · 휴식 시간 · 20분당 최대 인원. 처음 등록 화면(DR-03)과 같아요.'],
+    ['t:의사 정보','의사 정보','전문의 · 전문과목 · 진료 방식 · 사진 · 소개 (화면은 아직 없음).'],
+    ['t:계정 관리','계정 관리','모비 이용 철회예요. 대표원장에게만 보여요 (철회하면 의원 전체 연동 해제).']],
+ pol:['의사랑에서 열 때마다 새 일회용 주소를 받아요. 주소는 한 번만 쓸 수 있고 5분 안에 열어야 해요 (가안).','의사랑에 로그인한 의사 본인의 마이페이지만 열려요 (가안).','의사웹 별도 로그인(아이디 · 비밀번호)은 나중에 붙여요. 지금은 의사랑에서만 들어가요.'],
+ q:['BQ-20 의사웹 별도 로그인 (의사랑 밖에서 들어가기) 시기 · 방식','대표원장이 다른 의사의 비대면 진료 정보를 대신 고칠 수 있게 할지']},
 {g:'접수',id:'DR-10',t:'원무과 외래 › 비대면 대기실',ref:'3.3.2 · 3.3.3 · 3.3.7',
  sum:'원무과 외래 메인 화면에 비대면 대기실 패널을 더해요. 환자 앱 신청이 여기로 들어와요.',
  st:[['수락 대기',()=>{drApply()}],['신청 없음',()=>{}],['오늘 마감',()=>{S.accepting=false}]],
@@ -1122,7 +1154,7 @@ const DRMAP=Object.fromEntries(DRS_LIST.map(s=>[s.id,s]));
 
 function drGo(id,si){const s=DRMAP[id];if(!s)return;DRS=id;DRST=si||0;DRMANUAL=false;drBase();try{s.st[DRST][1]()}finally{drDone()}pcRender()}
 /* 화면 안에서 직접 눌러 상태가 바뀌면 가장 가까운 화면으로 설명을 맞춤 */
-function drDetect(){if(P.ob)return P.ob.step==='done'?'DR-04':P.ob.step==='form'?'DR-03':'DR-02';
+function drDetect(){if(P.ob&&P.ob.my)return 'DR-07';if(P.ob)return P.ob.step==='done'?'DR-04':P.ob.step==='form'?'DR-03':'DR-02';
  if(P.envOpen)return P.setOpen?'DR-05':P.nOpen?'DR-06':'DR-01';
  if(P.fmode)return 'DR-40';const c=P.c;
  if(P.dlg==='reject')return 'DR-13';if(P.dlg==='reg')return P.regTab==='신청서'?'DR-12':'DR-11';if(P.dlg==='end')return 'DR-23';if(P.dlg==='ccancel')return 'DR-24';
@@ -1155,7 +1187,7 @@ window.addEventListener('resize',()=>{fitPC();drMarks()});
 drGo('DR-10');
 
 /* ================= 의사랑 측 확인 질문 (기획 초안 마지막 화면) ================= */
-const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가","now":"미정","ref":"2~4번 방식이 달라짐"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. 의원마다 비대면 기능을 켜고 끌 수 있나","now":"미정","ref":"—"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나","now":"5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정","ref":"BQ-18, 기능정의서 §6.2A"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 / 같은 의사, 재진 인정 기간, 주민번호 · 이름 매칭","now":"같은 의원 · 있음/없음만","ref":"기능정의서 §6.2A"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만","ref":"README §1"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (재진 조건 아님 · 초진 지역 아님 · 대면 진료 필요 등)","now":"코드 7개","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 국민비서 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"모비 자동결제 결과(성공 · 실패)를 의사랑 수납에 반영할 수 있나. 실패하면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림","ref":"API명세 §4.2"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
+const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가","now":"미정","ref":"2~4번 방식이 달라짐"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. 의원마다 비대면 기능을 켜고 끌 수 있나","now":"미정","ref":"—"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나. 내장 브라우저로 여나, 병원 PC 보안 정책으로 막힐 수 있나","now":"처음 등록 · 마이페이지 열기(비대면 진료 설정의 '모비 의사웹 열기') 두 경우. 5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정","ref":"BQ-18, 기능정의서 §6.2A"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 / 같은 의사, 재진 인정 기간, 주민번호 · 이름 매칭","now":"같은 의원 · 있음/없음만","ref":"기능정의서 §6.2A"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만","ref":"README §1"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (재진 조건 아님 · 초진 지역 아님 · 대면 진료 필요 등)","now":"코드 7개","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 국민비서 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"모비 자동결제 결과(성공 · 실패)를 의사랑 수납에 반영할 수 있나. 실패하면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림","ref":"API명세 §4.2"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
 document.head.insertAdjacentHTML('beforeend',`<style>
 .qadoc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;overflow:auto;height:100%;box-sizing:border-box}
 .qadoc h2{font-size:20px;margin:0 0 4px}.qadoc .sub{font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.55}

@@ -1158,7 +1158,7 @@ function limBox(){const bar=(v,max,cls)=>`<span style="display:inline-block;widt
 function dSetDlg(){const D=Object.keys(S.depts);return `<div class="modal" style="left:110px;top:30px;width:1000px">${WT('🛠️','모비 · 비대면 진료 설정')}<div class="mb">${NW(`<div class="setg">
  <div class="setb" style="grid-column:span 2"><h4>접수 상태</h4><span class="tg"><button class="${S.accepting?'on':''}" onclick="S.accepting=true;pcRender()">접수 중</button><button class="${!S.accepting?'on':''}" onclick="S.accepting=false;pcRender()">일시 중지</button></span><p class="gray" style="margin-top:6px">일시 중지하면 환자 앱 의사 목록에 ‘오늘 진료 마감’으로 보이고 새 신청을 받지 않아요.</p>
   ${limBox()}</div>
- <div class="setb" style="grid-column:span 2"><h4>참여 의사</h4><table><tr><th>의사</th><th>참여</th><th>이번 달 비대면 (월 500건)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td>${d.reg===false?'<td class="gray">모비 미가입 (본인 동의 · 등록 필요)</td>':`<td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td>`}<td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td></tr>`).join('')}</table></div>
+ <div class="setb" style="grid-column:span 2"><h4>참여 의사</h4><table><tr><th>의사</th><th>참여</th><th>이번 달 비대면 (월 500건)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td>${d.reg===false?'<td class="gray">모비 미등록 (의사웹에서 비대면 진료 정보 등록 필요)</td>':`<td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td>`}<td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td></tr>`).join('')}</table></div>
  </div><p class="gray" style="margin-top:8px">진료 시간 · 진료 과목 · 20분당 최대 인원은 의사마다 모비 의사웹 › 비대면 진료 정보에서, 전문의 · 진료 방식은 의사웹 › 의사 정보에서 정해요. 여기서 정한 접수 상태 · 참여 의사와 법정 기준 · 하루 한도 상태가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요. 건수 · 비율 숫자는 예시예요.</p>`,'신규 · 3.3.1 · 4.2.2')}
  <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
 if(typeof NOTE2!=='undefined'){NOTE2.set=['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','법정 기준 현황: 반기 비대면 비율 30% · 의사 월평균 500건 (90%면 주의 · 닿으면 경고 · 접수는 계속)','하루 접수 한도는 선택 (기본 제한 없음 · 의원이 직접 정함) · 정하면 닿을 때 오늘 마감','참여 의사: 의사웹에 등록한 의사 중 오늘 비대면을 받을 의사 · 의사별 이번 달 비대면 건수 (월 500건)','진료 시간 · 진료 과목 · 20분당 최대 인원은 의사웹 › 비대면 진료 정보, 전문의 · 진료 방식은 의사웹 › 의사 정보에서 의사별로 관리','환자 앱 의사 목록 · 상세의 진료 중 / 오늘 마감에 바로 반영']];
@@ -1247,7 +1247,7 @@ function dBrowser(){const o=P.ob;const url=o.step==='terms'?'https://doctor.mobi
  const stepBar=`<div class="steps">${steps.map((s,i)=>`<span class="${i===cur?'on':i<cur?'ok':''}">${i+1}. ${s}</span>`).join('')}</div>`;
  let body;
  if(o.step==='terms'){const all=OBT.every(t=>o.ag[t[0]]);
-  body=`${stepBar}<h3>모비 비대면 진료를 시작해요</h3><p class="subt">의사랑에서 바로 비대면 진료를 받으려면 약관에 동의해 주세요. 동의는 의사 한 명씩 받아요.</p>
+  body=`${stepBar}<h3>모비 비대면 진료를 시작해요</h3><p class="subt">의사랑에서 바로 비대면 진료를 받으려면 약관에 동의해 주세요. 대표원장이 의원을 대표해 한 번 동의해요.</p>
   <div class="agall" onclick="obAll()">${all?'☑':'☐'} 전체 동의</div>
   ${OBT.map(([k,l,r])=>`<div class="ag" onclick="P.ob.ag['${k}']=!P.ob.ag['${k}'];pcRender()">${o.ag[k]?'☑':'☐'} <em>${r?'(필수)':'(선택)'}</em> ${l}<span class="v">보기</span></div>`).join('')}
   <button class="obtn" ${obReqOK()?'':'disabled'} onclick="obNext()" data-h="ob-next">동의하고 다음</button>`}
@@ -1273,6 +1273,28 @@ if(typeof pcDemo==='function'){const _pdOB=pcDemo;pcDemo=function(){const b=(l,f
 const _hoursOB=JSON.stringify(S.hours);
 const _resetPOB=resetP;resetP=function(){_resetPOB();S.docs[0].reg=true;S.docs[0].on=true;S.docs[1].reg=false;P.ob=null;S.hours=JSON.parse(_hoursOB)};
 const _pcROB=pcRender;pcRender=function(){const el=document.querySelector('.brw .bc'),y=el?el.scrollTop:0,st=P.ob&&P.ob.step;const r=_pcROB.apply(this,arguments);const n=document.querySelector('.brw .bc');if(n&&y&&P.ob&&P.ob.step===st)n.scrollTop=y;return r};
+
+/* ================= 등록한 뒤 의사웹 마이페이지 열기 ================= */
+function myOpen(){if(!S.docs[0].reg)return;P.ob=obNew();P.ob.step='form';P.ob.my=true;P.ob.f.cap=S.docs[0].cap||2;
+ log('의사랑',`모비 의사웹 열기 · ${S.docs[0].n} · 일회용 접속 주소 받음 → 마이페이지 (인터넷 브라우저)`);pcRender()}
+function mySave(){const f=P.ob.f;const ds=OB_DEPT.filter(d=>f.dept[d]),ss=OB_SYM.flatMap(g=>g[1]).filter(s=>f.sym[s]);
+ if(!ds.length){P.ob.err='진료 과목을 하나 이상 골라 주세요.';pcRender();return}
+ if(!ss.length){P.ob.err='진료 증상을 하나 이상 골라 주세요.';pcRender();return}
+ if(f.hrs.every(r=>r.off)){P.ob.err='진료하는 요일이 하나 이상 있어야 해요.';pcRender();return}
+ P.ob.err='';P.ob.saved=true;S.docs[0].cap=f.cap;S.mobiInfo={dept:ds,sym:ss,fee:{...f.fee}};
+ log('모비 의사웹',`비대면 진료 정보 수정 · ${S.docs[0].n} · 환자 앱에 바로 반영`);pcRender()}
+const _dBrowserMY=dBrowser;dBrowser=function(){let h=_dBrowserMY();if(!P.ob||!P.ob.my)return h;
+ h=h.replace(/<div class="steps">.*?<[/]div>/,'').replace('🌐 모비 의사웹 · 비대면 진료 정보 등록','🌐 모비 의사웹 · 마이페이지')
+  .replace(/<div class="side">[^]*?<div class="main">/,m=>m.replace(/ off"/g,'"'))
+  .replace('<i style="background:#adb5bd"></i>비대면','<i style="background:#2f9e44"></i>비대면')
+  .replace('처음 한 번 등록하면 환자 앱 의사 목록 · 상세에 보여요. 나중에 마이페이지에서 고칠 수 있어요.','고치고 저장하면 환자 앱 의사 목록 · 상세에 바로 반영돼요. 의사랑에서 열 때마다 새 일회용 주소로 들어와요.')
+  .replace('<button class="obtn" onclick="obReg()" data-h="ob-reg">등록</button>',(P.ob.saved?'<div class="hint" style="color:#2f9e44;margin:8px 0">✓ 저장했어요 · 환자 앱에 반영됐어요</div>':'')+'<button class="obtn" onclick="mySave()" data-h="my-save">저장</button>');
+ return h};
+const _obCloseMY=obClose;obClose=function(){if(P.ob&&P.ob.my){P.ob=null;log('의사랑','모비 의사웹 창 닫음');pcRender();return}_obCloseMY()};
+const _dSetDlgMY=dSetDlg;dSetDlg=function(){const h=_dSetDlgMY();const a='</div><p class="gray" style="margin-top:8px">진료 시간';const i=h.indexOf(a);if(i<0)return h;
+ const b=`<div class="setb" style="grid-column:span 2;display:flex;align-items:center;gap:10px"><h4 style="margin:0">내 비대면 진료 정보</h4>${S.docs[0].reg?WB('🌐 모비 의사웹 열기','myOpen()','myweb'):'<span class="gray">모비 미등록</span>'}<span class="gray">진료 시간 · 진료 과목 · 20분당 최대 인원 · 비급여 진료비 · 의사 정보는 의사웹에서 고쳐요. 로그인 없이 내 마이페이지가 열려요.</span></div>`;
+ return h.slice(0,i)+b+h.slice(i)};
+const _nsMY=nextStep;nextStep=function(){if(P.ob&&P.ob.my)return P.ob.saved?['clinic','저장했어요. 창을 닫으면 의사랑으로 돌아가요.']:['clinic','의사웹 마이페이지에서 고치고 저장을 누르세요.','my-save'];return _nsMY()};
 
 /* ================= 의사랑AI = 별도 브라우저 창 (영상 통화 · AI 차팅) ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>
