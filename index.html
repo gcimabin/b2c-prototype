@@ -1274,6 +1274,54 @@ const _hoursOB=JSON.stringify(S.hours);
 const _resetPOB=resetP;resetP=function(){_resetPOB();S.docs[0].reg=true;S.docs[0].on=true;S.docs[1].reg=false;P.ob=null;S.hours=JSON.parse(_hoursOB)};
 const _pcROB=pcRender;pcRender=function(){const el=document.querySelector('.brw .bc'),y=el?el.scrollTop:0,st=P.ob&&P.ob.step;const r=_pcROB.apply(this,arguments);const n=document.querySelector('.brw .bc');if(n&&y&&P.ob&&P.ob.step===st)n.scrollTop=y;return r};
 
+/* ================= 의사랑AI = 별도 브라우저 창 (영상 통화 · AI 차팅) ================= */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.aiw{left:430px!important;top:8px;right:16px;bottom:34px}
+.aiw .bt .tab{max-width:420px}
+.aiw .aihd{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #eee;font-size:12px;background:#f8f9fb}
+.aiw .aihd .lg{font-weight:800;color:#5f3dc4;font-size:14px}
+.aiw .aibody{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:10px;min-height:0;background:#f1f3f5}
+.aiw .aibody .vbox{height:100%;min-height:0}
+.aiw .aibody .vbox.on{align-content:space-between}
+.aiw .aibody .vbox.on .vt{height:calc(100% - 46px)}
+.aiw .aibody .vctl{height:30px}
+.aiw .aibody .ai{height:100%;overflow:auto;font-size:12.5px;padding:10px 12px}
+.aiw .aibody .ai h5{font-size:13px}
+.aiph{background:#f8f5ff;border:1px solid #b9a7f0;padding:10px 12px;font-size:12px;line-height:1.55;display:flex;flex-direction:column;gap:6px;height:100%}
+.aiph b.t{font-size:13px;color:#5f3dc4}
+.aiph .st{background:#fff;border:1px solid #d0c4f5;padding:6px 8px}
+.aiph .wb{align-self:flex-start}
+</style>`);
+const _resetPAI=resetP;resetP=function(){_resetPAI();P.aiOpen=false;P.aiWin=false};
+P.aiOpen=false;P.aiWin=false;
+const _dCallAI=dCall;dCall=function(){if(P.c==='confirmed'){P.aiOpen=true;P.aiWin=true}_dCallAI()};
+function aiOpenWin(){P.aiOpen=true;P.aiWin=true;pcRender()}
+function aiBack(){P.aiWin=false;pcRender()}
+/* 진료실 오른쪽 칸: 통화 창 · AI 차팅 대신 의사랑AI 연동 상태만 */
+function aiPh(){const c=P.c,sel=P.dsel&&['confirmed','calling','incall'].includes(c);
+ if(!sel)return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><span class="gray">화상 통화 · AI 자동 차팅은 의사랑AI 창에서 해요. 비대면 환자를 고르고 통화시작을 누르면 창이 열려요.</span></div>`;
+ const st=c==='confirmed'?(P.miss?`환자가 받지 않았어요 (${P.miss}/3)`:'통화 전'):c==='calling'?'연결 중…':P.call==='on'?`<b class="green">● ${S.method} 진료 중</b>`:P.ai==='draft'?'통화 종료 · AI 초안 확인 대기':P.ai==='in'?'<b class="green">✓ AI 초안을 차트에 넣었어요</b>':'통화 종료';
+ const end=c==='incall'&&P.call==='ended';
+ return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><div class="st">${PN().n} · ${st}</div>
+  ${P.aiOpen&&!P.aiWin?WB('의사랑AI 창 보기','aiOpenWin()','aiopen'):!P.aiOpen?WB('의사랑AI 열기','aiOpenWin()','aiopen'):''}
+  ${end?WB('진료 완료(F12)',"P.dlg='end';P.aiWin=false;pcRender()",'endbtn','','pri'):''}
+  <span class="gray">AI 초안은 ‘차트에 넣기’를 누르면 이 진료실의 진료기록으로 들어와요.</span></div>`}
+const _dRoomAI=dRoom;dRoom=function(){const v=NW(dVideo(),'신규 · 화상 통화'),a=NW(aiPanel(),'신규 · 3.3.4');let h=_dRoomAI();
+ if(h.includes(a)&&h.includes(v))h=h.replace(a,'').replace(v,NW(aiPh(),'신규 · 의사랑AI 연동'));return h};
+function dAiWin(){const n=PN().n;let v=dVideo().replace(/<button class="vbtn" onclick="P\.dlg='end';pcRender\(\)"[^>]*>진료 완료<\/button>/,`<button class="vbtn" onclick="aiBack()" data-h="aiback">의사랑 진료실로 돌아가기</button>`).replace('AI 초안을 확인하고 진료 완료를 누르세요','AI 초안을 차트에 넣고 의사랑 진료실에서 진료 완료(F12)를 누르세요');
+ const a=aiPanel().replace(/<span class="tag o"[^>]*>미결 · 개발 주체<\/span>/,'');
+ return `<div class="modal brw aiw"><div class="bt"><span class="tab">🌐 의사랑AI · 비대면 진료 · ${n}</span><span class="wcx" onclick="aiBack()" title="창 내리기">─</span></div><div class="ba"><span>←</span><span>→</span><span>⟳</span><span class="url">🔒 https://ai.uisarang.example.com/telemedicine/2350</span></div>
+  <div class="aihd"><span class="lg">의사랑AI</span><span>${n} (2350) · ${S.noRecord?'초진':'재진'} · ${S.method} · 증상: 콧물 · 기침</span><span style="margin-left:auto" class="gray">${S.doc.n} 원장 · 의사랑에서 연 창</span></div>
+  <div class="aibody">${v}${a}</div></div>`}
+const _pcHTMLAI=pcHTML;pcHTML=function(...g){if(g[0]&&g[0]!=='clinic')return _pcHTMLAI(...g);if(!['confirmed','calling','incall'].includes(P.c)){P.aiOpen=false;P.aiWin=false}let h=_pcHTMLAI(...g);
+ if(P.aiOpen)h=h.replace('<span style="flex:1"></span><span class="bell"',`<button class="${P.aiWin?'on':''}" onclick="P.aiWin=!P.aiWin;pcRender()" data-h="task-ai">🌐 의사랑AI</button><span style="flex:1"></span><span class="bell"`);
+ if(P.aiOpen&&P.aiWin){const i=h.indexOf('<div class="task">');if(i>0)h=h.slice(0,i)+dAiWin()+h.slice(i)}
+ return h};
+const _nsAI=nextStep;nextStep=function(){const r=_nsAI();
+ if(P.c==='incall'&&P.call==='ended'&&P.ai!=='draft'&&!P.dlg&&P.aiWin)return ['clinic','의사랑AI 창에서 ‘의사랑 진료실로 돌아가기’를 누르고, 진료실에서 진료 완료(F12)를 누르세요.','aiback'];
+ if(P.c==='confirmed'&&P.dwin==='room'&&P.dsel&&r[2]==='call')return ['clinic','통화시작을 누르면 의사랑AI 창(별도 브라우저)이 열리고 환자에게 '+(S.method==='화상'?'화상전화':'전화')+'를 걸어요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),P.miss>=3?'':'call'];
+ return r};
+
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
 </body>
