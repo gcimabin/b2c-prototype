@@ -709,7 +709,7 @@ if(typeof noteKey==='function'){const _nk=noteKey;noteKey=function(){return P.en
  NOTE2.ntf=['비대면 알림 설정','3.3.7',['환경설정 › 부가2 › 모비(비대면 진료) › 비대면 알림 설정','받을 알림: 신규 신청 · 신청/자동 취소 · 결제 완료 · 결제 실패 · 처방전 수신 확인','알림 방법: 오른쪽 아래 팝업 · 소리 · 끈 알림도 최근 알림에 남음','작업 표시줄 🔔 · 알림 팝업을 눌러도 이 창이 열려요']]}
 
 /* ---- 접수 한도: 법정 기준(반기 비율 30% · 의사 월평균 500건)은 주의 표시만 · 의원이 정하는 하루 한도(선택)만 마감 ---- */
-Object.assign(S,{limitOn:false,limit:30,ratio:18});S.docs[0].mon=312;S.docs[1].mon=0;
+Object.assign(S,{limitOn:false,limit:30,ratio:18});S.docs[0].mon=312;S.docs[1].mon=0;S.docs.forEach(d=>d.cap=2);
 const LAW={ratio:30,mon:500,warn:.9};
 const docHit=d=>d.mon>=LAW.mon,docNear=d=>!docHit(d)&&d.mon>=LAW.mon*LAW.warn;
 const ratioHit=()=>S.ratio>=LAW.ratio,ratioNear=()=>!ratioHit()&&S.ratio>=LAW.ratio*LAW.warn;
@@ -719,7 +719,7 @@ function limWhy(){return !S.mobi?'비대면 연동을 꺼서':!S.accepting?'접�
 function vStatus(){const f=full(),warn=ratioNear()||docNear(S.docs[0]);const d0=S.docs[0];
  const lab=!S.mobi?'비대면 연동 꺼짐':!S.accepting?'접수 중지':S.limitOn&&S.today>=S.limit?'오늘 한도 도달':'비대면 접수 중';
  return `<div class="vstat"><i class="${f?'dotr':'dotg'}"></i><b>${lab}</b><span>오늘 ${S.today}건${S.limitOn?` / ${S.limit}건`:''}</span><span class="${ratioHit()?'red':ratioNear()?'org':''}">반기 비율 ${S.ratio}% / 30%</span><span class="${docHit(d0)?'red':docNear(d0)?'org':''}">${d0.n} 이번 달 ${d0.mon} / 500건</span><span style="flex:1"></span>${f?'<span class="red">환자 앱에 ‘오늘 마감’</span>':''}${lawHit()?'<span class="red">⚠ 법정 기준 도달 · 접수는 계속돼요</span>':warn?'<span class="org">⚠ 법정 기준에 가까워요</span>':''}${WB('환경설정',"envOpen('set')")}</div>`}
-function dSaveSet(){P.setOpen=false;log('의사랑',`비대면 설정 저장 · ${S.accepting?'접수 중':'접수 중지'} · 하루 한도 ${S.limitOn?S.limit+'건':'제한 없음'} · 참여 의사 ${S.docs.filter(d=>d.on).map(d=>d.n).join(', ')}`);pcToast('clinic','저장했어요 · 환자 앱 의사 목록에 바로 반영돼요');pcRender()}
+function dSaveSet(){P.setOpen=false;log('의사랑',`비대면 설정 저장 · ${S.accepting?'접수 중':'접수 중지'} · 하루 한도 ${S.limitOn?S.limit+'건':'제한 없음'} · 20분당 ${S.docs.filter(d=>d.on).map(d=>d.n+' '+d.cap+'명').join(', ')} · 참여 의사 ${S.docs.filter(d=>d.on).map(d=>d.n).join(', ')}`);pcToast('clinic','저장했어요 · 환자 앱 의사 목록에 바로 반영돼요');pcRender()}
 function pLimit(){S.docs[0].mon=LAW.mon;log('시스템',`${S.docs[0].n} 원장 이번 달 비대면 500건 도달 · 주의 표시 (접수는 계속)`);if(typeof notify==='function')notify('법정 기준 주의',`${S.docs[0].n} 원장 이번 달 비대면 500건 도달 · 진료 계속 여부를 확인하세요`);if(S.link&&typeof render0==='function')render();else pcRender()}
 function limBox(){const bar=(v,max,cls)=>`<span style="display:inline-block;width:160px;height:8px;background:#ddd;vertical-align:middle;margin:0 6px"><i style="display:block;height:100%;width:${Math.min(100,v/max*100)}%;background:${cls==='red'?'#e03131':cls==='org'?'#e8590c':'#2f9e44'}"></i></span>`;
  const rc=ratioHit()?'red':ratioNear()?'org':'';
@@ -732,12 +732,12 @@ function dSetDlg(){const D=Object.keys(S.depts);return `<div class="modal" style
   ${limBox()}</div>
  <div class="setb"><h4>진료 가능 시간</h4><table><tr><th>요일</th><th>비대면 진료 시간</th><th>점심</th></tr>${S.hours.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</table><p class="gray" style="margin-top:4px">진료 시간 밖에는 신청을 받지 않아요 · 휴진일은 의사랑 휴진 설정을 따름</p>
   <h4 style="margin-top:10px">비대면 진료과목 (환자 앱 진료과 · 증상)</h4>${D.map(d=>`<label style="display:inline-block;width:110px;cursor:pointer" onclick="S.depts['${d}']=!S.depts['${d}'];pcRender()">${S.depts[d]?'☑':'☐'} ${d}</label>`).join('')}</div>
- <div class="setb" style="grid-column:span 2"><h4>참여 의사 · 오늘 상태</h4><table><tr><th>의사</th><th>전문의</th><th>참여</th><th>방식</th><th>이번 달 비대면 (월 500건)</th><th>오늘 상태 (환자 앱 표시)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td><td>${d.sp}</td><td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td><td>${d.m}</td><td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td><td>${!d.on?'<span class="gray">목록에 안 보임</span>':(i===0?full():(!S.mobi||!S.accepting))?'<b class="red">오늘 마감</b>':'<b class="green">진료 중 · ~18:00</b>'}</td></tr>`).join('')}</table></div>
- </div><p class="gray" style="margin-top:8px">여기서 정한 진료 시간 · 진료과목 · 참여 의사와 법정 기준 · 하루 한도 상태가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요. 건수 · 비율 숫자는 예시예요.</p>`,'신규 · 3.3.1 · 4.2.2')}
+ <div class="setb" style="grid-column:span 2"><h4>참여 의사 · 오늘 상태</h4><table><tr><th>의사</th><th>전문의</th><th>참여</th><th>방식</th><th>20분당 최대 인원</th><th>이번 달 비대면 (월 500건)</th><th>오늘 상태 (환자 앱 표시)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td><td>${d.sp}</td><td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td><td>${d.m}</td><td><input style="width:44px" type="number" min="1" value="${d.cap}" oninput="S.docs[${i}].cap=Math.max(1,+this.value||1)"> 명</td><td class="${docHit(d)?'red':docNear(d)?'org':''}">${d.mon} / 500건${docNear(d)?' ⚠ 주의':docHit(d)?' 도달':''}</td><td>${!d.on?'<span class="gray">목록에 안 보임</span>':(i===0?full():(!S.mobi||!S.accepting))?'<b class="red">오늘 마감</b>':'<b class="green">진료 중 · ~18:00</b>'}</td></tr>`).join('')}</table></div>
+ </div><p class="gray" style="margin-top:8px">20분당 최대 인원이 차면 환자 앱에서 그 시간을 고를 수 없고, 오늘 남은 시간이 모두 차면 ‘오늘 마감’이에요 (반려 · 취소 건은 세지 않음 · 기본값 미정). 여기서 정한 진료 시간 · 진료과목 · 참여 의사와 법정 기준 · 하루 한도 상태가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요. 건수 · 비율 숫자는 예시예요.</p>`,'신규 · 3.3.1 · 4.2.2')}
  <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
-if(typeof NOTE2!=='undefined'){NOTE2.set=['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','법정 기준 현황: 반기 비대면 비율 30% · 의사 월평균 500건 (90%면 주의 · 닿으면 경고 · 접수는 계속)','하루 접수 한도는 선택 (기본 제한 없음 · 의원이 직접 정함) · 정하면 닿을 때 오늘 마감','진료 가능 시간 · 비대면 진료과목 · 참여 의사','환자 앱 의사 목록 · 상세의 진료 중 / 오늘 마감에 바로 반영']];
+if(typeof NOTE2!=='undefined'){NOTE2.set=['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','법정 기준 현황: 반기 비대면 비율 30% · 의사 월평균 500건 (90%면 주의 · 닿으면 경고 · 접수는 계속)','하루 접수 한도는 선택 (기본 제한 없음 · 의원이 직접 정함) · 정하면 닿을 때 오늘 마감','진료 가능 시간 · 비대면 진료과목 · 참여 의사 · 20분당 최대 인원 (차면 그 시간 마감 · 기본값 미정)','환자 앱 의사 목록 · 상세의 진료 중 / 오늘 마감에 바로 반영']];
  NOTE2.env[2][2]='비대면 진료 설정: 접수 상태 · 법정 기준(30% · 500건) · 하루 한도(선택) · 진료 시간 · 진료과목 · 참여 의사'}
-const _resetPL=resetP;resetP=function(){_resetPL();S.docs[0].mon=312;S.limitOn=false;S.ratio=18;S.mobi=true};
+const _resetPL=resetP;resetP=function(){_resetPL();S.docs[0].mon=312;S.docs.forEach(d=>d.cap=2);S.limitOn=false;S.ratio=18;S.mobi=true};
 
 restart();
 </script>
