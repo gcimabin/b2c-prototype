@@ -1322,6 +1322,30 @@ const _nsAI=nextStep;nextStep=function(){const r=_nsAI();
  if(P.c==='confirmed'&&P.dwin==='room'&&P.dsel&&r[2]==='call')return ['clinic','통화시작을 누르면 의사랑AI 창(별도 브라우저)이 열리고 환자에게 '+(S.method==='화상'?'화상전화':'전화')+'를 걸어요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),P.miss>=3?'':'call'];
  return r};
 
+/* ================= 의원 진료 취소 (접수 뒤 ~ 진료 완료 전) ================= */
+const CCR=['환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등)','진료 중 연결이 끊겨 이어갈 수 없어요','의원 사정으로 진료할 수 없어요','대면 진료가 필요해요'];
+P.ccr=0;P.ccReason='';
+function dCancelDlg(){const n=PN().n,c=P.c;const st=c==='incall'?'진료 중':c==='calling'?'호출 중':'접수 (통화 전)'+(P.miss?` · 안 받음 ${P.miss}회`:'');
+ return `<div class="modal" style="left:330px;top:110px;width:580px">${WT('⛔','비대면 진료 취소')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${n} (2350) · ${S.method} · ${st}"></div>
+  <h4 style="margin:10px 0 4px;font-size:12px">취소 사유 (필수 · 환자 앱에 그대로 안내)</h4>
+  ${CCR.map((r,i)=>`<label class="rad" onclick="P.ccr=${i};pcRender()" ${i===0?'data-h="ccreason"':''}>${P.ccr===i?'◉':'○'} ${r}</label>`).join('')}
+  <p class="gray" style="margin-top:8px;line-height:1.5">진료비 · 처방전은 없어요. 환자 앱에 사유와 ‘다시 신청’ 안내가 가요.<br>하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요.${c==='confirmed'&&P.miss>=3?'<br><b>3번 받지 않았으면 ‘미입장 종료’를 쓰세요 (환자 사유).</b>':''}</p>`,'신규 · 의원 진료 취소')}
+  <div class="mbtn">${WB('진료 취소하기','dCancelOk()','ccok','','red')}${WB('닫기',"P.dlg=null;pcRender()")}</div></div></div>`}
+function dCancelOk(){P.ccReason=CCR[P.ccr];P.dlg=null;P.dsel=false;P.dwin='front';P.aiOpen=false;P.aiWin=false;
+ log('의사랑',`진료 취소 · ${P.ccReason} → 환자 앱 안내 · 진료비 없음`);
+ if(typeof SC!=='undefined'&&SC.CCANCEL)go('CCANCEL');else setC('ccanceled')}
+const _dRoomCC=dRoom;dRoom=function(){let h=_dRoomCC();if(P.dlg==='ccancel'){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+dCancelDlg()+h.slice(i)}return h};
+const _aiPhCC=aiPh;aiPh=function(){let h=_aiPhCC();const c=P.c,sel=P.dsel&&['confirmed','calling','incall'].includes(c);if(!sel)return h;
+ const b=`<div style="display:flex;gap:4px;flex-wrap:wrap">${c==='confirmed'&&P.miss>=3?WB('미입장 종료',"go('NOSHOW')",'noshow','','red'):''}${WB('진료 취소',"P.dlg='ccancel';P.aiWin=false;pcRender()",'ccancel')}</div>`;
+ const i=h.lastIndexOf('<span class="gray">');return h.slice(0,i)+b+h.slice(i)};
+const _dAiWinCC=dAiWin;dAiWin=function(){return _dAiWinCC().replace(/<button class="vbtn red" onclick="go\('NOSHOW'\)">미입장 종료<\/button>/,'<span style="font-size:11px;color:#ffa8a8">3번 받지 않았어요 · 의사랑 진료실에서 미입장 종료할 수 있어요</span>')};
+const _dFrontCC=dFront;dFront=function(){let h=_dFrontCC();const L={rejected:'반려',expired:'자동 취소',cancelled:'환자 취소',noshow:'미입장 종료',ccanceled:'의원 취소'}[P.c];
+ if(L)h=h.replace(/<tr class="old"\s*>\s*<td>13:05<\/td>/,m=>`<tr class="old" data-h="endrow"><td>13:52</td><td>2350</td><td>${PN().n}</td><td>${AGE()}</td><td>콧물 · 기침</td><td>${S.method}</td><td>${S.noRecord?'초진':'재진'}</td><td>${L}</td></tr>`+m);return h};
+const _nsCC=nextStep;nextStep=function(){if(P.dlg==='ccancel')return ['clinic','취소 사유를 고르고 진료 취소하기를 누르세요. 진료비 · 처방전은 없어요.','ccok'];if(P.c==='ccanceled')return ['demo','의원에서 진료를 취소했어요. 환자 앱에 사유와 다시 신청 안내가 갔어요.'];return _nsCC()};
+if(typeof SC!=='undefined'&&typeof MAPC!=='undefined'){MAPC.CCANCEL='ccanceled';
+ SC.CCANCEL={g:7,t:'의원 진료 취소 안내',d:['접수(진료 확정) 뒤 의원이 진료를 취소하면 표시','의원이 고른 사유를 그대로 보여 줌 · 진료비 없음','다시 신청 (같은 의사 · 쓴 내용 유지) · 진료 내역 상태 ‘의원 취소’'],
+  r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">병원에서 진료를<br>취소했어요</div><p class="sub" style="margin-top:10px">사유: ${P.ccReason||CCR[0]}<br>진료비는 들지 않았어요.</p></div>`,F(B('홈으로','restart()','g'),B('다시 신청',"toForm(S.mode);later('지난번에 쓴 내용을 채워 뒀어요')")))}}
+
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
 </body>
