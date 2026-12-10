@@ -1451,6 +1451,12 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
  <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
 
+/* ================= 모비 아이콘: 진료대기 · 진료실에도 ================= */
+const _pcHTMLMBI2=pcHTML;pcHTML=function(...g){let h=_pcHTMLMBI2(...g);if(g[0]&&g[0]!=='clinic')return h;const n=PN().n;
+ const i=h.indexOf('진료대기[F4]: 1진료실(');if(i>=0){let j=h.indexOf('진료대기[F4]: 2진료실',i);if(j<0)j=h.indexOf('</table>',i);let m=h.slice(i,j).split(`<td>${n}</td>`).join(`<td>${MBI}${n}</td>`);h=h.slice(0,i)+m+h.slice(j)}
+ h=h.split(`<td><b class="red">${n}[비대면]</b></td>`).join(`<td>${MBI}<b class="red">${n}[비대면]</b></td>`);
+ return h};
+
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
 </body>
