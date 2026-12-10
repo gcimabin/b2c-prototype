@@ -793,7 +793,7 @@ function obReg(){const f=P.ob.f;const ds=OB_DEPT.filter(d=>f.dept[d]),ss=OB_SYM.
  const p2=n=>String(n).padStart(2,'0'),hm=a=>p2(a[0])+':'+p2(a[1]);
  S.hours=[['월~금',hm(f.hrs[0].s)+' ~ '+hm(f.hrs[0].e),f.brk[0].off?'없음':hm(f.brk[0].s).slice(0,2)+'~'+hm(f.brk[0].e).slice(0,2)],['토',f.hrs[5].off?'휴무':hm(f.hrs[5].s)+' ~ '+hm(f.hrs[5].e),f.brk[5].off?'없음':'-'],['일 · 공휴일',f.hrs[6].off?'휴무':hm(f.hrs[6].s)+' ~ '+hm(f.hrs[6].e),'-']];
  const fc=Object.values(f.fee).filter(Boolean).length;
- log('모비 의사웹',`비대면 진료 정보 등록 · ${d.n} · 진료 과목 ${ds.join(', ')} · 증상 ${ss.length}개 · 비급여 진료비 ${fc}건 · 진료 시간 · 휴식 시간 · 20분당 최대 ${f.cap}명`);
+ log('모비 의사웹',`비대면 진료 정보 등록 · ${d.n} · 진료 과목 ${ds.join(', ')} · 증상 ${ss.length}개 · 진료 시간 · 휴식 시간 · 20분당 최대 ${f.cap}명`);
  log('시스템','플랫폼 서버에 의원 · 의사 등록 (약관 동의 기록 포함) · 환자 앱 의사 목록에 나올 준비');pcRender()}
 function obFinish(goSet){P.ob=null;S.mobi=true;pcToast('clinic','모비 비대면 진료를 쓸 수 있어요 · 저장(A)하면 적용돼요');if(goSet)P.setOpen=true;pcRender()}
 function obClose(){const done=P.ob&&P.ob.step==='done';if(P.ob&&!done)log('의사랑','약관 동의 · 등록 창을 닫음 · 모비 연동은 꺼진 채로 둬요');P.ob=null;if(done)S.mobi=true;pcRender()}
@@ -807,8 +807,6 @@ function obForm(){const f=P.ob.f,o=P.ob;const fees=OB_FEE[f.feeTab];
  return `<h3>비대면 진료 정보</h3><p class="subt">처음 한 번 등록하면 환자 앱 의사 목록 · 상세에 보여요. 나중에 마이페이지에서 고칠 수 있어요.</p>
  <h4>진료 과목 <b style="color:#e03131">*</b></h4><div>${OB_DEPT.map(d=>`<span class="chip ${f.dept[d]?'on':''}" onclick="obTog('dept','${d}')">${d}</span>`).join('')}</div>
  <h4>진료 증상 <b style="color:#e03131">*</b></h4><div class="sg">${OB_SYM.map(([g,a])=>`<span>${g}</span><div>${a.map(s=>`<span class="chip ${f.sym[s]?'on':''}" onclick="obTog('sym','${s}')">${s}</span>`).join('')}</div>`).join('')}</div>
- <h4>비급여 진료비</h4><div class="ftabs">${Object.keys(OB_FEE).map(t=>`<b class="${f.feeTab===t?'on':''}" onclick="P.ob.f.feeTab='${t}';pcRender()">${t}</b>`).join('')}</div>
- ${fees?`<div class="fee">${feeCol(fees[0])}${feeCol(fees[1])}${feeCol(fees[2])}</div><p class="hint">진료비만 입력 · 약값은 약국에서 따로 결제해요 (가정)</p>`:`<p class="hint">‘${f.feeTab}’ 탭 항목 구성은 받으면 채워요.</p>`}
  <h4>진료 시간 <b style="color:#e03131">*</b></h4><div class="ftabs">${['진료 시간','휴식 시간'].map(t=>`<b class="${f.hTab===t?'on':''}" onclick="P.ob.f.hTab='${t}';pcRender()">${t}</b>`).join('')}</div>
  ${obHours(f.hTab==='진료 시간'?'hrs':'brk')}
  <h4>20분당 최대 인원 <b style="color:#e03131">*</b></h4><div style="display:flex;align-items:center;gap:8px"><input class="n" style="width:80px" value="${f.cap}" oninput="this.value=this.value.replace(/[^0-9]/g,'');P.ob.f.cap=Math.max(1,+this.value||1)"> 명 <span class="hint">환자 앱 진료 시간(20분 칸)마다 받을 수 있는 인원이에요. 차면 그 시간은 마감돼요 (반려 · 취소 건은 세지 않음).</span></div>
@@ -834,12 +832,12 @@ const _dEnvOB=dEnv;dEnv=function(){let h=_dEnvOB().replace(`onclick="S.mobi=!S.m
  return h+(P.ob?dBrowser():'')};
 const _nsOB=nextStep;nextStep=function(){
  if(P.ob){const o=P.ob;if(o.step==='terms')return ['clinic','인터넷 창에서 필수 약관 4개에 동의하고 ‘동의하고 다음’을 누르세요.','ob-next'];
-  if(o.step==='form')return ['clinic','모비 의사웹에서 진료 과목 · 진료 증상 · 비급여 진료비 · 진료 시간을 정하고 ‘등록’을 누르세요.','ob-reg'];
+  if(o.step==='form')return ['clinic','모비 의사웹에서 진료 과목 · 진료 증상 · 진료 시간을 정하고 ‘등록’을 누르세요.','ob-reg'];
   return ['clinic','등록을 마쳤어요. 창을 닫고 비대면 진료 설정을 확인하세요.','ob-done']}
  if(P.envOpen&&!P.setOpen&&!P.nOpen&&!S.mobi&&!S.docs[0].reg)return ['clinic','부가2 탭 ‘모비(비대면 진료)’에서 ‘모비 비대면 진료 연동’에 체크하세요. 처음이라 약관 동의 창이 열려요.','mobi-chk'];
  return _nsOB()};
 if(typeof noteKey==='function'){const _nkOB=noteKey;noteKey=function(){return P.ob?'ob':_nkOB()};
- NOTE2.ob=['모비 처음 사용 · 약관 동의 · 비대면 진료 정보 등록','신규',['의사랑 환경설정 › 부가2 › ‘모비 비대면 진료 연동’을 처음 체크하면 인터넷 브라우저로 모비 의사웹이 열려요','① 약관 동의: 필수 4개 + 선택 1개 · 의사 한 명씩 동의','② 비대면 진료 정보 (마이페이지와 같은 화면): 진료 과목 · 진료 증상 · 비급여 진료비(탈모 · 여드름 · 한방 미용 · 공진단/경옥고) · 진료 시간 · 휴식 시간 · 요일별 휴무 · 공휴일 · 20분당 최대 인원','전문의 · 진료 방식은 의사웹 › 의사 정보에서 관리 (프로토타입에는 메뉴만)','③ 등록하면 플랫폼 서버에 의원 · 의사가 등록되고 바로 사용 · 운영 승인 없음','의사 정보 · 병원 정보는 의사랑에서 불러오는 것으로 가정 (의사웹 마이페이지에서 확인)','창을 중간에 닫으면 연동은 꺼진 채로 남아요','진료 시간 · 진료 과목은 의사웹에서만 관리 (의사랑 비대면 진료 설정에는 없음)','[확인 필요] 여드름 등 다른 비급여 탭 구성 · 약관 문안']]}
+ NOTE2.ob=['모비 처음 사용 · 약관 동의 · 비대면 진료 정보 등록','신규',['의사랑 환경설정 › 부가2 › ‘모비 비대면 진료 연동’을 처음 체크하면 인터넷 브라우저로 모비 의사웹이 열려요','① 약관 동의: 필수 4개 + 선택 1개 · 의사 한 명씩 동의','② 비대면 진료 정보 (마이페이지와 같은 화면): 진료 과목 · 진료 증상 · 진료 시간 · 휴식 시간 · 요일별 휴무 · 공휴일 · 20분당 최대 인원','전문의 · 진료 방식은 의사웹 › 의사 정보에서 관리 (프로토타입에는 메뉴만)','③ 등록하면 플랫폼 서버에 의원 · 의사가 등록되고 바로 사용 · 운영 승인 없음','의사 정보 · 병원 정보는 의사랑에서 불러오는 것으로 가정 (의사웹 마이페이지에서 확인)','창을 중간에 닫으면 연동은 꺼진 채로 남아요','진료 시간 · 진료 과목은 의사웹에서만 관리 (의사랑 비대면 진료 설정에는 없음)','[확인 필요] 여드름 등 다른 비급여 탭 구성 · 약관 문안']]}
 if(typeof demoPanel==='function'){const _dpOB=demoPanel;demoPanel=function(){let h=_dpOB();if(P.c==='none'&&!P.fmode&&!P.ob)h+=`<div class="dl" style="margin-top:12px"><b>모비 처음 사용</b></div><button class="dbtn" onclick="obStart()">${S.docs[0].reg?'모비를 아직 안 쓰는 의사로 시작해 보기':'모비 미가입 상태예요 · 환경설정 열기'}</button>`;return h}}
 if(typeof pcDemo==='function'){const _pdOB=pcDemo;pcDemo=function(){const b=(l,fn)=>`<button class="gd" onclick="${fn}">${l}</button>`;let h=_pdOB();if(P.c==='none'&&P.p==='none'&&!P.fmode&&!P.ob&&S.docs[0].reg)h+=b('시연 ▶ 모비 처음 가입','obStart()');return h}}
 const _hoursOB=JSON.stringify(S.hours);
@@ -864,7 +862,7 @@ const _dBrowserMY=dBrowser;dBrowser=function(){let h=_dBrowserMY();if(!P.ob||!P.
  return h};
 const _obCloseMY=obClose;obClose=function(){if(P.ob&&P.ob.my){P.ob=null;log('의사랑','모비 의사웹 창 닫음');pcRender();return}_obCloseMY()};
 const _dSetDlgMY=dSetDlg;dSetDlg=function(){const h=_dSetDlgMY();const a='</div><p class="gray" style="margin-top:8px">진료 시간';const i=h.indexOf(a);if(i<0)return h;
- const b=`<div class="setb" style="grid-column:span 2;display:flex;align-items:center;gap:10px"><h4 style="margin:0">내 비대면 진료 정보</h4>${S.docs[0].reg?WB('🌐 모비 의사웹 열기','myOpen()','myweb'):'<span class="gray">모비 미등록</span>'}<span class="gray">진료 시간 · 진료 과목 · 20분당 최대 인원 · 비급여 진료비 · 의사 정보는 의사웹에서 고쳐요. 로그인 없이 내 마이페이지가 열려요.</span></div>`;
+ const b=`<div class="setb" style="grid-column:span 2;display:flex;align-items:center;gap:10px"><h4 style="margin:0">내 비대면 진료 정보</h4>${S.docs[0].reg?WB('🌐 모비 의사웹 열기','myOpen()','myweb'):'<span class="gray">모비 미등록</span>'}<span class="gray">진료 시간 · 진료 과목 · 20분당 최대 인원 · 의사 정보는 의사웹에서 고쳐요. 로그인 없이 내 마이페이지가 열려요.</span></div>`;
  return h.slice(0,i)+b+h.slice(i)};
 const _nsMY=nextStep;nextStep=function(){if(P.ob&&P.ob.my)return P.ob.saved?['clinic','저장했어요. 창을 닫으면 의사랑으로 돌아가요.']:['clinic','의사웹 마이페이지에서 고치고 저장을 누르세요.','my-save'];return _nsMY()};
 
@@ -1180,12 +1178,11 @@ const DRS_LIST=[
  st:[['입력 중',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();P.ob=obNew();OBT.forEach(t=>P.ob.ag[t[0]]=true);P.ob.step='form'}],['휴식 시간 탭',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();P.ob=obNew();OBT.forEach(t=>P.ob.ag[t[0]]=true);P.ob.step='form';P.ob.f.hTab='휴식 시간'}]],
  m:[['t:진료 과목','진료 과목 (필수)','환자 앱 진료과 목록과 같은 코드예요. 1개 이상 골라야 해요.'],
     ['t:진료 증상','진료 증상 (필수)','분류별 증상 칩이에요. 환자가 고른 증상과 맞춰 의사 목록에 보여요.'],
-    ['t:비급여 진료비','비급여 진료비 (선택)','탭별(탈모 · 여드름 · 한방 미용 · 공진단/경옥고) 약 · 항목 금액이에요. 숫자만 입력돼요.'],
     ['t:진료 시간','진료 시간 · 휴식 시간','요일별 · 공휴일 시작 · 종료 · 휴무. 일괄 적용이 있어요. 진료하는 요일이 1개 이상이어야 해요. 이 시간을 20분 칸으로 나눠 환자 앱에 보여요.'],
     ['t:20분당 최대 인원','20분당 최대 인원 (필수)','20분 칸마다 받을 수 있는 신청 수예요. 차면 그 칸은 마감돼요 (반려 · 취소 건은 세지 않음).'],
     ['h:ob-reg','등록','필수 항목이 비면 버튼 위에 안내가 떠요. 등록하면 의사 상태가 ACTIVE가 되고 의사랑에 알려요.']],
  pol:['진료 시간 · 진료 과목 · 20분당 최대 인원은 의사웹에서만 관리해요. 의사랑 비대면 진료 설정에는 없어요 (BQ-12).','전문의 · 진료 방식 · 사진 · 소개는 의사웹 › 의사 정보에서 관리해요 (화면은 아직 없음).','운영자 승인 없이 바로 쓸 수 있어요.'],
- q:['BQ-11 20분당 최대 인원 기본값 · 범위 (지금은 예시 2명)','BQ-13 비급여 진료비 나머지 탭 항목 · 환자 앱 노출 위치','BQ-14 진료 방식(화상만 / 화상 · 전화)을 정하는 곳','BQ-15 의사웹 위쪽 ‘비대면 · 대면’ 표시의 뜻']},
+ q:['BQ-11 20분당 최대 인원 기본값 · 범위 (지금은 예시 2명)','BQ-13 비급여 진료비: 이번 범위에서 뺌 (다음에 다시 정함)','BQ-14 진료 방식(화상만 / 화상 · 전화)을 정하는 곳','BQ-15 의사웹 위쪽 ‘비대면 · 대면’ 표시의 뜻']},
 {g:'가입 · 설정',id:'DR-04',t:'모비 의사웹 › 등록 완료',ref:'3.3.1',
  sum:'등록을 마치면 의사웹이 완료를 보여 주고, 의사랑 연동이 켜져요.',
  st:[['등록 완료',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen();P.ob=obNew();OBT.forEach(t=>P.ob.ag[t[0]]=true);P.ob.step='form';obReg()}]],
@@ -1214,7 +1211,7 @@ const DRS_LIST=[
  sum:'등록을 마친 의사가 비대면 진료 정보를 고칠 때 들어가는 곳이에요. 의사랑 비대면 진료 설정의 ‘모비 의사웹 열기’를 누르면 일회용 접속 주소를 받아 로그인 없이 내 마이페이지가 열려요.',
  st:[['수정 중',()=>{envOpen('set');myOpen()}],['저장함',()=>{envOpen('set');myOpen();mySave()}],['의사 정보',()=>{envOpen('set');myOpen();P.ob.tab='doc'}],['병원 정보',()=>{envOpen('set');myOpen();P.ob.tab='hosp'}]],
  m:[['h:my-save','저장','처음 등록과 같은 필수 항목 검사를 해요. 저장하면 환자 앱 의사 목록 · 상세에 바로 반영돼요.'],
-    ['t:비대면 진료 정보','비대면 진료 정보','진료 과목 · 진료 증상 · 비급여 진료비 · 진료 시간 · 휴식 시간 · 20분당 최대 인원. 처음 등록 화면(DR-03)과 같아요.'],
+    ['t:비대면 진료 정보','비대면 진료 정보','진료 과목 · 진료 증상 · 진료 시간 · 휴식 시간 · 20분당 최대 인원. 처음 등록 화면(DR-03)과 같아요.'],
     ['h:mp-doc','의사 정보','프로필 사진 · 의사 면허증 · 전문의 정보(자격증사본 · 과목 · 번호) · 경력 · 의사 소개. 환자 앱 의사 상세에 보여요 (러프 초안).'],
     ['h:mp-hosp','병원 정보','병원 이름 · 주소는 의사랑에서 받아요. 병원 번호 · 행정 담당자 · 병원 이미지(최대 5장, 대표 1장) · 한 줄 소개 · 상세 소개를 고쳐요. 대표 원장만 수정할 수 있어요 (러프 초안).'],
     ['h:mp-save','수정 · 수정 완료','의사 정보 · 병원 정보 화면의 저장 버튼이에요.'],
