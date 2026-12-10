@@ -1178,6 +1178,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #didx button{display:flex;gap:8px;width:100%;text-align:left;padding:7px 8px;border-radius:8px;font-size:13px;line-height:1.35;align-items:baseline}
 #didx button:hover{background:var(--bg)}
 #didx button.on{background:#e8f0fe;color:#1c4fd8;font-weight:700}
+#didx .disc{margin:18px 4px 0;padding:10px 10px 4px;border:1px solid #ffd8a8;background:#fff9f0;border-radius:8px}
+#didx .disc h4{font-size:12px;color:#d9480f;margin:0 0 6px}
+#didx .disc div{font-size:12px;line-height:1.5;color:#333;padding:6px 0;border-top:1px dashed #ffd8a8}
+#didx .disc div:first-of-type{border-top:0}
+#didx .disc b{color:#d9480f;margin-right:4px}
+#didx .disc small{display:block;color:var(--mute);margin-top:2px}
 #didx button i{font-style:normal;font-size:11px;color:var(--mute);flex:none;width:40px}
 #didx button.on i{color:#1c4fd8}
 #dinfo{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:18px 20px 40px}
@@ -1402,6 +1408,8 @@ const DRS_LIST=[
  pol:['보내면 환자 앱에 ‘처방전이 나왔어요’ → 환자가 약국을 골라요. 진료비는 원무과에서 평소처럼 수납해요.'],q:[]},
 ];
 const DRMAP=Object.fromEntries(DRS_LIST.map(s=>[s.id,s]));
+const DR_DISC=[['BQ-24','결제 시점','개발 쪽과 카드 등록 · 선결제(자동결제)를 스펙 아웃하기로 합의함 (12.10). 그렇다면 환자에게 어느 시점에 결제하게 할지 논의 필요 (예: 진료 완료 알림 뒤 앱에서 직접 결제 · 처방전 받기 전 · 약국 고르기 전).','기획 · 개발 · 결제 · 기능정의서 BQ-24']];
+function drDisc(){return `<div class="disc" data-h="disc"><h4>논의 필요</h4>${DR_DISC.map(([id,t,x,w])=>`<div><b>${id}</b><strong>${t}</strong><br>${x}<small>${w}</small></div>`).join('')}</div>`}
 
 function drGo(id,si){const s=DRMAP[id];if(!s)return;DRS=id;DRST=si||0;DRMANUAL=false;drBase();try{s.st[DRST][1]()}finally{drDone()}pcRender()}
 /* 화면 안에서 직접 눌러 상태가 바뀌면 가장 가까운 화면으로 설명을 맞춤 */
@@ -1426,7 +1434,7 @@ function drHot(i,on){[$('mk'+i),$('mkb'+i)].forEach(e=>e&&e.classList.toggle('ho
 function pcRender(){if(DRQ)return;const det=drDetect();if(DRS&&det!==DRS){DRS=det;DRMANUAL=true}if(!DRS)DRS=det;const s=DRMAP[DRS];
  const scroll=$('didx')?$('didx').scrollTop:0;
  $('pcs').innerHTML=`<div class="pcbox" id="pcbig">${pcHTML()}</div>`;
- let g='';$('didx').innerHTML=DRS_LIST.map(x=>{const h=x.g!==g?`<h3>${x.g}</h3>`:'';g=x.g;return h+`<button class="${x.id===DRS?'on':''}" onclick="drGo('${x.id}')"><i>${x.id}</i><span>${x.t}</span></button>`}).join('');$('didx').scrollTop=scroll;
+ let g='';$('didx').innerHTML=DRS_LIST.map(x=>{const h=x.g!==g?`<h3>${x.g}</h3>`:'';g=x.g;return h+`<button class="${x.id===DRS?'on':''}" onclick="drGo('${x.id}')"><i>${x.id}</i><span>${x.t}</span></button>`}).join('')+drDisc();$('didx').scrollTop=scroll;
  $('dinfo').innerHTML=`<span class="code">${s.id}</span> <span class="code ref">기획 ${s.ref}</span><h2>${s.t}</h2><p class="dsum">${s.sum}</p>
   <h4>화면 상태</h4><div class="sts">${s.st.map((x,i)=>`<button class="${!DRMANUAL&&i===DRST?'on':''}" onclick="drGo('${s.id}',${i})">${x[0]}</button>`).join('')}</div>${DRMANUAL?'<p class="free">화면을 직접 눌러 바뀐 상태예요. 위 상태를 누르면 정리된 화면으로 돌아가요.</p>':''}
   <h4>화면 설명</h4><ol>${s.m.map((x,i)=>`<li data-i="${i}" onmouseenter="drHot(${i},true)" onmouseleave="drHot(${i},false)" onclick="drShow(${i})"><b class="n">${i+1}</b><div><b>${x[1]}</b><em>${x[2]}</em></div></li>`).join('')}</ol>
