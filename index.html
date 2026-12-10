@@ -1041,7 +1041,7 @@ function nextStep(){const c=P.c,n=PN().n;
  if(P.nOpen)return ['clinic','받은 비대면 알림 목록이에요. 닫기를 누르세요.'];
  if(P.fmode){if(P.dwin!=='room')return ['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room'];if(P.fsel==null)return ['clinic','진료실 환자 목록에서 대면 환자(박가영)를 고르세요.','frow'];if(P.fdlg)return ['clinic',P.fapp?'앱 가입을 확인하고 전송을 누르세요.':'앱 미가입이라 종이 처방전으로 출력해요.','fok'];if(P.fsent==='none')return ['clinic','진료를 마치면 ‘전자처방전 앱 전송’을 누르세요.','fsend'];if(P.fsent==='sent')return ['clinic','환자 앱으로 처방전을 보냈어요. 오른쪽 ‘약국이 처방전 받음’을 눌러 보세요.'];return ['clinic','끝났어요. ‘대면 시연 끝내기’로 돌아가세요.']}
  if(c==='none'&&SC[S.cur].g<=6)return full()?['clinic','오늘 마감이라 환자 앱 목록에 ‘오늘 진료 마감’으로 보여요. 의사랑 ‘비대면 설정’에서 한도나 접수 상태를 바꿔 보세요.','setbtn']:['phone','환자 앱에서 진료를 신청해 보세요. 신청하면 의원 PC(의사랑) 비대면 관리에 들어와요.'];
- if(c==='applied')return P.dlg==='reject'?['clinic','반려 사유를 고르고 반려하기를 누르세요.','rejok']:P.dlg==='app'?['clinic','비대면 정보를 확인하세요. 진료할 수 있으면 접수 창 열기, 어려우면 반려를 누르세요.','toreg']:P.ctx?['clinic','메뉴에서 ‘비대면 정보 조회’를 고르세요.','ctxapp']:P.dlg==='reg'?['clinic','재진 판별 결과를 확인하고 접수(F8)를 누르세요. 진료가 어려우면 반려를 눌러요.','reg']:['clinic',`비대면 관리에서 ${n}을(를) 우클릭 › 비대면 정보 조회로 신청 내용을 먼저 보세요. (왼쪽) 클릭하면 바로 접수 창이에요.`,'vrow'];
+ if(c==='applied')return P.dlg==='reject'?['clinic','반려 사유를 고르고 반려하기를 누르세요.','rejok']:P.dlg==='app'?['clinic','비대면 정보를 확인하세요. 진료할 수 있으면 접수 창 열기, 어려우면 반려를 누르세요.','toreg']:P.ctx?['clinic','메뉴에서 ‘비대면 정보 조회’를 고르세요.','ctxapp']:P.dlg==='reg'?['clinic','재진 판별 결과를 확인하고 접수(F8)를 누르세요. 진료가 어려우면 취소하고 우클릭 › 비대면 정보 조회에서 반려해요.','reg']:['clinic',`비대면 관리에서 ${n}을(를) 우클릭 › 비대면 정보 조회로 신청 내용을 먼저 보세요. (왼쪽) 클릭하면 바로 접수 창이에요.`,'vrow'];
  if(c==='confirmed')return P.dwin!=='room'?['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room']:!P.dsel?['clinic',`진료실 환자 목록에서 ${n}[비대면]을 고르세요.`,'drow']:['clinic','통화시작을 눌러 환자에게 '+(S.method==='화상'?'화상전화':'전화')+'를 거세요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),P.miss>=3?'':'call'];
  if(c==='incall'){if(P.dlg==='end')return ['clinic','진료비를 확인하고 처방전 발행 여부를 고른 뒤 진료 완료(F12)를 누르세요.','endok'];
   if(P.call==='ended')return P.ai==='draft'?['clinic','AI 차팅 초안을 확인하고 차트에 넣으세요.','aiin']:['clinic','진료 완료를 눌러 진료비를 확정하세요.','endbtn'];
@@ -1448,7 +1448,7 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
   <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
- <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${NW(WB('반려',"P.dlg='reject';pcRender()",'rej','','red'),'신규')}${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
+ <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
 
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);

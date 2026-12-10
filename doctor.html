@@ -327,7 +327,7 @@ function dEndOk(){P.dlg=null;log('의사랑',`진료 완료 · ${P.rx==='발행'
 /* 다음 행동 */
 function nextStep(){const c=P.c,n=PN().n;
  if(c==='none')return ['demo','오른쪽 시연 패널에서 진료 대상 · 초진/재진 · 방식을 고르고 ‘환자 앱에서 진료 신청’을 누르세요.'];
- if(c==='applied')return P.dlg==='reject'?['clinic','반려 사유를 고르고 반려하기를 누르세요.','rejok']:P.dlg==='app'?['clinic','비대면 정보를 확인하세요. 진료할 수 있으면 접수 창 열기, 어려우면 반려를 누르세요.','toreg']:P.ctx?['clinic','메뉴에서 ‘비대면 정보 조회’를 고르세요.','ctxapp']:P.dlg==='reg'?['clinic','접수 창에서 주소 · 증상을 확인하고 접수(F8)를 누르세요. 진료가 어려우면 반려를 눌러요.','reg']:['clinic',`원무과 › 비대면 관리에서 ${n}을(를) 클릭하면 접수 창, 우클릭 › 비대면 정보 조회로 신청 내용을 봐요.`,'vrow'];
+ if(c==='applied')return P.dlg==='reject'?['clinic','반려 사유를 고르고 반려하기를 누르세요.','rejok']:P.dlg==='app'?['clinic','비대면 정보를 확인하세요. 진료할 수 있으면 접수 창 열기, 어려우면 반려를 누르세요.','toreg']:P.ctx?['clinic','메뉴에서 ‘비대면 정보 조회’를 고르세요.','ctxapp']:P.dlg==='reg'?['clinic','접수 창에서 주소 · 증상을 확인하고 접수(F8)를 누르세요. 진료가 어려우면 취소하고 우클릭 › 비대면 정보 조회에서 반려해요.','reg']:['clinic',`원무과 › 비대면 관리에서 ${n}을(를) 클릭하면 접수 창, 우클릭 › 비대면 정보 조회로 신청 내용을 봐요.`,'vrow'];
  if(c==='confirmed')return P.dwin!=='room'?['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room']:!P.dsel?['clinic',`진료실 환자 목록에서 ${n}[비대면]을 고르세요.`,'drow']:['clinic','통화시작을 눌러 환자에게 '+(S.method==='화상'?'화상전화':'전화')+'를 거세요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),P.miss>=3?'':'call'];
  if(c==='calling')return ['demo','환자 폰이 울리고 있어요. 시연 패널에서 받음 / 안 받음을 고르세요.'];
  if(c==='incall')return P.dlg==='end'?['clinic','처방전 발행 여부를 고르고 진료 완료(F12)를 누르세요.','endok']:P.call==='ended'?['clinic','진료 완료를 눌러 마무리하세요.','endbtn']:['clinic','진료 중이에요. 처방을 확인하고 통화 종료를 누르세요.','hang'];
@@ -1020,7 +1020,7 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
   <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
- <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${NW(WB('반려',"P.dlg='reject';pcRender()",'rej','','red'),'신규')}${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
+ <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
 
 /* ================= 기획 초안 모드 (doctor.html 전용) ================= */
@@ -1149,8 +1149,7 @@ const DRS_LIST=[
 {g:'접수',id:'DR-11',t:'접수 창',ref:'3.3.2 · 3.3.3 · 3.3.6',
  sum:'비대면 관리에서 환자를 (왼쪽) 클릭하면 기존 접수 창이 비대면 정보와 함께 열려요. 접수(F8)가 곧 진료 확정이에요. 신청서 보기 · 초진 전환은 우클릭 화면(DR-12)으로 옮겼어요.',
  st:[['재진',()=>{drApply();P.dlg='reg'}],['초진',()=>{S.noRecord=true;drApply();P.dlg='reg'}]],
- m:[['h:rchint','비대면 정보는 우클릭','접수 창에는 신청서 탭을 두지 않아요. 비대면 관리에서 환자를 우클릭 › ‘비대면 정보 조회’로 열어요 (DR-12).'],
-    ['t:반려','반려','사유를 골라 반려해요 (DR-13).'],
+ m:[['h:rchint','비대면 정보는 우클릭','접수 창에는 신청서 탭을 두지 않아요. 비대면 관리에서 환자를 우클릭 › ‘비대면 정보 조회’로 열어요 (DR-12). 반려도 비대면 정보 창에서 해요. 접수 창에는 반려 버튼이 없어요.'],
     ['h:reg','접수(F8)','진료 확정 → 환자 앱 ‘진료가 확정됐어요’ 알림 · 진료실 진료대기에 들어가요.']],
  pol:['주소는 필수예요. 환자메모에 증상이 들어가요.'],
  q:['초진 · 다른 시 · 도는 환자 앱 신청서에서 이미 막혀요. 접수 창에서 다시 막을지']},
