@@ -979,15 +979,15 @@ const _nsAI=nextStep;nextStep=function(){const r=_nsAI();
  return r};
 
 /* ================= 의원 진료 취소 (접수 뒤 ~ 진료 완료 전) ================= */
-const CCR=['환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등)','진료 중 연결이 끊겨 이어갈 수 없어요','의원 사정으로 진료할 수 없어요','대면 진료가 필요해요'];
-P.ccr=0;P.ccReason='';
+const CCR=['환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등)','진료 중 연결이 끊겨 이어갈 수 없어요','의원 사정으로 진료할 수 없어요','대면 진료가 필요해요','기타 (직접 입력)'];
+P.ccr=0;P.ccReason='';P.ccTxt='';const CC_ETC=4;
 function dCancelDlg(){const n=PN().n,c=P.c;const st=c==='incall'?'진료 중':c==='calling'?'호출 중':'접수 (통화 전)'+(P.miss?` · 안 받음 ${P.miss}회`:'');
  return `<div class="modal" style="left:330px;top:110px;width:580px">${WT('⛔','비대면 진료 취소')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${n} (2350) · ${S.method} · ${st}"></div>
   <h4 style="margin:10px 0 4px;font-size:12px">취소 사유 (필수 · 환자 앱에 그대로 안내)</h4>
-  ${CCR.map((r,i)=>`<label class="rad" onclick="P.ccr=${i};pcRender()" ${i===0?'data-h="ccreason"':''}>${P.ccr===i?'◉':'○'} ${r}</label>`).join('')}
+  ${CCR.map((r,i)=>`<label class="rad" onclick="P.ccr=${i};pcRender()" ${i===0?'data-h="ccreason"':''}>${P.ccr===i?'◉':'○'} ${r}</label>`).join('')}${P.ccr===CC_ETC?`<textarea class="rejtxt" data-h="cctxt" maxlength="25" rows="2" placeholder="환자에게 보여 줄 사유를 적어 주세요 (25자까지)" oninput="P.ccTxt=this.value;this.closest('.mb').querySelector('[data-h=ccok]').disabled=!this.value.trim();this.nextElementSibling.textContent=this.value.length+' / 25'">${ESC(P.ccTxt)}</textarea><div class="rejcnt gray">${(P.ccTxt||'').length} / 25</div>`:''}
   <p class="gray" style="margin-top:8px;line-height:1.5">진료비 · 처방전은 없어요. 환자 앱에 사유와 ‘다시 신청’ 안내가 가요.<br>하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요.${c==='confirmed'&&P.miss>=3?'<br><b>3번 받지 않았으면 ‘미입장 종료’를 쓰세요 (환자 사유).</b>':''}</p>`,'신규 · 의원 진료 취소')}
-  <div class="mbtn">${WB('진료 취소하기','dCancelOk()','ccok','','red')}${WB('닫기',"P.dlg=null;pcRender()")}</div></div></div>`}
-function dCancelOk(){P.ccReason=CCR[P.ccr];P.dlg=null;P.dsel=false;P.dwin='front';P.aiOpen=false;P.aiWin=false;
+  <div class="mbtn">${WB('진료 취소하기','dCancelOk()','ccok','','red').replace('<button',P.ccr===CC_ETC&&!(P.ccTxt||'').trim()?'<button disabled':'<button')}${WB('닫기',"P.dlg=null;pcRender()")}</div></div></div>`}
+function dCancelOk(){if(P.ccr===CC_ETC&&!(P.ccTxt||'').trim())return;P.ccReason=P.ccr===CC_ETC?P.ccTxt.trim().slice(0,25):CCR[P.ccr];P.dlg=null;P.dsel=false;P.dwin='front';P.aiOpen=false;P.aiWin=false;
  log('의사랑',`진료 취소 · ${P.ccReason} → 환자 앱 안내 · 진료비 없음`);
  if(typeof SC!=='undefined'&&SC.CCANCEL)go('CCANCEL');else setC('ccanceled')}
 const _dRoomCC=dRoom;dRoom=function(){let h=_dRoomCC();if(P.dlg==='ccancel'){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+dCancelDlg()+h.slice(i)}return h};
@@ -1000,7 +1000,7 @@ const _dFrontCC=dFront;dFront=function(){let h=_dFrontCC();return h;const L={rej
 const _nsCC=nextStep;nextStep=function(){if(P.dlg==='ccancel')return ['clinic','취소 사유를 고르고 진료 취소하기를 누르세요. 진료비 · 처방전은 없어요.','ccok'];if(P.c==='ccanceled')return ['demo','의원에서 진료를 취소했어요. 환자 앱에 사유와 다시 신청 안내가 갔어요.'];return _nsCC()};
 if(typeof SC!=='undefined'&&typeof MAPC!=='undefined'){MAPC.CCANCEL='ccanceled';
  SC.CCANCEL={g:7,t:'의원 진료 취소 안내',d:['접수(진료 확정) 뒤 의원이 진료를 취소하면 표시','의원이 고른 사유를 그대로 보여 줌 · 진료비 없음','다시 신청 (같은 의사 · 쓴 내용 유지) · 진료 내역 상태 ‘의원 취소’'],
-  r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">병원에서 진료를<br>취소했어요</div><p class="sub" style="margin-top:10px">사유: ${P.ccReason||CCR[0]}<br>진료비는 들지 않았어요.</p></div>`,F(B('홈으로','restart()','g'),B('다시 신청',"toForm(S.mode);later('지난번에 쓴 내용을 채워 뒀어요')")))}}
+  r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">병원에서 진료를<br>취소했어요</div><p class="sub" style="margin-top:10px">사유: ${ESC(P.ccReason||CCR[0])}<br>진료비는 들지 않았어요.</p></div>`,F(B('홈으로','restart()','g'),B('다시 신청',"toForm(S.mode);later('지난번에 쓴 내용을 채워 뒀어요')")))}}
 
 /* ================= 모비 비대면 환자 이름 앞 아이콘 ================= */
 document.head.insertAdjacentHTML('beforeend','<style>.mbi{font-style:normal;font-weight:900;color:#1c4fd8;margin-right:3px;font-size:1.05em}tr.old .mbi{color:#91a7ff}</style>');
@@ -1116,6 +1116,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.vmeth{display:inline-flex;
 function vMeth(){const lock=S.noRecord;const o=m=>{const dis=m==='전화'&&lock;return `<b class="${S.method===m?'on':''} ${dis?'dis':''}" ${dis?'title="초진은 화상만 (전화 진료는 재진만)"':`onclick="vMethSet('${m}')"`}>${m}</b>`};
  return `<span class="vmeth" data-h="vmeth"><span>진료 방식</span>${o('화상')}${o('전화')}</span>`}
 function vMethSet(m){if(S.method===m)return;S.method=m;pcToast('clinic','진료 방식을 '+m+'(으)로 바꿨어요 · 진료 완료 때 이 방식으로 보내요');pcRender()}
+const _resetPCC=resetP;resetP=function(){const r=_resetPCC.apply(this,arguments);P.ccr=0;P.ccTxt='';P.ccReason='';return r};
 
 /* ================= 기획 초안 모드 (doctor.html 전용) ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -1310,13 +1311,14 @@ const DRS_LIST=[
 
 {g:'진료',id:'DR-24',t:'진료 취소 (의원) · 미입장 종료',ref:'추가',
  sum:'접수(진료 확정) 뒤 환자와 진료를 이어갈 수 없을 때 의사랑 진료실에서 끝내는 방법이에요. 환자가 3번 받지 않으면 미입장 종료, 그 밖의 경우는 의원 진료 취소예요.',
- st:[['통화 전 · 연결 안 됨',()=>{drAccept();P.dlg='ccancel'}],['진료 중 끊김 · 다시 연결 실패',()=>{drIn();pDrop();pReconn(false);P.aiWin=false;P.ccr=1;P.dlg='ccancel'}],['3번 안 받음 → 미입장 종료',()=>{drCall();pMiss();dCall();pMiss();dCall();pMiss();P.aiWin=false}]],
+ st:[['통화 전 · 연결 안 됨',()=>{drAccept();P.dlg='ccancel'}],['진료 중 끊김 · 다시 연결 실패',()=>{drIn();pDrop();pReconn(false);P.aiWin=false;P.ccr=1;P.dlg='ccancel'}],['기타 (직접 입력)',()=>{drAccept();P.ccr=4;P.ccTxt='오늘 진료 시간이 끝났어요';P.dlg='ccancel'}],['3번 안 받음 → 미입장 종료',()=>{drCall();pMiss();dCall();pMiss();dCall();pMiss();P.aiWin=false}]],
  m:[['h:ccancel','진료 취소','진료실 오른쪽 의사랑AI 칸에 있어요. 접수 뒤 ~ 진료 완료 전까지 누를 수 있어요.'],
-    ['h:ccreason','취소 사유 (필수)','환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등) / 진료 중 연결이 끊겨 이어갈 수 없어요 / 의원 사정으로 진료할 수 없어요 / 대면 진료가 필요해요. 고른 사유가 환자 앱 안내에 그대로 나와요.'],
+    ['h:ccreason','취소 사유 (필수)','환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등) / 진료 중 연결이 끊겨 이어갈 수 없어요 / 의원 사정으로 진료할 수 없어요 / 대면 진료가 필요해요 / 기타 (직접 입력). 고른 사유가 환자 앱 안내에 그대로 나와요.'],
+    ['h:cctxt','기타 사유 (직접 입력)','기타를 고르면 열려요. 25자까지 적을 수 있고, 적은 내용이 환자 앱 안내에 그대로 나가요. 비어 있으면 진료 취소하기가 꺼져 있어요.'],
     ['h:ccok','진료 취소하기','진료비 · 처방전 없이 끝나요. 의사랑AI 창이 닫히고 비대면 관리에 ‘의원 취소’로 남아요.'],
     ['h:noshow','미입장 종료','환자가 3번 받지 않았을 때만 보여요 (환자 사유). 의원 취소와 따로 집계해요.']],
  pol:['미입장 종료 = 환자가 3번 받지 않음 (환자 사유). 의원 취소 = 그 밖에 진료를 이어갈 수 없을 때 (의원 · 연결 사유).','둘 다 진료비 · 처방전이 없고, 환자 앱에 다시 신청(같은 의사 · 쓴 내용 유지) 안내가 가요.','하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요.','진료 중(통화 시작 뒤)에도 취소할 수 있어요. 통화가 이어지고 있으면 끊고 취소해요.'],
- q:['BQ-16 진료 중 취소일 때 진료기록 작성 · 진료비 청구를 어떻게 할지 (의료법 · 임상 자문)','BQ-17 취소 사유 목록 확정 · 직접 입력 허용 여부']},
+ q:['BQ-16 진료 중 취소일 때 진료기록 작성 · 진료비 청구를 어떻게 할지 (의료법 · 임상 자문)','BQ-17 취소 사유 목록 확정 (직접 입력은 ‘기타’ 25자로 반영)']},
 {g:'진료 후',id:'DR-30',t:'수납 대기 › 결제 · 처방전 상태',ref:'3.3.5 · 3.3.6',
  sum:'원무과 외래 수납 대기에서 비대면 환자의 자동 결제와 처방전 전송 상태를 봐요.',
  st:[['결제 중',()=>{drPay()}],['결제 완료 · 처방전 전송',()=>{drPay();pPay(true)}],['약국 수신 확인',()=>{drPay();pPay(true);pPharm()}],['결제 실패 · 처방전 보류',()=>{drPay();pPay(false)}]],

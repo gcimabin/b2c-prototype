@@ -18,7 +18,7 @@ input,textarea,select{font:inherit}
 .top h1{font-size:15px;font-weight:700}
 .top .meta{font-size:12px;opacity:.75}
 .top .sp{flex:1}
-.top .tbtn{font-size:12px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff}
+.top .tbtn{font-size:12px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff}.tbtn:disabled{opacity:.35;cursor:default}
 .top label{font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer}
 .stage{display:grid;grid-template-columns:260px 1fr 340px;height:calc(100% - 56px)}
 .idx{overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px}
@@ -338,7 +338,7 @@ tr.hint td{background:#e5dbff!important}
   <span class="sp"></span>
   <label><input type="checkbox" id="link" checked onchange="setLink(this.checked)"> 의원 · 약국 PC 같이 보기</label>
   <label><input type="checkbox" id="auto" onchange="S.auto=this.checked"> 분기 묻지 않고 기본 경로로</label>
-  <button class="tbtn" onclick="restart()">처음부터</button>
+  <button class="tbtn" id="tback" onclick="back()" title="이전 화면으로 (환자 앱)">← 이전 화면</button><button class="tbtn" onclick="restart()">처음부터</button>
 </div>
 <div class="stage" id="stage">
   <nav class="idx" id="idx"></nav>
@@ -416,7 +416,7 @@ function back(){if(S.hist.length){S.cur=S.hist.pop();render(true)}}
 function restart(){reset();resetP();render(true)}
 function jump(id){const p=SC[id].pre;if(p)p();S.hist.push(S.cur);S.cur=id;render(true);closeDrawer()}
 function render(){if(S.link&&typeof full==='function'&&DOCS[0])DOCS[0].now=!full();return render0.apply(this,arguments)}
-function render0(top){const sc=SC[S.cur];let h=sc.over?SC[sc.over].r()+'<div class="dim"></div>'+sc.r():sc.r();$('screen').innerHTML=h;if(top)$('screen').querySelectorAll('.bd').forEach(e=>e.scrollTop=0);$('phone').style.background=sc.dark?'#1b1f24':'#fff';$('phone').style.color=sc.dark?'#fff':'';info();idx();if(S.link){sync();pcRender()}}
+function render0(top){const sc=SC[S.cur];{const b=document.getElementById('tback');if(b)b.disabled=!S.hist.length}let h=sc.over?SC[sc.over].r()+'<div class="dim"></div>'+sc.r():sc.r();$('screen').innerHTML=h;if(top)$('screen').querySelectorAll('.bd').forEach(e=>e.scrollTop=0);$('phone').style.background=sc.dark?'#1b1f24':'#fff';$('phone').style.color=sc.dark?'#fff':'';info();idx();if(S.link){sync();pcRender()}}
 function info(){const sc=SC[S.cur];$('info').innerHTML=`${sc.code?`<span class="code">${sc.code}</span>`:'<span class="code" style="background:#868e96">플로우 박스</span>'}<div class="flow">${FLOW[sc.g]}</div><h2>${sc.t}</h2>${(sc.st||'확정').split(' ').map(s=>`<span class="st ${s}">${s}</span>`).join('')}${sc.kind?`<span class="st">${sc.kind}</span>`:''}<ul>${sc.d.map(x=>`<li>${x}</li>`).join('')}</ul>${sc.diff?`<div class="banner w" style="margin-top:14px">기능정의서(26.12.04)와 다름: ${sc.diff}</div>`:''}<div class="legend"><div><i style="background:var(--demo)"></i>보라색 버튼·창 = 시연용 (실제 앱에 없음)</div><div><i style="background:#868e96"></i>점선 테두리 = OS·외부 화면</div><div><i style="background:#f8f9fa;border:2px solid #868e96"></i>회색 상자 = 시스템 처리</div></div><div class="note">기능정의서 26.12.04와 플로우 그림(261130) 기준입니다. [미결]·[가정]·[내용미결]은 기능정의서의 상태 값이에요. 문구와 레이아웃은 확인용 초안입니다.</div>`}
 const FLOW={5:'⑤ 진료 탐색',6:'⑥ 진료 신청',7:'⑦ 대기 · 진료 · 결제',1:'처방전 ① 처방전 전달 ~ 약국 선택',2:'처방전 ② 처방전 전송 ~ 약 수령'};
 function idx(){let h='';for(const g of [5,6,7,1,2]){h+=`<h3>${FLOW[g]}</h3>`;for(const [id,sc] of Object.entries(SC))if(sc.g===g&&!sc.hide)h+=`<button class="${S.cur===id?'on':''}" onclick="jump('${id}')"><code>${sc.code||'·'}</code><span>${sc.t}</span></button>`}$('idx').innerHTML=h}
@@ -1407,15 +1407,15 @@ const _nsAI=nextStep;nextStep=function(){const r=_nsAI();
  return r};
 
 /* ================= 의원 진료 취소 (접수 뒤 ~ 진료 완료 전) ================= */
-const CCR=['환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등)','진료 중 연결이 끊겨 이어갈 수 없어요','의원 사정으로 진료할 수 없어요','대면 진료가 필요해요'];
-P.ccr=0;P.ccReason='';
+const CCR=['환자와 연결이 안 돼요 (연락처 오류 · 앱 미설치 등)','진료 중 연결이 끊겨 이어갈 수 없어요','의원 사정으로 진료할 수 없어요','대면 진료가 필요해요','기타 (직접 입력)'];
+P.ccr=0;P.ccReason='';P.ccTxt='';const CC_ETC=4;
 function dCancelDlg(){const n=PN().n,c=P.c;const st=c==='incall'?'진료 중':c==='calling'?'호출 중':'접수 (통화 전)'+(P.miss?` · 안 받음 ${P.miss}회`:'');
  return `<div class="modal" style="left:330px;top:110px;width:580px">${WT('⛔','비대면 진료 취소')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${n} (2350) · ${S.method} · ${st}"></div>
   <h4 style="margin:10px 0 4px;font-size:12px">취소 사유 (필수 · 환자 앱에 그대로 안내)</h4>
-  ${CCR.map((r,i)=>`<label class="rad" onclick="P.ccr=${i};pcRender()" ${i===0?'data-h="ccreason"':''}>${P.ccr===i?'◉':'○'} ${r}</label>`).join('')}
+  ${CCR.map((r,i)=>`<label class="rad" onclick="P.ccr=${i};pcRender()" ${i===0?'data-h="ccreason"':''}>${P.ccr===i?'◉':'○'} ${r}</label>`).join('')}${P.ccr===CC_ETC?`<textarea class="rejtxt" data-h="cctxt" maxlength="25" rows="2" placeholder="환자에게 보여 줄 사유를 적어 주세요 (25자까지)" oninput="P.ccTxt=this.value;this.closest('.mb').querySelector('[data-h=ccok]').disabled=!this.value.trim();this.nextElementSibling.textContent=this.value.length+' / 25'">${ESC(P.ccTxt)}</textarea><div class="rejcnt gray">${(P.ccTxt||'').length} / 25</div>`:''}
   <p class="gray" style="margin-top:8px;line-height:1.5">진료비 · 처방전은 없어요. 환자 앱에 사유와 ‘다시 신청’ 안내가 가요.<br>하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요.${c==='confirmed'&&P.miss>=3?'<br><b>3번 받지 않았으면 ‘미입장 종료’를 쓰세요 (환자 사유).</b>':''}</p>`,'신규 · 의원 진료 취소')}
-  <div class="mbtn">${WB('진료 취소하기','dCancelOk()','ccok','','red')}${WB('닫기',"P.dlg=null;pcRender()")}</div></div></div>`}
-function dCancelOk(){P.ccReason=CCR[P.ccr];P.dlg=null;P.dsel=false;P.dwin='front';P.aiOpen=false;P.aiWin=false;
+  <div class="mbtn">${WB('진료 취소하기','dCancelOk()','ccok','','red').replace('<button',P.ccr===CC_ETC&&!(P.ccTxt||'').trim()?'<button disabled':'<button')}${WB('닫기',"P.dlg=null;pcRender()")}</div></div></div>`}
+function dCancelOk(){if(P.ccr===CC_ETC&&!(P.ccTxt||'').trim())return;P.ccReason=P.ccr===CC_ETC?P.ccTxt.trim().slice(0,25):CCR[P.ccr];P.dlg=null;P.dsel=false;P.dwin='front';P.aiOpen=false;P.aiWin=false;
  log('의사랑',`진료 취소 · ${P.ccReason} → 환자 앱 안내 · 진료비 없음`);
  if(typeof SC!=='undefined'&&SC.CCANCEL)go('CCANCEL');else setC('ccanceled')}
 const _dRoomCC=dRoom;dRoom=function(){let h=_dRoomCC();if(P.dlg==='ccancel'){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+dCancelDlg()+h.slice(i)}return h};
@@ -1428,7 +1428,7 @@ const _dFrontCC=dFront;dFront=function(){let h=_dFrontCC();return h;const L={rej
 const _nsCC=nextStep;nextStep=function(){if(P.dlg==='ccancel')return ['clinic','취소 사유를 고르고 진료 취소하기를 누르세요. 진료비 · 처방전은 없어요.','ccok'];if(P.c==='ccanceled')return ['demo','의원에서 진료를 취소했어요. 환자 앱에 사유와 다시 신청 안내가 갔어요.'];return _nsCC()};
 if(typeof SC!=='undefined'&&typeof MAPC!=='undefined'){MAPC.CCANCEL='ccanceled';
  SC.CCANCEL={g:7,t:'의원 진료 취소 안내',d:['접수(진료 확정) 뒤 의원이 진료를 취소하면 표시','의원이 고른 사유를 그대로 보여 줌 · 진료비 없음','다시 신청 (같은 의사 · 쓴 내용 유지) · 진료 내역 상태 ‘의원 취소’'],
-  r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">병원에서 진료를<br>취소했어요</div><p class="sub" style="margin-top:10px">사유: ${P.ccReason||CCR[0]}<br>진료비는 들지 않았어요.</p></div>`,F(B('홈으로','restart()','g'),B('다시 신청',"toForm(S.mode);later('지난번에 쓴 내용을 채워 뒀어요')")))}}
+  r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">병원에서 진료를<br>취소했어요</div><p class="sub" style="margin-top:10px">사유: ${ESC(P.ccReason||CCR[0])}<br>진료비는 들지 않았어요.</p></div>`,F(B('홈으로','restart()','g'),B('다시 신청',"toForm(S.mode);later('지난번에 쓴 내용을 채워 뒀어요')")))}}
 
 /* ================= 모비 비대면 환자 이름 앞 아이콘 ================= */
 document.head.insertAdjacentHTML('beforeend','<style>.mbi{font-style:normal;font-weight:900;color:#1c4fd8;margin-right:3px;font-size:1.05em}tr.old .mbi{color:#91a7ff}</style>');
@@ -1544,6 +1544,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.vmeth{display:inline-flex;
 function vMeth(){const lock=S.noRecord;const o=m=>{const dis=m==='전화'&&lock;return `<b class="${S.method===m?'on':''} ${dis?'dis':''}" ${dis?'title="초진은 화상만 (전화 진료는 재진만)"':`onclick="vMethSet('${m}')"`}>${m}</b>`};
  return `<span class="vmeth" data-h="vmeth"><span>진료 방식</span>${o('화상')}${o('전화')}</span>`}
 function vMethSet(m){if(S.method===m)return;S.method=m;pcToast('clinic','진료 방식을 '+m+'(으)로 바꿨어요 · 진료 완료 때 이 방식으로 보내요');pcRender()}
+const _resetPCC=resetP;resetP=function(){const r=_resetPCC.apply(this,arguments);P.ccr=0;P.ccTxt='';P.ccReason='';return r};
 
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
