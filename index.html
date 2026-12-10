@@ -1508,7 +1508,7 @@ dReg=function(){const w=PN(),vt=feeRevisit()?'2 재진':'1 초진',ck=(on,t)=>`<
   <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
   <label>진찰구분</label><span class="row s3"><select ${HK('vtsel')}><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
-  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u><i class="tvb ${S.noRecord?'f':''}">${S.noRecord?'비대면 초진':'비대면 재진'}</i></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
+  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
  <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
