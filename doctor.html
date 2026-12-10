@@ -870,11 +870,11 @@ const _nsMY=nextStep;nextStep=function(){if(P.ob&&P.ob.my)return P.ob.saved?['cl
 
 /* ================= 의사랑AI = 별도 브라우저 창 (영상 통화 · AI 차팅) ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>
-.aiw{left:430px!important;top:8px;right:16px;bottom:34px}
-.aiw .bt .tab{max-width:420px}
+.aiw{left:auto!important;width:340px;top:8px;right:6px;bottom:34px}.aiw .aihd{flex-wrap:wrap;gap:4px 8px}.aiw .ba{overflow:hidden;min-width:0}.aiw .ba>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aiw .aibody{grid-template-rows:44% 1fr}.aiw .aibody .ai{font-size:11.5px;padding:8px}
+.aiw .bt .tab{max-width:300px}
 .aiw .aihd{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #eee;font-size:12px;background:#f8f9fb}
 .aiw .aihd .lg{font-weight:800;color:#5f3dc4;font-size:14px}
-.aiw .aibody{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:10px;min-height:0;background:#f1f3f5}
+.aiw .aibody{flex:1;display:grid;grid-template-columns:1fr;grid-template-rows:46% 1fr;gap:8px;padding:8px;min-height:0;background:#f1f3f5}
 .aiw .aibody .vbox{height:100%;min-height:0}
 .aiw .aibody .vbox.on{align-content:space-between}
 .aiw .aibody .vbox.on .vt{height:calc(100% - 46px)}
