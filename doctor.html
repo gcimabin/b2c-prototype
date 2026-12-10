@@ -529,7 +529,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
   <div class="col">
    <div class="bar">✔ 접수일:2026-12-07, 진료시간:${sel?'13:52:10':''} &lt;진료기록(F4,F5)&gt;</div>
    ${GT(['코드','명칭','좌','우','주','진료과'],(sel||fs)?[{c:['J00','급성 비인두염(감기)','☐','☐','☑','14']}]:[],3)}
-   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'} · ${S.method}</b>`:''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
+   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'}</b>${window.vMeth?vMeth():''}`:''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
    <div style="position:relative">${GT(['코드','명칭','용량','일투수','일수','용법','원외','특정내역'],rx,8)}
    ${sel&&S.noRecord?`<div class="warn7">${NW('<b>초진 7일까지</b><br><span>처방 일수 7일 넘으면 저장 안 됨</span>','신규')}</div>`:''}</div>
    <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>`<button>${x}</button>`).join('')}<button class="wb">청구</button><button class="wb">계속</button></div>
@@ -960,7 +960,7 @@ function aiPh(){const c=P.c,sel=P.dsel&&['confirmed','calling','incall'].include
  const end=c==='incall'&&P.call==='ended';
  return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><div class="st">${PN().n} · ${st}</div>
   ${P.aiOpen&&!P.aiWin?WB('의사랑AI 창 보기','aiOpenWin()','aiopen'):!P.aiOpen?WB('의사랑AI 열기','aiOpenWin()','aiopen'):''}
-  ${end?WB('진료 완료(F12)',"P.dlg='end';P.aiWin=false;pcRender()",'endbtn','','pri'):''}
+  ${end?WB('진료 완료(F12)',"P.dlg='end';P.endOther=false;P.aiWin=false;pcRender()",'endbtn','','pri'):''}${c==='confirmed'?`<div class="eo">${WB('진료 완료(F12)',"P.dlg='end';P.endOther=true;P.aiWin=false;pcRender()",'endother')}<span class="gray">의사랑AI 없이 다른 수단(개인 전화 등)으로 진료했으면 여기서 끝내요.</span></div>`:''}
   <span class="gray">AI 초안은 ‘차트에 넣기’를 누르면 이 진료실의 진료기록으로 들어와요.</span></div>`}
 const _dRoomAI=dRoom;dRoom=function(){const v=NW(dVideo(),'신규 · 화상 통화'),a=NW(aiPanel(),'신규 · 3.3.4');let h=_dRoomAI();
  if(h.includes(a)&&h.includes(v))h=h.replace(a,'').replace(v,NW(aiPh(),'신규 · 의사랑AI 연동'));return h};
@@ -1103,6 +1103,19 @@ jud=function(cv){const tele=S.noRecord?'비대면 초진':'비대면 재진';
  const t=S.noRecord?`<div class="jud f"><b>${tele}</b><span>${P.conv?'의사가 재진 → 초진으로 전환함':'의사랑에 6개월 안 같은 증상 대면 기록 없음'} · 주민등록 주소지 서울 = 의원 서울 ✓ · 화상만 · 처방 7일까지</span></div>`
   :`<div class="jud"><b>${tele}</b><span>최종 대면 진료 2026-10-14 (J00 급성 비인두염) · 같은 증상 · 6개월 안 ✓ · 지역 확인 안 함 · 전화 진료 가능</span></div>`;
  return t+`<div class="jud fee" data-h="feejud"><b>진찰료</b><span>의사랑 기준으로 산정 · ${feeText()}</span></div>`};
+
+/* 진료실: 의사랑AI 밖에서 진료한 경우 진료 완료 */
+document.head.insertAdjacentHTML('beforeend','<style>.aiph .eo{margin-top:8px;padding-top:8px;border-top:1px dashed #bbb;display:flex;flex-direction:column;gap:4px;align-items:flex-start}</style>');
+P.endOther=false;
+const _dEndEO=dEnd;dEnd=function(){let h=_dEndEO();if(P.endOther&&P.c==='confirmed')h=h.replace('<label>진료 결과</label>','<label>진료 수단</label><input value="의사랑AI 밖 (개인 전화 등) · 통화 기록 없음" data-h="endvia"><label>진료 결과</label>');return h};
+const _dEndOkEO=dEndOk;dEndOk=function(){P.endOther=false;_dEndOkEO()};
+const _nsEO=nextStep;nextStep=function(){if(P.c==='confirmed'&&P.dlg==='end')return ['clinic','진료비를 확인하고 처방전 발행 여부를 고른 뒤 진료 완료(F12)를 누르세요.','endok'];return _nsEO()};
+
+/* 진료실: 의사가 실제 진료 방식(화상 · 전화) 선택 */
+document.head.insertAdjacentHTML('beforeend','<style>.vmeth{display:inline-flex;align-items:center;gap:2px;margin-left:8px;font-size:12px}.vmeth>span{color:#555;margin-right:4px}.vmeth b{border:1px solid #888;background:#f1f3f5;padding:1px 10px;cursor:pointer;font-weight:600;color:#333}.vmeth b.on{background:#1c4fd8;border-color:#1c4fd8;color:#fff}.vmeth b.dis{color:#aaa;cursor:not-allowed;background:#f8f9fa;border-color:#ccc}</style>');
+function vMeth(){const lock=S.noRecord;const o=m=>{const dis=m==='전화'&&lock;return `<b class="${S.method===m?'on':''} ${dis?'dis':''}" ${dis?'title="초진은 화상만 (전화 진료는 재진만)"':`onclick="vMethSet('${m}')"`}>${m}</b>`};
+ return `<span class="vmeth" data-h="vmeth"><span>진료 방식</span>${o('화상')}${o('전화')}</span>`}
+function vMethSet(m){if(S.method===m)return;S.method=m;pcToast('clinic','진료 방식을 '+m+'(으)로 바꿨어요 · 진료 완료 때 이 방식으로 보내요');pcRender()}
 
 /* ================= 기획 초안 모드 (doctor.html 전용) ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -1258,12 +1271,15 @@ const DRS_LIST=[
 
 {g:'진료',id:'DR-20',t:'진료실 › 통화 전',ref:'3.3.4 · 3.3.6',
  sum:'접수한 비대면 환자가 진료실 진료대기에 [비대면] 표시로 들어와요. 화상 통화 · AI 차팅은 의사랑 안이 아니라 의사랑AI(별도 브라우저)에서 해요.',
- st:[['재진',()=>{drAccept()}],['초진',()=>{S.noRecord=true;drAccept()}],['환자가 안 받음 (1/3)',()=>{drCall();pMiss();P.aiWin=false}],['우클릭 › 비대면 정보',()=>{drAccept();P.dlg='app'}]],
+ st:[['재진',()=>{drAccept()}],['초진',()=>{S.noRecord=true;drAccept()}],['환자가 안 받음 (1/3)',()=>{drCall();pMiss();P.aiWin=false}],['우클릭 › 비대면 정보',()=>{drAccept();P.dlg='app'}],['다른 수단으로 진료 › 진료 완료',()=>{drAccept();P.dlg='end';P.endOther=true}]],
  m:[['h:drow','[비대면] 환자 행','진료대기 목록에 다른 환자와 함께 보여요. 이름 앞 파란 ✚ 아이콘으로 모비 비대면 환자를 알아봐요. 우클릭 › ‘비대면 정보 조회’로 원무과와 같은 비대면 정보 창(재진 판별 결과 · 신청 내용)을 볼 수 있어요.'],
-    ['q:.nvbar','비대면 진료 줄','초진/재진 · 방식 · 금일 비대면 건수. 초진이면 ‘초진 7일까지’ 경고를 같이 보여요.'],
+    ['q:.nvbar','비대면 진료 줄','초진/재진 · 진료 방식 · 금일 비대면 건수. 초진이면 ‘초진 7일까지’ 경고를 같이 보여요.'],
+    ['h:vmeth','진료 방식 (화상 · 전화)','의사가 실제로 진료한 방식을 골라요. 신청 때 환자가 고른 방식이 먼저 골라져 있어요. 진료 완료 때 이 값으로 보내요. 초진은 화상만 돼요 (전화는 재진만).'],
     ['t:통화시작','통화시작','의사랑AI 창(별도 브라우저)을 열고 환자에게 걸어요. 화상이면 환자 폰에 화상전화, 전화면 휴대폰으로 가요. 3번 받지 않으면 미입장 종료(진료비 없음).'],
-    ['q:.aiph','의사랑AI 연동 칸','진료실 오른쪽에는 통화 창 대신 의사랑AI 상태만 보여요 (통화 전 · 진료 중 · AI 초안 대기). 창을 내렸으면 여기서 다시 열어요.']],
- pol:['의사랑AI는 의사랑에 들어 있는 기능이 아니라 별도 브라우저예요. 의사랑이 환자 · 접수 정보를 넘겨 창을 열어요.'],
+    ['q:.aiph','의사랑AI 연동 칸','진료실 오른쪽에는 통화 창 대신 의사랑AI 상태만 보여요 (통화 전 · 진료 중 · AI 초안 대기). 창을 내렸으면 여기서 다시 열어요.'],
+    ['h:endother','진료 완료(F12) · 의사랑AI 없이','의사가 의사랑AI가 아닌 다른 수단(개인 전화 등)으로 진료했을 때 눌러요. 같은 진료비 · 처방전 창(DR-23)이 열리고 진료 수단은 ‘의사랑AI 밖’으로 남아요.'],
+    ['h:endvia','진료 수단','의사랑AI 통화 기록이 없는 진료예요. AI 차팅 초안도 없어요.']],
+ pol:['의사랑AI는 의사랑에 들어 있는 기능이 아니라 별도 브라우저예요. 의사랑이 환자 · 접수 정보를 넘겨 창을 열어요.','의사랑AI로 통화하지 않아도 진료 완료(F12)로 끝낼 수 있어요 (개인 전화 등). 진료비 · 처방전 흐름은 같아요.'],
  q:['의사랑 → 의사랑AI 창 열기 방식 (환자 정보 전달 · 로그인 · 이미 열려 있으면 탭 재사용)']},
 {g:'진료',id:'DR-21',t:'의사랑AI › 화상 진료 · AI 차팅',ref:'3.3.4 · 3.3.6',
  sum:'통화시작을 누르면 의사랑AI가 별도 브라우저로 열려요. 영상 통화와 AI 차팅은 이 창에서 하고, 왼쪽에는 의사랑 진료실(처방 영역)이 그대로 보여요.',
