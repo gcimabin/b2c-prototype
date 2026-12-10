@@ -529,7 +529,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
   <div class="col">
    <div class="bar">✔ 접수일:2026-12-07, 진료시간:${sel?'13:52:10':''} &lt;진료기록(F4,F5)&gt;</div>
    ${GT(['코드','명칭','좌','우','주','진료과'],(sel||fs)?[{c:['J00','급성 비인두염(감기)','☐','☐','☑','14']}]:[],3)}
-   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'} · ${S.method}</b>`:''}${sel&&!S.noRecord&&['confirmed'].includes(c)?WB('초진으로 전환','dConvert()','conv2','','red'):''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
+   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'} · ${S.method}</b>`:''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
    <div style="position:relative">${GT(['코드','명칭','용량','일투수','일수','용법','원외','특정내역'],rx,8)}
    ${sel&&S.noRecord?`<div class="warn7">${NW('<b>초진 7일까지</b><br><span>처방 일수 7일 넘으면 저장 안 됨</span>','신규')}</div>`:''}</div>
    <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>`<button>${x}</button>`).join('')}<button class="wb">청구</button><button class="wb">계속</button></div>
@@ -1013,12 +1013,12 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
   <label>주민등록번호</label><input value="------ - -------"><label>가족관계</label><select><option>1 본인</option></select>
   <label>추가정보</label><span class="g">추가정보 없음</span><span class="s2" style="text-align:right">${WB('상세')}</span>
  </div>
- <div class="rsec"><span class="ck">✔</span>접수정보 내역<span class="gray rchint" ${HK('rchint')} style="font-weight:400;margin-left:8px">비대면 정보(신청서)는 비대면 관리에서 환자 우클릭 › 비대면 정보 조회</span></div>
+ <div class="rsec"><span class="ck">✔</span>접수정보 내역</div>
  <div class="rbox">
   <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
   <label>진찰구분</label><span class="row s3"><select><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
-  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
+  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
  <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
@@ -1155,7 +1155,7 @@ const DRS_LIST=[
 {g:'접수',id:'DR-11',t:'접수 창',ref:'3.3.2 · 3.3.3 · 3.3.6',
  sum:'비대면 관리에서 환자를 (왼쪽) 클릭하면 기존 접수 창이 비대면 정보와 함께 열려요. 접수(F8)가 곧 진료 확정이에요. 신청서 보기 · 초진 전환은 우클릭 화면(DR-12)으로 옮겼어요.',
  st:[['재진',()=>{drApply();P.dlg='reg'}],['초진',()=>{S.noRecord=true;drApply();P.dlg='reg'}]],
- m:[['h:rchint','비대면 정보는 우클릭','접수 창에는 신청서 탭을 두지 않아요. 비대면 관리에서 환자를 우클릭 › ‘비대면 정보 조회’로 열어요 (DR-12). 반려도 비대면 정보 창에서 해요. 접수 창에는 반려 버튼이 없어요.'],
+ m:[['h:vck','비대면진료 자동 체크','모비 앱을 통해 들어온 비대면 진료는 비대면진료가 자동 체크되어 있어요.'],
     ['h:reg','접수(F8)','진료 확정 → 환자 앱 ‘진료가 확정됐어요’ 알림 · 진료실 진료대기에 들어가요.']],
  pol:['주소는 필수예요. 환자메모에 증상이 들어가요.'],
  q:['초진 · 다른 시 · 도는 환자 앱 신청서에서 이미 막혀요. 접수 창에서 다시 막을지']},
@@ -1181,7 +1181,6 @@ const DRS_LIST=[
  st:[['재진',()=>{drAccept()}],['초진',()=>{S.noRecord=true;drAccept()}],['환자가 안 받음 (1/3)',()=>{drCall();pMiss();P.aiWin=false}]],
  m:[['h:drow','[비대면] 환자 행','진료대기 목록에 다른 환자와 함께 보여요. 이름 앞 파란 ✚ 아이콘으로 모비 비대면 환자를 알아봐요.'],
     ['q:.nvbar','비대면 진료 줄','초진/재진 · 방식 · 금일 비대면 건수. 초진이면 ‘초진 7일까지’ 경고를 같이 보여요.'],
-    ['h:conv2','초진으로 전환 (기존 기능)','접수 창과 같은 기존 초진/재진 변경이에요. 통화 전에 바꿀 수 있고, 비대면이면 화상 · 처방 7일 규칙이 같이 걸려요.'],
     ['t:통화시작','통화시작','의사랑AI 창(별도 브라우저)을 열고 환자에게 걸어요. 화상이면 환자 폰에 화상전화, 전화면 휴대폰으로 가요. 3번 받지 않으면 미입장 종료(진료비 없음).'],
     ['q:.aiph','의사랑AI 연동 칸','진료실 오른쪽에는 통화 창 대신 의사랑AI 상태만 보여요 (통화 전 · 진료 중 · AI 초안 대기). 창을 내렸으면 여기서 다시 열어요.']],
  pol:['의사랑AI는 의사랑에 들어 있는 기능이 아니라 별도 브라우저예요. 의사랑이 환자 · 접수 정보를 넘겨 창을 열어요.'],

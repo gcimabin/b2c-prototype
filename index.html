@@ -971,7 +971,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
   <div class="col">
    <div class="bar">✔ 접수일:2026-12-07, 진료시간:${sel?'13:52:10':''} &lt;진료기록(F4,F5)&gt;</div>
    ${GT(['코드','명칭','좌','우','주','진료과'],(sel||fs)?[{c:['J00','급성 비인두염(감기)','☐','☐','☑','14']}]:[],3)}
-   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'} · ${S.method}</b>`:''}${sel&&!S.noRecord&&['confirmed'].includes(c)?WB('초진으로 전환','dConvert()','conv2','','red'):''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
+   ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'} · ${S.method}</b>`:''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
    <div style="position:relative">${GT(['코드','명칭','용량','일투수','일수','용법','원외','특정내역'],rx,8)}
    ${sel&&S.noRecord?`<div class="warn7">${NW('<b>초진 7일까지</b><br><span>처방 일수 7일 넘으면 저장 안 됨</span>','신규')}</div>`:''}</div>
    <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>`<button>${x}</button>`).join('')}<button class="wb">청구</button><button class="wb">계속</button></div>
@@ -1441,12 +1441,12 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
   <label>주민등록번호</label><input value="------ - -------"><label>가족관계</label><select><option>1 본인</option></select>
   <label>추가정보</label><span class="g">추가정보 없음</span><span class="s2" style="text-align:right">${WB('상세')}</span>
  </div>
- <div class="rsec"><span class="ck">✔</span>접수정보 내역<span class="gray rchint" ${HK('rchint')} style="font-weight:400;margin-left:8px">비대면 정보(신청서)는 비대면 관리에서 환자 우클릭 › 비대면 정보 조회</span></div>
+ <div class="rsec"><span class="ck">✔</span>접수정보 내역</div>
  <div class="rbox">
   <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
   <label>진찰구분</label><span class="row s3"><select><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
-  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
+  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
  <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
