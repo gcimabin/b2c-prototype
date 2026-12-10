@@ -1426,8 +1426,8 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
   <label>주민번호</label><span class="row"><i class="self">본인</i><input value="${RRN()}"><span class="bk">🪪</span></span><label>휴대전화</label><input class="w" value="010-0000-0000">
   <label>생일/나이</label><span class="row"><input value="${regBirth()}"><input value="${w.age}" style="width:52px;flex:none"></span><label>전화번호</label><input>
   <label>우편번호</label><span class="row s3"><input value="04100" style="width:120px;flex:none"><span class="bk">📖</span><span class="g">☑ 연락되는 주소임 &nbsp; ☐ 메세지수신거부</span></span>
-  <label>주소</label><span class="s3">${NW(`<input class="w req" value="서울특별시 마포구 (시 · 도 확인 완료)">`,'필수 · 비대면')}</span>
-  <label>환자메모</label><span class="s3">${NW(`<input class="w" value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요 · 알레르기: 페니실린">`,'신규 · 증상')}</span>
+  <label>주소</label><span class="s3">${NW(`<input class="w req" ${HK('vaddr')} value="서울특별시 마포구 월드컵로 00, 000동 000호">`,'필수 · 비대면')}</span>
+  <label>환자메모</label><span class="s3">${NW(`<input class="w" ${HK('vmemo')} value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요 · 알레르기: 페니실린">`,'신규 · 증상')}</span>
   <label>환자그룹</label><span class="row s3"><select><option>없음</option></select><select><option>없음</option></select><select><option>없음</option></select></span>
   <span class="s3" style="grid-column:2/-1;text-align:right;font-weight:700">외국인/기타 등록번호 <span class="bk">📖</span></span>
  </div>
@@ -1444,7 +1444,7 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
  <div class="rsec"><span class="ck">✔</span>접수정보 내역</div>
  <div class="rbox">
   <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
-  <label>진찰구분</label><span class="row s3"><select><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
+  <label>진찰구분</label><span class="row s3"><select ${HK('vtsel')}><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
   <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
