@@ -636,7 +636,7 @@ SC['TS-07'].pre=()=>{if(!S.doc)S.doc=DOCS[0]};
 
 /* ================= 의원 · 약국 PC (3자 연동) ================= */
 const P={};
-function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',call:'idle',miss:0,rx:'발행',dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null})}
+function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',chronic:false,call:'idle',miss:0,rx:'발행',dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null})}
 const MAPC={'WT-01':'applied','WT-05':'confirmed','WT-06':'confirmed','CALLIN':'calling','WT-07':'incall','WT-07P':'incall','WT-11':'paid','WT-10':'payfail','REVIEW':'paid','END':'paid','WT-04':'rejected','AUTO':'expired','NOSHOW':'noshow'};
 const MAPP={'RX-09':'none','RX-SOON':'none','RX-NA':'none','RX-SF':'none','RX-34':'none','RX-11':'sent','RX-NR':'cancel','RX-13':'cancel','RX-26':'cancel','RX-33':'cancel','RX-15':'accepted','RX-16':'accepted','RX-37':'accepted','RX-17':'accepted','RX-18':'paid','RX-41':'paid','RX-20':'ready','RX-23':'received','PHREV':'received','RX-29':'received','RX-30':'received','DONE':'received'};
 function sync(){const id=S.cur,g=SC[id].g,oc=P.c,op=P.p;
@@ -1015,7 +1015,7 @@ function fEnd(){P.fmode=false;P.fsel=null;P.fdlg=false;P.fsent='none';pcRender()
 /* ---- 연동판 연결부: 의사랑 기획 3.3 기능 ↔ 환자 앱 ---- */
 function now(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function log(){}
-function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',call:'idle',miss:0,rx:'발행',rxWhy:0,dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null,
+function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',chronic:false,call:'idle',miss:0,rx:'발행',rxWhy:0,dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null,
  ntf:[],nOpen:false,nPop:null,setOpen:false,regTab:'접수',ctx:null,conv:false,drop:'none',ai:'idle',rxState:'none',phRecv:false,fmode:false,fsel:null,fdlg:false,fsent:'none',fapp:true,fpaper:false,envOpen:false});S.today=12;S.accepting=true}
 function syncExtra(oc,op){const n=PN().n;
  if(P.c!==oc){
@@ -1296,6 +1296,70 @@ const _dSetDlgMY=dSetDlg;dSetDlg=function(){const h=_dSetDlgMY();const a='</div>
  return h.slice(0,i)+b+h.slice(i)};
 const _nsMY=nextStep;nextStep=function(){if(P.ob&&P.ob.my)return P.ob.saved?['clinic','저장했어요. 창을 닫으면 의사랑으로 돌아가요.']:['clinic','의사웹 마이페이지에서 고치고 저장을 누르세요.','my-save'];return _nsMY()};
 
+/* ================= 의사웹 마이페이지: 의사 정보 · 병원 정보 (Figma 러프) ================= */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.brw .side .sub.lk{cursor:pointer}.brw .side .sub.lk:hover{background:rgba(255,255,255,.08)}
+.mp h2{font-size:20px;margin:0 0 4px}.mp .mpd{color:#868e96;font-size:12.5px;margin:0 0 14px}
+.mp h4{font-size:14.5px;margin:18px 0 0;padding-bottom:8px;border-bottom:1.5px solid #343a40}
+.mp h4.l{border-bottom:1px solid #dee2e6}
+.mp .mrow{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin-top:9px;font-size:12.5px}
+.mp .mrow2{display:grid;grid-template-columns:80px 1fr 80px 1fr;gap:8px 12px;align-items:center;margin-top:10px;font-size:12.5px}
+.mp .mrow>label,.mp .mrow2>label{color:#495057}.mp .mrow>label.b{font-weight:700;color:#212529}
+.mp input,.mp select,.mp textarea{width:100%;box-sizing:border-box;border:1px solid #dee2e6;border-radius:6px;padding:7px 10px;font:inherit;font-size:12.5px;background:#fff}
+.mp .gr{background:#f1f3f5;border-color:#f1f3f5}
+.mp textarea{min-height:84px;resize:none;line-height:1.55}
+.mp .cnt{position:relative}.mp .cnt i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10.5px;color:#adb5bd}
+.mp .up{border:1.5px dashed #ced4da;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#868e96;font-size:11px;gap:4px;min-height:84px}
+.mp .up b{color:#fd7e14;font-size:20px;font-weight:400;line-height:1}
+.mp .guide{border:1px solid #dee2e6;border-radius:6px;padding:9px 12px;font-size:11.5px;color:#495057;line-height:1.6}
+.mp .guide b{color:#212529}.mp .guide b:before{content:'ℹ';display:inline-block;width:14px;height:14px;border-radius:50%;background:#228be6;color:#fff;font-size:10px;text-align:center;line-height:14px;margin-right:5px}
+.mp .thumbs{display:flex;gap:10px;margin-top:8px}.mp .th{width:84px;text-align:center}
+.mp .th div{height:46px;background:#f1f3f5;border:1px solid #e9ecef;position:relative}.mp .th div:after{content:'✕';position:absolute;right:5px;top:2px;font-size:12px}
+.mp .th.on div{border:1.5px solid #343a40}
+.mp .th span{display:inline-block;margin-top:6px;font-size:10.5px;border:1px solid #ced4da;border-radius:4px;padding:2px 7px;color:#495057}
+.mp .th.on span{border-color:#fd7e14;color:#fd7e14}
+.mp .ftag{display:inline-block;border:1px solid #fd7e14;color:#fd7e14;border-radius:10px;padding:0 7px;font-size:10px;margin-left:6px}
+.mp .mbtn2{display:block;margin:20px auto 6px;background:#fd7e14;color:#fff;border:0;border-radius:8px;padding:10px 34px;font-weight:700;font-size:13px;cursor:pointer}
+.mp .ok{color:#2f9e44;text-align:center;font-size:12px}
+</style>`);
+function mpTab(t){P.ob.tab=t;P.ob.saved=false;P.ob.mpSaved=false;pcRender()}
+function mpSave(){P.ob.mpSaved=true;log('모비 의사웹',(P.ob.tab==='doc'?'의사 정보':'병원 정보')+' 수정 · 환자 앱에 바로 반영');pcRender()}
+function mpDoc(){const d=S.docs[0];const ok=P.ob.mpSaved?'<div class="ok">✓ 저장했어요 · 환자 앱 의사 상세에 반영됐어요</div>':'';
+ return `<div class="mp"><h2>의사 정보</h2>
+ <h4 class="l">기본 정보 등록</h4>
+ <div class="mrow" style="grid-template-columns:1fr"><label>프로필 이미지</label><div class="up" style="width:110px;margin:0 auto" data-h="mp-photo"><b>+</b>클릭 또는 드래그하여 업로드</div></div>
+ <div class="guide" style="margin-top:8px"><b>가이드에 맞춰서 이미지를 업로드해주세요.</b><br>· 얼굴이 잘 보이는 사진으로 신뢰도를 높여주세요<br>· 1080×1080 사이즈의 정사각형 비율<br>· 10mb 이하의 jpg, png</div>
+ <div class="mrow" style="grid-template-columns:1fr"><label>의사 면허증 등록</label><div class="up" data-h="mp-license"><b>+</b>의사 면허증을 드래그하여 올려놓으세요.</div></div>
+ <h4>전문의 정보</h4>
+ <div class="mrow"><label class="b">자격증사본</label><input class="gr" placeholder="전문의 자격증사본을 드래그하여 올려놓으세요." readonly style="color:#adb5bd"></div>
+ <div class="mrow"><label class="b">전문의 과목</label><select data-h="mp-spec"><option>전문의 과목을 선택해주세요.</option><option>내과</option><option>가정의학과</option><option>소아청소년과</option></select></div>
+ <div class="mrow"><label class="b">자격증번호</label><input placeholder="자격증 번호를 등록해주세요."></div>
+ <h4>경력</h4>
+ ${[['현','모비내과의원 대표원장'],['전','예시대학교병원 내과 전임의'],['전','예시내과 부원장']].map(([a,b])=>`<div class="mrow" style="grid-template-columns:28px 1fr"><label>${a}</label><span class="cnt"><input class="gr" value="${b}"><i>${b.length}/25</i></span></div>`).join('')}
+ <h4>의사 소개</h4>
+ <textarea style="margin-top:10px" data-h="mp-intro">안녕하세요, ${d.n} 원장입니다.\n\n비대면 진료 중에는 진료 신청서 확인이 조금 늦어질 수 있어요.\n예약 시간 20분 안에 전화가 닿지 않으면 병원으로 연락해 주세요.\n\n감사합니다.</textarea>
+ <button class="mbtn2" onclick="mpSave()" data-h="mp-save">수정</button>${ok}</div>`}
+function mpHosp(){const h=(S.doc&&S.doc.h)||'모비내과의원';const ok=P.ob.mpSaved?'<div class="ok">✓ 저장했어요 · 환자 앱 병원 정보에 반영됐어요</div>':'';
+ return `<div class="mp"><h2>병원 정보</h2><p class="mpd">모비 앱에 표시되는 병원 정보예요. 병원 정보는 대표 원장만 수정할 수 있어요.</p>
+ <h4>병원 정보</h4>
+ <div class="mrow2"><label>병원 이름</label><b>${h}</b><label>EMR</label><select><option>의사랑</option></select>
+  <label>병원 번호</label><input value="02-0000-0000" data-h="mp-tel"><label>행정 담당자</label><input value="010-0000-0000">
+  <label>병원 주소</label><b style="grid-column:span 3">서울특별시 마포구 예시로 00, 1층</b></div>
+ <div class="mrow" style="grid-template-columns:1fr;margin-top:14px"><label><b style="color:#212529">병원 이미지</b> (선택)</label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px"><div class="guide"><b>가이드에 맞춰서 이미지를 업로드해주세요.</b><br>· 병원이 잘 보이는 사진 (최대 5장) 예) 병원 외부, 병원 내부, 의료진 등<br>· 1080×600 사이즈의 직사각형 비율<br>· 10mb 이하의 jpg, png</div><div class="up" data-h="mp-himg"><b>+</b>클릭 또는 드래그 하여 업로드</div></div>
+ <div class="thumbs">${[0,1,2,3,4].map(i=>`<div class="th ${i===0?'on':''}"><div></div><span>${i===0?'✓ 대표':'대표로 설정'}</span></div>`).join('')}</div>
+ <h4>병원 소개</h4>
+ <div class="mrow"><label>한 줄 소개</label><span class="cnt"><input class="gr" value="안녕하세요. ${h}입니다." data-h="mp-one"><i>${('안녕하세요. '+h+'입니다.').length}/25</i></span></div>
+ <div class="mrow" style="align-items:start"><label style="padding-top:8px">상세 소개</label><textarea>저희 병원은 역세권에 있어 방문하기 편해요.\n주차는 건물 지하 주차장을 이용해 주세요.</textarea></div>
+ <button class="mbtn2" onclick="mpSave()" data-h="mp-save">수정 완료</button>${ok}</div>`}
+const _dBrowserMP=dBrowser;dBrowser=function(){let h=_dBrowserMP();if(!P.ob||!P.ob.my)return h;const t=P.ob.tab||'tele';
+ const items=[['비대면 진료 정보','tele'],['의사 정보','doc'],['병원 정보','hosp']];
+ for(const [l,k] of items){h=h.replace(new RegExp('<div class="sub[^"]*">'+l+'</div>'),`<div class="sub lk ${t===k?'on':''}" onclick="mpTab('${k}')" data-h="mp-${k}">${l}</div>`)}
+ if(t!=='tele'){const i=h.indexOf('<div class="bc">');const j=h.lastIndexOf('</div></div></div></div>');if(i>=0&&j>i)h=h.slice(0,i)+'<div class="bc">'+(t==='doc'?mpDoc():mpHosp())+h.slice(j);
+  h=h.replace('🌐 모비 의사웹 · 마이페이지','🌐 모비 의사웹 · '+(t==='doc'?'의사 정보':'병원 정보')).replace('/mypage/telemedicine','/mypage/'+(t==='doc'?'doctor':'hospital'))}
+ return h};
+const _nsMP=nextStep;nextStep=function(){if(P.ob&&P.ob.my&&P.ob.tab&&P.ob.tab!=='tele')return P.ob.mpSaved?['clinic','저장했어요. 창을 닫으면 의사랑으로 돌아가요.']:['clinic',(P.ob.tab==='doc'?'의사 정보':'병원 정보')+'를 고치고 '+(P.ob.tab==='doc'?'수정':'수정 완료')+'을 누르세요.','mp-save'];return _nsMP()};
+
 /* ================= 의사랑AI = 별도 브라우저 창 (영상 통화 · AI 차팅) ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>
 .aiw{left:auto!important;width:340px;top:8px;right:6px;bottom:34px}.aiw .aihd{flex-wrap:wrap;gap:4px 8px}.aiw .ba{overflow:hidden;min-width:0}.aiw .ba>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aiw .aibody{grid-template-rows:44% 1fr}.aiw .aibody .ai{font-size:11.5px;padding:8px}
@@ -1417,7 +1481,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rgw .topr{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
 </style>`);
 function regBirth(){const r=RRN().replace(/[^0-9]/g,'');const s=r[6]||'1';const y=(s==='3'||s==='4'?'20':'19')+r.slice(0,2);return y+'-'+r.slice(2,4)+'-'+r.slice(4,6)}
-dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<span>${on?'☑':'☐'} ${t}</span>`;
+dReg=function(){const w=PN(),vt=feeRevisit()?'2 재진':'1 초진',ck=(on,t)=>`<span>${on?'☑':'☐'} ${t}</span>`;
  return `<div class="modal rgw" style="left:300px;top:2px;width:600px">${WT('🗂️',`접수 (차트번호: 2350 이름: ${w.n} 주민등록번호: ${RRN()})`)}<div class="mb">
  <div class="rsec"><span class="ck">✔</span>환자정보 내역<span style="flex:1"></span><span class="topr"><b>개인정보 동의</b> ☑ 동의 ☐ 거부 ${WB('동의서 출력')}</span></div>
  <div class="rbox">
@@ -1446,7 +1510,7 @@ dReg=function(){const w=PN(),vt=S.noRecord?'1 초진':'2 재진',ck=(on,t)=>`<sp
   <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
   <label>진찰구분</label><span class="row s3"><select ${HK('vtsel')}><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
-  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
+  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u><i class="tvb ${S.noRecord?'f':''}">${S.noRecord?'비대면 초진':'비대면 재진'}</i></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
  <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
@@ -1460,6 +1524,15 @@ const _pcHTMLMBI2=pcHTML;pcHTML=function(...g){let h=_pcHTMLMBI2(...g);if(g[0]&&
 /* ================= 진료실에서도 우클릭 → 비대면 정보 ================= */
 const _dRoomRC=dRoom;dRoom=function(){let h=_dRoomRC();h=h.replace('data-h="drow"','data-h="drow" oncontextmenu="vCtx(event);return false"');
  const ex=(P.dlg==='app'?dAppWin():'')+(P.ctx&&!P.dlg?dCtx():'');if(ex){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+ex+h.slice(i)}return h};
+
+/* ================= 재진 판정 분리: 비대면 재진(모비) · 진찰료 초진/재진(의사랑) ================= */
+document.head.insertAdjacentHTML('beforeend','<style>.jud.fee{background:#f8f9fa;border-color:#dee2e6;margin-top:-2px}.jud.fee b{color:#495057}.tvb{font-style:normal;font-size:10.5px;font-weight:700;color:#1c4fd8;border:1px solid #1c4fd8;border-radius:3px;padding:0 4px;margin-left:4px}.tvb.f{color:#e8590c;border-color:#e8590c}</style>');
+function feeRevisit(){return !S.noRecord&&!P.conv&&!!P.chronic}
+function feeText(){if(S.noRecord||P.conv)return '초진 · 그 의원 대면 기록 없음';return P.chronic?'재진 · 만성질환관리료 대상 · 치료 종결 후 90일 안':'초진 · 일반 질환 · 치료 · 투약 종결 후 30일 지남'}
+jud=function(cv){const tele=S.noRecord?'비대면 초진':'비대면 재진';
+ const t=S.noRecord?`<div class="jud f"><b>${tele}</b><span>${P.conv?'의사가 재진 → 초진으로 전환함':'의사랑에 6개월 안 같은 증상 대면 기록 없음'} · 주민등록 주소지 서울 = 의원 서울 ✓ · 화상만 · 처방 7일까지</span></div>`
+  :`<div class="jud"><b>${tele}</b><span>최종 대면 진료 2026-10-14 (J00 급성 비인두염) · 같은 증상 · 6개월 안 ✓ · 지역 확인 안 함 · 전화 진료 가능</span></div>`;
+ return t+`<div class="jud fee" data-h="feejud"><b>진찰료</b><span>의사랑 기준으로 산정 · ${feeText()}</span></div>`};
 
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
