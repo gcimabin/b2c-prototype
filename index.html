@@ -1457,6 +1457,10 @@ const _pcHTMLMBI2=pcHTML;pcHTML=function(...g){let h=_pcHTMLMBI2(...g);if(g[0]&&
  h=h.split(`<td><b class="red">${n}[비대면]</b></td>`).join(`<td>${MBI}<b class="red">${n}[비대면]</b></td>`);
  return h};
 
+/* ================= 진료실에서도 우클릭 → 비대면 정보 ================= */
+const _dRoomRC=dRoom;dRoom=function(){let h=_dRoomRC();h=h.replace('data-h="drow"','data-h="drow" oncontextmenu="vCtx(event);return false"');
+ const ex=(P.dlg==='app'?dAppWin():'')+(P.ctx&&!P.dlg?dCtx():'');if(ex){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+ex+h.slice(i)}return h};
+
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 </script>
 </body>
