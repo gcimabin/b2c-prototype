@@ -221,7 +221,7 @@ function dFront(){const n=PN().n,c=P.c;
  const base=[{c:['13:21','1340','박가영','970423-2******','여','29세','1진료실','']},{c:['13:28','834','이나리','940813-2******','여','32세','1진료실','']}];
  const q=[...base];if(['confirmed','calling','incall'].includes(c))q.push({...me(['1진료실',BDG]),cls:'me'});
  const v=c==='applied'?[{c:['13:52','2350',n,SEX(),AGE(),(S.noRecord?'콧물 · 기침':'지난번과 같은 증상'),S.method,S.noRecord?'초진':'재진','<b class="red">수락 대기 17분</b>'],cls:'me'+(P.dlg?' sel':''),on:"P.dlg='reg';pcRender()",k:'vrow'}]:[];
- const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',n,RRN().slice(0,8),AGE(),'14:21','6,900','0','1진료실','건강보험','',P.rx==='발행'?'☑':'☐',c==='paid'?'<b class="green">비대면 자동결제 완료</b>':c==='paying'?'<b class="org">자동 결제 중</b>':'<b class="red">결제 실패 · 재시도</b>'],cls:'me'}]:[];
+ const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',n,RRN().slice(0,8),AGE(),'14:21','6,900','0','1진료실','건강보험','',P.rx==='발행'?'☑':'☐',c==='paid'?'<b class="green">비대면 결제 완료</b>':c==='paying'?'<b class="org">환자 결제 대기</b>':'<b class="red">결제 실패 · 재시도</b>'],cls:'me'}]:[];
  return `<div class="win full">${WT('🗂️',`원무과 외래 [틀버전 : 5.5.6.0] [사용자정보 : ${S.doc.n}(doctor)] - ${S.doc.h}`)}${WM(['환자찾기(P)','대기(D)','수납(R)','마감(C)','도구(T)','실행','화면(V)','공단연계','도움말(H)'])}
  ${WTB([['🧾','영수증'],['💳','진료비'],['🖨️','차트출력'],['🧪','검사결과'],['📄','발급조회'],['|'],['💰','미수환불'],['📇','보험이력'],['📅','예약현황'],['🔎','처방조회'],['📤','원외처방'],['📆','날짜변경'],['✉️','메시지'],['|'],['⚙️','환경설정'],['🪟','화면정리'],['⏻','종료']])}
  <div class="dfront">
@@ -250,9 +250,9 @@ function dReg(){const w=PN();return `<div class="modal" style="left:330px;top:40
  <div class="cks">☐ 결과 문의 우선 접수 &nbsp; ☐ 비급여 시술 &nbsp; ☑ <u>비대면진료</u> &nbsp; ☐ 건강검진 &nbsp; ☐ 당일 내원 재접수</div>
  <div class="mbtn">${WB('가족접수(E)')}${NW(WB('반려',"P.dlg='reject';pcRender()",'rej','','red'),'신규')}${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`}
-const ESC=t=>String(t||'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');function dReject(){const R=['대면진료가 필요해 보여요','환자와 연락이 되지 않아요','기타 (직접 입력)'],etc=P.rej===2,dis=etc&&!(P.rejTxt||'').trim();return `<div class="modal" style="left:470px;top:300px;width:340px;z-index:5">${WT('⚠️','반려사유 선택')}<div class="mb">${NW(R.map((r,i)=>`<label class="rad" onclick="P.rej=${i};pcRender()">${P.rej===i?'◉':'○'} ${r}</label>`).join('')+(etc?`<textarea class="rejtxt" ${HK('rejtxt')} maxlength="100" placeholder="환자에게 보여 줄 사유를 적어 주세요 (100자까지)" oninput="P.rejTxt=this.value;const b=this.closest('.mb').querySelector('[data-h=rejok]');b.disabled=!this.value.trim();this.nextElementSibling.textContent=this.value.length+' / 100'">${ESC(P.rejTxt)}</textarea><div class="rejcnt gray">${(P.rejTxt||'').length} / 100</div>`:''),'신규')}<p class="gray" style="margin:8px 0">${etc?'적은 내용이 환자 앱에 그대로 안내돼요. ':'고른 사유가 환자 앱에 안내돼요. '}진료비는 들지 않아요.</p><div class="mbtn">${WB('반려하기','dRejectOk()','rejok','','red').replace('<button',dis?'<button disabled':'<button')}${WB('취소',"P.dlg=P.rejFrom||'reg';P.rejFrom=null;pcRender()")}</div></div></div>`}
+const ESC=t=>String(t||'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');function dReject(){const R=['대면진료가 필요해 보여요','환자와 연락이 되지 않아요','의원 사정으로 진료할 수 없어요'];return `<div class="modal" style="left:470px;top:300px;width:340px;z-index:5">${WT('⚠️','반려사유 선택')}<div class="mb">${NW(R.map((r,i)=>`<label class="rad" onclick="P.rej=${i};pcRender()">${P.rej===i?'◉':'○'} ${r}</label>`).join(''),'신규')}<p class="gray" style="margin:8px 0">고른 사유가 환자 앱에 안내돼요. 진료비는 들지 않아요.</p><div class="mbtn">${WB('반려하기','dRejectOk()','rejok','','red')}${WB('취소',"P.dlg=P.rejFrom||'reg';P.rejFrom=null;pcRender()")}</div></div></div>`}
 function dAccept(){P.dlg=null;pcToast('clinic','접수했어요 · 진료실 진료대기에 들어갔어요');go('WT-05')}
-function dRejectOk(){if(P.rej===2&&!(P.rejTxt||'').trim())return;P.dlg=null;P.rejFrom=null;S.rej=['대면','연락','기타'][P.rej];S.rejTxt=(P.rejTxt||'').trim();go('WT-04')}
+function dRejectOk(){P.dlg=null;P.rejFrom=null;S.rej=['대면','연락','의원'][P.rej];go('WT-04')}
 
 /* ---- 의사랑 · 진료실 ---- */
 function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall','paying','paid','payfail'].includes(c);
@@ -293,7 +293,7 @@ function dEnd(){return `<div class="modal" style="left:400px;top:170px;width:460
  <label>처방전</label><span style="grid-column:span 3"><label class="rad" style="display:inline" onclick="P.rx='발행';pcRender()">${P.rx==='발행'?'◉':'○'} 처방전 발행 (약국 방문 수령)</label> &nbsp; <label class="rad" style="display:inline" onclick="P.rx='없음';pcRender()">${P.rx==='없음'?'◉':'○'} 처방 없음</label></span>
  <label>진료비</label><input value="6,900원 (본인부담금)"><label>서류</label><input value="없음"></div><p class="gray" style="margin:8px 0">진료 완료를 누르면 진료 결과 · 진료비 · 처방전 여부가 환자 앱으로 가고, 환자가 등록한 결제수단으로 자동 결제돼요.</p>`,'신규')}
  <div class="mbtn">${WB('진료 완료(F12)','dEndOk()','endok','','pri')}${WB('취소',"P.dlg=null;pcRender()")}</div></div></div>`}
-function dEndOk(){P.dlg=null;P.call='ended';S.free=false;pcToast('clinic','진료 결과를 보냈어요 · 진료비 자동 결제 중');endCall()}
+function dEndOk(){P.dlg=null;P.call='ended';S.free=false;pcToast('clinic','진료 결과를 보냈어요 · 환자 앱에 진료비 결제 요청');endCall()}
 
 
 /* ================= 의사랑 단독 프로토타입: 환자 쪽은 시연 패널로 대신 ================= */
@@ -321,9 +321,9 @@ function restart(){LOG.length=0;resetP();P.focus='clinic';pcRender()}
 function go(id){if(id==='NOSHOW'){log('의사랑','3번 연락해도 받지 않아 미입장 종료 · 진료비 없음');setC('noshow')}}
 function back(){pMiss()}
 function dAccept(){P.dlg=null;log('의사랑',`접수(F8) · 진료 확정 → 환자 앱 ‘진료가 확정됐어요 · 병원 연락을 기다려 주세요’`);pcToast('clinic','접수했어요 · 진료실 진료대기에 들어갔어요');setC('confirmed')}
-function dRejectOk(){if(P.rej===2&&!(P.rejTxt||'').trim())return;P.dlg=null;const r=P.rej===2?'기타 · '+P.rejTxt.trim():['대면진료가 필요해 보여요','환자와 연락이 되지 않아요'][P.rej];log('의사랑',`반려 · ${r} → 환자 앱 진료 거절 안내 (비용 없음)`);setC('rejected')}
+function dRejectOk(){P.dlg=null;const r=['대면진료가 필요해 보여요','환자와 연락이 되지 않아요','의원 사정으로 진료할 수 없어요'][P.rej];log('의사랑',`반려 · ${r} → 환자 앱 진료 거절 안내 (비용 없음)`);setC('rejected')}
 function dCall(){if(P.c!=='confirmed')return;log('의사랑',S.method==='화상'?'통화시작 → 환자 폰에 화상전화 수신':'통화시작 → 환자 휴대폰으로 전화');setC('calling')}
-function dEndOk(){P.dlg=null;log('의사랑',`진료 완료 · ${P.rx==='발행'?'처방전 발행':'처방 없음'} · 진료비 6,900원 → 자동 결제 요청`);pcToast('clinic','진료 결과를 보냈어요 · 진료비 자동 결제 중');setC('paying')}
+function dEndOk(){P.dlg=null;log('의사랑',`진료 완료 · ${P.rx==='발행'?'처방전 발행':'처방 없음'} · 진료비 6,900원 → 환자 앱에 결제 요청 (건별 결제)`);pcToast('clinic','진료 결과를 보냈어요 · 환자 앱에 진료비 결제 요청');setC('paying')}
 /* 다음 행동 */
 function nextStep(){const c=P.c,n=PN().n;
  if(c==='none')return ['demo','오른쪽 시연 패널에서 진료 대상 · 초진/재진 · 방식을 고르고 ‘환자 앱에서 진료 신청’을 누르세요.'];
@@ -331,7 +331,7 @@ function nextStep(){const c=P.c,n=PN().n;
  if(c==='confirmed')return P.dwin!=='room'?['clinic','작업 표시줄에서 진료실 창으로 가세요.','task-room']:!P.dsel?['clinic',`진료실 환자 목록에서 ${n}[비대면]을 고르세요.`,'drow']:['clinic','통화시작을 눌러 환자에게 '+(S.method==='화상'?'화상전화':'전화')+'를 거세요.'+(P.miss?` (안 받음 ${P.miss}/3 · 3번이면 미입장 종료)`:''),P.miss>=3?'':'call'];
  if(c==='calling')return ['demo','환자 폰이 울리고 있어요. 시연 패널에서 받음 / 안 받음을 고르세요.'];
  if(c==='incall')return P.dlg==='end'?['clinic','처방전 발행 여부를 고르고 진료 완료(F12)를 누르세요.','endok']:P.call==='ended'?['clinic','진료 완료를 눌러 마무리하세요.','endbtn']:['clinic','진료 중이에요. 처방을 확인하고 통화 종료를 누르세요.','hang'];
- if(c==='paying')return ['demo','진료비 자동 결제 중이에요. 시연 패널에서 결제 결과를 고르세요.'];
+ if(c==='paying')return ['demo','환자 앱에 진료비 결제를 요청했어요. 시연 패널에서 환자가 결제했는지 고르세요.'];
  if(c==='paid')return P.dwin!=='front'?['clinic','원무과 외래 창의 수납 대기에서 자동 결제된 건을 확인하세요.','task-front']:['demo','진료가 끝났어요. 시연 패널에서 다음 환자를 받아 보세요.'];
  if(c==='payfail')return ['demo','결제가 실패했어요. 환자가 앱에서 다시 결제하면 수납 대기가 바뀌어요.'];
  const M={rejected:'반려했어요. 환자 앱에 사유가 안내됐어요.',expired:'20분 무응답으로 자동 취소됐어요. 비대면 관리에서 빠졌어요.',cancelled:'환자가 신청을 취소했어요.',noshow:'미입장 종료됐어요. 진료비는 없어요.'};
@@ -355,8 +355,8 @@ function demoPanel(){const c=P.c,w=PN();const B=(l,fn,k='')=>`<button class="dbt
  else if(c==='confirmed')h+=B('환자가 신청 취소 (진료 시작 전)','pCancel()');
  else if(c==='calling')h+=B(S.method==='화상'?'환자가 화상전화를 받음':'환자가 전화를 받음','pAnswer()','pri')+B('환자가 받지 않음','pMiss()');
  else if(c==='incall')h+='<p class="dm">진료 중 · 의사랑에서 통화 종료를 누르세요.</p>';
- else if(c==='paying')h+=B('결제 성공','pPay(true)','pri')+B('결제 실패 (한도 초과 등)','pPay(false)');
- else if(c==='payfail')h+=B('환자가 다시 결제','pRetry()','pri')+B('다음 환자 (처음부터)','restart()');
+ else if(c==='paying')h+=B('환자가 앱에서 결제함','pPay(true)','pri')+B('환자가 아직 결제 안 함','pPay(false)');
+ else if(c==='payfail')h+=B('환자가 나중에 결제함','pRetry()','pri')+B('다음 환자 (처음부터)','restart()');
  else h+=B('다음 환자 (처음부터)','restart()','pri');
  return h}
 function pcRender(){const [who,txt,key]=nextStep();const [t,d]=NOTE[noteKey()];
@@ -417,10 +417,10 @@ function pExpire(){notify('자동 취소',`${PN().n} 신청이 20분 무응답�
 function pCancel(){notify('신청 취소',`${PN().n}님이 신청을 취소했어요`);log('환자 앱','환자가 신청을 취소했어요 (진료 시작 전 · 비용 없음)');setC('cancelled')}
 function pAnswer(){if(P.ai==='idle')P.ai='listen';log('환자 앱',S.method==='화상'?'환자가 화상전화를 받았어요':'환자가 전화를 받았어요');setC('incall')}
 function pPay(ok){const rx=P.rx==='발행';P.rxState=rx?(ok?'sent':'hold'):'none';
- if(ok){notify('결제 완료',`${PN().n} 진료비 6,900원 결제 완료`+(rx?' · 처방전을 환자 앱으로 보냈어요':''));log('시스템','진료비 자동 결제 성공'+(rx?' · 처방전(페이퍼리스) 환자 앱 전송':''))}
- else{notify('결제 실패',`${PN().n} 진료비 결제 실패`+(rx?' · 처방전 보류':''));log('시스템','진료비 자동 결제 실패 · 환자에게 다시 결제 요청'+(rx?' · 결제될 때까지 처방전 보류':''))}
+ if(ok){notify('결제 완료',`${PN().n} 진료비 6,900원 결제 완료`+(rx?' · 환자가 약국으로 처방전을 보낼 수 있어요':''));log('환자 앱','환자가 앱에서 진료비 결제 (건별 결제)'+(rx?' · 처방전 약국 전송 가능':''))}
+ else{notify('미결제',`${PN().n} 진료비 아직 결제 안 됨`+(rx?' · 처방전 약국 전송 보류':''));log('시스템','환자가 아직 진료비를 결제하지 않음 · 환자 앱에 결제 안내 다시 보냄'+(rx?' · 결제될 때까지 처방전 약국 전송 보류':''))}
  setC(ok?'paid':'payfail')}
-function pRetry(){P.rxState=P.rx==='발행'?'sent':'none';notify('결제 완료',`${PN().n} 다시 결제 완료`+(P.rx==='발행'?' · 보류했던 처방전을 보냈어요':''));log('환자 앱','환자가 결제수단을 바꿔 다시 결제 · 처방전 보류 해제');setC('paid')}
+function pRetry(){P.rxState=P.rx==='발행'?'sent':'none';notify('결제 완료',`${PN().n} 진료비 결제 완료`+(P.rx==='발행'?' · 이제 약국으로 처방전을 보낼 수 있어요':''));log('환자 앱','환자가 앱에서 진료비 결제 · 처방전 약국 전송 보류 해제');setC('paid')}
 function pPharm(){P.phRecv=true;notify('처방전 수신 확인',`푸른약국이 ${PN().n}님 처방전을 받았어요`);log('시스템','약국이 처방전 수신 · 의원에 수신 확인 알림');pcRender()}
 function pDrop(){P.drop='re';log('시스템','화상 연결이 끊김 · 30초 동안 자동으로 다시 연결');pcRender()}
 function pReconn(ok){P.drop=ok?'none':'fail';log('시스템',ok?'다시 연결됨 · 진료 이어감':'30초 안에 다시 연결하지 못함');pcRender()}
@@ -444,7 +444,7 @@ function dFront(){const n=PN().n,c=P.c;
  const gb=(m,vt)=>`${BDG} <span class="vgb">${m} · <b class="${vt==='초진'?'org':'blue'}">${vt}</b></span>`,vt=S.noRecord?'초진':'재진',sym=S.noRecord?'콧물 · 기침':'지난번과 같은 증상';const vrow=(st,room,no,extra)=>({c:['13:52','2350',n,RRN(),SEX(),AGE(),sym,room,gb(S.method,vt),st,no,'','본인'],...extra});const v=[];
  if(c==='applied')v.push(vrow('<b class="red">수락 대기 17분</b>','','',{cls:'me'+(P.dlg?' sel':''),on:"P.dlg='reg';P.regTab='접수';pcRender()",k:'vrow'}));else if(['confirmed','calling','incall'].includes(c))v.push(vrow(c==='incall'?'<b class="green">진료 중</b>':c==='calling'?'<b class="org">호출 중</b>':'진료 대기','1진료실','1',{cls:'me',k:'vrow'}));else if(['paying','paid','payfail'].includes(c))v.push(vrow('진료 완료','1진료실','1',{cls:'me',k:'vrow'}));else{const Lb={rejected:'반려',expired:'자동 취소',cancelled:'환자 취소',noshow:'미입장 종료',ccanceled:'의원 취소'}[c];if(Lb)v.push(vrow(Lb,'','',{cls:'old',k:'endrow'}))}v.push({c:['13:05','547','김가람','761013-2******','여','51세','허리 통증','',gb('화상','초진'),'자동 취소','','','본인'],cls:'old'},{c:['12:40','1953','김나래','631005-2******','여','63세','혈압약','1진료실',gb('전화','재진'),'진료 완료','','','본인'],cls:'old'});
  const rxs={sent:P.phRecv?'<b class="green">약국 수신</b>':'<b class="green">전송됨</b>',hold:'<b class="red">보류</b>',none:'-'}[P.rxState];
- const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',n,AGE(),'14:21','6,900','1진료실','건강보험',rxs,c==='paid'?'<b class="green">비대면 자동결제 완료</b>':c==='paying'?'<b class="org">자동 결제 중</b>':'<b class="red">결제 실패 · 환자 재결제 대기</b>'],cls:'me'}]:[];
+ const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',n,AGE(),'14:21','6,900','1진료실','건강보험',rxs,c==='paid'?'<b class="green">비대면 결제 완료</b>':c==='paying'?'<b class="org">환자 결제 대기</b>':'<b class="red">미결제 · 환자 앱 결제 안내</b>'],cls:'me'}]:[];
  const nn=P.ntf.length;
  return `<div class="win full">${WT('🗂️',`원무과 외래 [틀버전 : 5.5.6.0] [사용자정보 : ${S.doc.n}(doctor)] - ${S.doc.h}`)}${WM(['환자찾기(P)','대기(D)','수납(R)','마감(C)','도구(T)','실행','화면(V)','공단연계','도움말(H)'])}
  ${WTB([['🧾','영수증'],['💳','진료비'],['🖨️','차트출력'],['🧪','검사결과'],['📄','발급조회'],['|'],['💰','미수환불'],['📇','보험이력'],['📅','예약현황'],['🔎','처방조회'],['📤','원외처방'],['|'],['⚙️','환경설정',"envOpen()",'setbtn','newo'],['⏻','종료']])}
@@ -487,9 +487,8 @@ function dApp(){const w=PN();return `<div class="appv">
  <span>알레르기</span><b class="red">페니실린</b>
  <span>복용 중인 약</span><b style="font-weight:400">없음</b>
  ${w.kid?'<span>키 · 몸무게</span><b style="font-weight:400">128cm · 26kg</b>':''}
- <span>요청 서류</span><b style="font-weight:400">없음</b>
- <span>결제수단</span><b style="font-weight:400">등록됨 (진료 후 자동 결제)</b>
- <span>동의</span><b style="font-weight:400">민감정보 · 제3자 제공 · 유의사항 · 자동 결제 ✓</b>
+ <span>결제수단</span><b style="font-weight:400">진료 후 앱에서 건별 결제 (카드 등록 없음)</b>
+ <span>동의</span><b style="font-weight:400">민감정보 · 제3자 제공 · 유의사항 ✓</b>
  <span>재진 판별 근거</span><b style="font-weight:400">${S.noRecord?'대면 기록 없음 → 초진 지역(주소지 시 · 도) 확인 통과':'2026-10-14 대면 진료 (상병 J00) · 같은 증상이라고 응답'}</b>
  </div>`}
 function dSet(){const D=Object.keys(S.depts);return `<div class="modal" style="left:150px;top:40px;width:980px">${WT('🛠️','비대면 진료 설정')}<div class="mb">${NW(`<div class="setg">
@@ -500,14 +499,14 @@ function dSet(){const D=Object.keys(S.depts);return `<div class="modal" style="l
  <div class="setb"><h4>참여 의사 · 오늘 상태</h4><table><tr><th>의사</th><th>전문의</th><th>참여</th><th>방식</th><th>오늘 상태 (환자 앱 표시)</th></tr>${S.docs.map((d,i)=>`<tr><td>${d.n}</td><td>${d.sp}</td><td style="cursor:pointer" onclick="S.docs[${i}].on=!S.docs[${i}].on;pcRender()">${d.on?'☑ 참여':'☐ 안 함'}</td><td>${d.m}</td><td>${!d.on?'<span class="gray">목록에 안 보임</span>':full()?'<b class="red">오늘 마감 (한도 도달)</b>':'<b class="green">진료 중 · ~18:00</b>'}</td></tr>`).join('')}</table></div>
  </div><p class="gray" style="margin-top:8px">여기서 정한 진료 시간 · 한도 · 진료과목 · 참여 의사가 환자 앱 의사 목록과 의사 상세(진료 중 / 오늘 마감)에 그대로 반영돼요.</p>`,'신규 · 3.3.1')}
  <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
-function dNtf(){return `<div class="modal" style="left:700px;top:80px;width:520px">${WT('🔔','비대면 알림')}<div class="mb">${NW(`<div style="background:#fff;border:1px solid #aaa;padding:6px 10px;height:330px;overflow:hidden">${P.ntf.length?P.ntf.map(([t,k,m])=>`<div class="nl"><span class="gray">${t}</span><b class="${k.includes('실패')||k.includes('취소')?'red':'blue'}">${k}</b><span>${m}</span></div>`).join(''):'<p class="gray">아직 알림이 없어요.</p>'}</div><p class="gray" style="margin-top:6px">신규 신청 · 취소(환자 · 자동) · 결제 완료 · 결제 실패 · 처방전 수신 확인을 알려요. 의사랑이 최소화돼 있어도 오른쪽 아래에 떠요.</p>`,'신규 · 3.3.7')}<div class="mbtn">${WB('닫기',"P.nOpen=false;pcRender()")}</div></div></div>`}
+function dNtf(){return `<div class="modal" style="left:700px;top:80px;width:520px">${WT('🔔','비대면 알림')}<div class="mb">${NW(`<div style="background:#fff;border:1px solid #aaa;padding:6px 10px;height:330px;overflow:hidden">${P.ntf.length?P.ntf.map(([t,k,m])=>`<div class="nl"><span class="gray">${t}</span><b class="${k.includes('실패')||k.includes('미결제')||k.includes('취소')?'red':'blue'}">${k}</b><span>${m}</span></div>`).join(''):'<p class="gray">아직 알림이 없어요.</p>'}</div><p class="gray" style="margin-top:6px">신규 신청 · 취소(환자 · 자동) · 결제 완료 · 미결제 · 처방전 수신 확인을 알려요. 의사랑이 최소화돼 있어도 오른쪽 아래에 떠요.</p>`,'신규 · 3.3.7')}<div class="mbtn">${WB('닫기',"P.nOpen=false;pcRender()")}</div></div></div>`}
 function dEnd(){const W=['처방이 필요 없음','비대면으로 처방할 수 없는 약'];return `<div class="modal" style="left:380px;top:110px;width:520px">${WT('🩺','비대면 진료 완료 · 진료비 확정')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${PN().n} (${S.method} · ${S.noRecord?'초진':'재진'})"><label>진료 결과</label><select><option>진료 완료</option></select>
- <label>총 진료비</label><input value="23,000원 (의사랑 수가 계산)"><label>본인부담</label><input value="6,900원 · 자동 결제">
- <label>서류</label><input value="없음"><label>결제수단</label><input value="환자 앱 등록 카드"></div>
+ <label>총 진료비</label><input value="23,000원 (의사랑 수가 계산)"><label>본인부담</label><input value="6,900원 · 환자 앱 건별 결제">
+ <label>서류</label><input value="없음 (MVP 제외)"><label>결제 방식</label><input value="환자가 앱에서 결제"></div>
  <div class="dsec"><b class="blue">✔ 처방전</b></div><div style="background:#e8e8e8;border:1px solid #aaa;padding:8px;border-radius:4px">
  <label class="rad" onclick="P.rx='발행';pcRender()">${P.rx==='발행'?'◉':'○'} 처방전 발행 · 페이퍼리스 전송 (출력 안 함) ${S.noRecord?'<b class="red">· 초진 7일까지</b>':''}</label>
  <label class="rad" onclick="P.rx='없음';pcRender()">${P.rx==='없음'?'◉':'○'} 처방 없음 ${P.rx==='없음'?`— 사유 <select onchange="P.rxWhy=this.selectedIndex">${W.map((w,i)=>`<option ${P.rxWhy===i?'selected':''}>${w}</option>`).join('')}</select>`:''}</label></div>
- <p class="gray" style="margin:8px 0">진료 완료를 누르면 진료 결과 · 진료비 · 처방전이 환자 앱으로 가고 등록된 결제수단으로 자동 결제돼요. 결제가 실패하면 처방전은 결제될 때까지 보류돼요.</p>`,'신규 · 3.3.5')}
+ <p class="gray" style="margin:8px 0">진료 완료를 누르면 진료 결과 · 진료비 · 처방전이 환자 앱으로 가고, 환자가 앱에서 진료비를 결제해요 (카드 등록 · 자동 결제 없음). 결제 전에는 처방전을 약국으로 보낼 수 없어요.</p>`,'신규 · 3.3.5')}
  <div class="mbtn">${WB('진료 완료(F12)','dEndOk()','endok','','pri')}${WB('취소',"P.dlg=null;pcRender()")}</div></div></div>`}
 
 /* ---- 진료실 ---- */
@@ -552,7 +551,7 @@ function dVideo(){const n=PN().n,c=P.c,sel=P.dsel,ph=S.method==='전화';
  if(P.call==='on'&&P.drop==='fail')return `<div class="vbox"><div class="vt vbig"><div class="vi">⚠️</div><b>다시 연결하지 못했어요</b><span>화상전화를 다시 걸거나 전화로 바꿔 진료를 이어가세요</span><button class="vbtn" onclick="dRecall()" ${HK('recall')}>화상 다시 걸기</button><button class="vbtn gray" onclick="dToPhone()" ${HK('tophone')}>전화로 전환</button></div></div>`;
  if(P.call==='on')return `<div class="vbox on"><div class="vt vbig"><div class="vi">${ph?'📞':'🙂'}</div><b>${n} 환자</b><span class="green">● ${S.method} 통화 중 04:12</span></div><div class="vt"><div class="vi">🩺</div><b>${S.doc.n}</b><span>${ph?'의원 전화':'내 화면'}</span></div><div class="vctl"><button>🎙️</button><button>📷</button><button class="end" onclick="dHang()" ${HK('hang')}>통화 종료</button></div></div>`;
  if(P.call==='ring')return `<div class="vbox"><div class="vt vbig"><div class="vi ring">${ph?'📞':'📹'}</div><b>${n} 환자</b><span>연결 중… 환자가 받기를 기다리고 있어요</span><button class="vbtn gray" onclick="back()">끊기 (안 받음)</button></div></div>`;
- if(P.call==='ended')return `<div class="vbox"><div class="vt vbig"><div class="vi">✅</div><b>통화가 끝났어요</b><span>${c==='paid'?'진료비 자동 결제 완료':c==='payfail'?'결제 실패 · 처방전 보류 중':c==='paying'?'진료비 자동 결제 중…':'AI 초안을 확인하고 진료 완료를 누르세요'}</span>${c==='incall'?`<button class="vbtn" onclick="P.dlg='end';pcRender()" ${HK('endbtn')}>진료 완료</button>`:''}</div></div>`;
+ if(P.call==='ended')return `<div class="vbox"><div class="vt vbig"><div class="vi">✅</div><b>통화가 끝났어요</b><span>${c==='paid'?'진료비 결제 완료':c==='payfail'?'미결제 · 처방전 약국 전송 보류':c==='paying'?'환자 결제 대기 중…':'AI 초안을 확인하고 진료 완료를 누르세요'}</span>${c==='incall'?`<button class="vbtn" onclick="P.dlg='end';pcRender()" ${HK('endbtn')}>진료 완료</button>`:''}</div></div>`;
  return `<div class="vbox"><div class="vt vbig"><div class="vi">👤</div><b>${n} 환자</b><span>통화를 시작해주세요${P.miss?` · 안 받음 ${P.miss}/3`:''}</span><button class="vbtn" onclick="dCall()" ${HK('call2')}>통화 시작</button>${P.miss>=3?`<button class="vbtn red" onclick="go('NOSHOW')">미입장 종료</button>`:''}</div></div>`}
 
 /* ---- 추가: 대면 환자 전자처방전 앱 전송 ---- */
@@ -560,7 +559,7 @@ const FACE=[{ch:'1340',n:'박가영',age:'29세',t:'13:21:45',rrn:'970423-2*****
 function faceBar(){const f=FACE[P.fsel];const st={none:'',sent:'<b class="green">✓ 앱으로 전송됨</b>',recv:'<b class="green">✓ 약국 수신</b>',paper:'<b>종이 처방전 출력함</b>'}[P.fsent];
  return `<div class="nvbar"><b>[대면 진료] ${f.n}</b>${st}<span style="flex:1"></span>${P.fsent==='none'?WB('📲 전자처방전 앱 전송',"P.fdlg=true;pcRender()",'fsend','','pri')+WB('🖨️ 종이 처방전 출력',"fPaper()"):''}</div>`}
 function faceDlg(){const f=FACE[P.fsel];return `<div class="modal" style="left:380px;top:150px;width:520px">${WT('📲','전자처방전 앱 전송 (대면 진료)')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${f.n} (${f.rrn})"><label>휴대전화</label><input value="010-****-1234">
- <label>앱 가입</label><span style="grid-column:span 3">${P.fapp?'<b class="green">국민비서 앱 가입 · 처방전 받기 동의 ✓</b>':'<b class="red">앱 미가입 · 전자처방전을 보낼 수 없어요</b>'}</span>
+ <label>앱 가입</label><span style="grid-column:span 3">${P.fapp?'<b class="green">모비 앱 가입 · 처방전 받기 동의 ✓</b>':'<b class="red">앱 미가입 · 전자처방전을 보낼 수 없어요</b>'}</span>
  <label>처방전</label><span style="grid-column:span 3">예시약A정 외 2종 · 사용기간 교부일부터 3일</span></div>
  <label class="rad" onclick="P.fpaper=!P.fpaper;pcRender()">${P.fpaper?'☑':'☐'} 종이 처방전도 함께 출력</label>
  <p class="gray" style="margin:6px 0">보내면 환자 앱에 ‘처방전이 나왔어요’ 알림이 가고, 환자가 앱에서 약국을 골라 처방전을 보내요. 진료비는 원무과에서 평소처럼 수납해요.</p>`,'추가 · 대면 전자처방전')}
@@ -586,8 +585,8 @@ function demoPanel(){const c=P.c,w=PN();const B=(l,fn,k='')=>`<button class="dbt
  else if(c==='calling')h+=B(S.method==='화상'?'환자가 화상전화를 받음':'환자가 전화를 받음','pAnswer()','pri')+B('환자가 받지 않음','pMiss()');
  else if(c==='incall'&&P.call==='on')h+=P.drop==='re'?B('다시 연결됨','pReconn(true)','pri')+B('30초 안에 다시 연결 못 함','pReconn(false)'):P.drop==='fail'?'<p class="dm">의사랑에서 화상 다시 걸기 또는 전화로 전환을 누르세요.</p>':(S.method==='화상'?B('화상 연결 끊김','pDrop()'):'')+'<p class="dm" style="margin-top:8px">진료 중 · 의사랑에서 통화 종료를 누르세요.</p>';
  else if(c==='incall')h+='<p class="dm">의사랑에서 AI 초안 확인 → 진료 완료를 누르세요.</p>';
- else if(c==='paying')h+=B('결제 성공','pPay(true)','pri')+B('결제 실패 (한도 초과 등)','pPay(false)');
- else if(c==='payfail')h+=B('환자가 다시 결제','pRetry()','pri')+B('다음 환자 (처음부터)','restart()');
+ else if(c==='paying')h+=B('환자가 앱에서 결제함','pPay(true)','pri')+B('환자가 아직 결제 안 함','pPay(false)');
+ else if(c==='payfail')h+=B('환자가 나중에 결제함','pRetry()','pri')+B('다음 환자 (처음부터)','restart()');
  else if(c==='paid'&&P.rxState==='sent'&&!P.phRecv)h+=B('환자가 약국을 골라 약국이 처방전 받음','pPharm()','pri')+B('다음 환자 (처음부터)','restart()');
  else h+=B('다음 환자 (처음부터)','restart()','pri');
  return h}
@@ -604,21 +603,21 @@ function nextStep(){const c=P.c,n=PN().n;
   if(P.drop==='re')return ['demo','화상 연결이 끊겼어요. 시연 패널에서 다시 연결 결과를 고르세요.'];
   if(P.drop==='fail')return ['clinic','화상을 다시 걸거나 전화로 전환하세요.','recall'];
   return ['clinic','진료 중이에요. AI 차팅이 대화를 정리하고 있어요. 끝나면 통화 종료를 누르세요.','hang']}
- if(c==='paying')return ['demo','진료비 자동 결제 중이에요. 시연 패널에서 결제 결과를 고르세요.'];
+ if(c==='paying')return ['demo','환자 앱에 진료비 결제를 요청했어요. 시연 패널에서 환자가 결제했는지 고르세요.'];
  if(c==='paid')return P.dwin!=='front'?['clinic','원무과 외래의 수납 대기에서 결제 · 처방전 상태를 확인하세요.','task-front']:P.rxState==='sent'&&!P.phRecv?['demo','처방전을 환자 앱으로 보냈어요. 약국이 받으면 ‘처방전 수신 확인’ 알림이 와요.']:['demo','진료가 끝났어요. 🔔 비대면 알림에서 받은 알림을 볼 수 있어요.'];
- if(c==='payfail')return ['demo','결제가 실패해 처방전이 보류됐어요. 환자가 다시 결제하면 처방전이 나가요.'];
+ if(c==='payfail')return ['demo','환자가 아직 결제하지 않아 처방전 약국 전송이 보류됐어요. 환자가 결제하면 약국으로 보낼 수 있어요.'];
  const M={rejected:'반려했어요. 환자 앱에 사유가 안내됐어요.',expired:'20분 무응답으로 자동 취소됐어요.',cancelled:'환자가 신청을 취소했어요.',noshow:'미입장 종료됐어요. 진료비는 없어요.'};
  return ['demo',M[c]+' 시연 패널에서 다음 환자를 받아 보세요.']}
 const NOTE2={
- front:['원무과 외래 (메인)','3.3.2 · 3.3.3 · 3.3.7',['비대면 관리 패널 추가: 접수 상태 · 오늘 접수 건수 / 한도 · 진료 시간이 맨 위에','목록: 수신 시각 · 증상 · 방식 · 재진 판별 결과 · 남은 수락 시간 · 지난 건(자동 취소 · 완료)','수락 대기 행을 누르면 신청서와 접수 창 · 20분 안에 접수 또는 반려하지 않으면 자동 취소','도구모음 ‘비대면 설정’ · ‘비대면 알림’(안 읽은 수) 추가','수납 대기: 비대면 건은 자동 결제 · 처방전 상태(전송됨 / 보류 / 약국 수신) 표시']],
+ front:['원무과 외래 (메인)','3.3.2 · 3.3.3 · 3.3.7',['비대면 관리 패널 추가: 접수 상태 · 오늘 접수 건수 / 한도 · 진료 시간이 맨 위에','목록: 수신 시각 · 증상 · 방식 · 재진 판별 결과 · 남은 수락 시간 · 지난 건(자동 취소 · 완료)','수락 대기 행을 누르면 신청서와 접수 창 · 20분 안에 접수 또는 반려하지 않으면 자동 취소','도구모음 ‘비대면 설정’ · ‘비대면 알림’(안 읽은 수) 추가','수납 대기: 비대면 건은 결제(환자 앱 건별 결제) · 처방전 상태(전송됨 / 보류 / 약국 수신) 표시']],
  set:['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','하루 접수 한도 · 도달하면 자동 ‘오늘 마감’','진료 가능 시간 (요일별 · 점심) · 휴진은 의사랑 설정을 따름','비대면 진료과목 = 환자 앱 진료과 · 증상 목록','참여 의사 · 방식 · 오늘 상태 (진료 중 / 오늘 마감 / 목록에 안 보임) → 환자 앱 의사 목록 표시와 같음']],
  reg:['접수 창','3.3.2 · 3.3.3 · 3.3.6',['주소 · 환자메모(증상)는 모비 앱 정보로 채워져요','진찰구분은 의사랑이 지금 기준대로 산정한 진찰료 초진 · 재진 (일반 30일 · 만성 90일)','☑ 비대면진료 자동 체크 (비대면 재진 판정은 비대면 정보 창에서)','비대면 정보 · 반려는 비대면 관리에서 우클릭 › 비대면 정보 조회 · 접수(F8) = 진료 확정 → 환자 앱 알림']],
  app:['비대면 신청서 조회','3.3.2 · 4.2.6',['환자 앱 신청서를 그대로 보여 줌: 대상 · 방식 · 증상 · 상세 설명 · 사진 · 과거력 · 알레르기 · 복용 약 · 서류','결제수단 등록 · 필수 동의 · 본인확인 여부','재진 판별 근거','[확인 필요] 사진 원본 보관 위치 · 기간']],
  reject:['반려 사유 선택','3.3.3',['사유 2가지: 대면진료가 필요해 보여요 / 환자와 연락이 되지 않아요','고른 사유가 환자 앱 진료 거절 안내에 그대로 나옴 · 결제 없음']],
  room:['진료실 · 화상 진료 · AI 차팅','3.3.4 · 3.3.6',['[비대면 진료] 표시 · 초진/재진 · 방식 · 금일 비대면진료 건수','초진이면 ‘초진 7일까지’ · 재진은 통화 전 ‘초진으로 전환’ 가능','통화시작 · 화상 통화 창 [미결: 화상 화면 개발 주체 — 의사랑 내장 / 모비 웹뷰]','AI 자동 차팅: 통화 중 대화를 듣고 S/O/A/P 초안 → 의사가 확인 후 차트에 넣기','연결 끊김: 30초 자동 다시 연결 → 실패하면 화상 다시 걸기 또는 전화로 전환','3번 안 받으면 미입장 종료']],
- end:['진료 완료 · 진료비 확정 · 처방전','3.3.5',['진료비: 의사랑 수가 계산 결과 · 본인부담금을 환자 앱 결제수단으로 자동 결제','처방전 발행 = 페이퍼리스 전송 (출력 안 함) · 초진 7일 제한','처방 없음이면 사유 선택 (처방 필요 없음 / 비대면 처방 불가 약)','결제 실패면 처방전 보류 → 결제되면 자동 전송 (3.3.6)']],
- face:['대면 환자 전자처방전 앱 전송','추가',['대면 진료 환자도 종이 대신 전자처방전을 국민비서 앱으로 보냄','진료실 처방 영역 위 ‘전자처방전 앱 전송’ · ‘종이 처방전 출력’','휴대전화로 앱 가입 · 처방전 받기 동의 확인 · 미가입이면 종이 출력','보내면 환자 앱 ‘처방전이 나왔어요’ → 환자가 약국 선택 · 진료비는 원무과에서 평소처럼 수납','약국이 받으면 ‘처방전 수신 확인’ 알림','[확인 필요] 대면 환자 앱 연결 방법 (휴대전화 조회 / 접수 때 동의) · 법적 근거']],
- ntf:['비대면 알림','3.3.7',['신규 신청 · 신청 취소 · 자동 취소 · 결제 완료 · 결제 실패 · 처방전 수신 확인','오른쪽 아래 팝업 + 도구모음 🔔 안 읽은 수 · 알림 목록']]};
+ end:['진료 완료 · 진료비 확정 · 처방전','3.3.5',['진료비: 의사랑 수가 계산 결과 · 본인부담금은 환자가 앱에서 건별 결제 (카드 등록 없음)','처방전 발행 = 페이퍼리스 전송 (출력 안 함) · 초진 7일 제한','처방 없음이면 사유 선택 (처방 필요 없음 / 비대면 처방 불가 약)','결제 전에는 처방전 약국 전송 보류 → 결제되면 전송 가능 (3.3.6)']],
+ face:['대면 환자 전자처방전 앱 전송','추가',['대면 진료 환자도 종이 대신 전자처방전을 모비 앱으로 보냄','진료실 처방 영역 위 ‘전자처방전 앱 전송’ · ‘종이 처방전 출력’','휴대전화로 앱 가입 · 처방전 받기 동의 확인 · 미가입이면 종이 출력','보내면 환자 앱 ‘처방전이 나왔어요’ → 환자가 약국 선택 · 진료비는 원무과에서 평소처럼 수납','약국이 받으면 ‘처방전 수신 확인’ 알림','[확인 필요] 대면 환자 앱 연결 방법 (휴대전화 조회 / 접수 때 동의) · 법적 근거']],
+ ntf:['비대면 알림','3.3.7',['신규 신청 · 신청 취소 · 자동 취소 · 결제 완료 · 미결제 · 처방전 수신 확인','오른쪽 아래 팝업 + 도구모음 🔔 안 읽은 수 · 알림 목록']]};
 function noteKey(){return P.setOpen?'set':P.nOpen?'ntf':P.fmode&&P.dwin==='room'?'face':P.dlg==='reject'?'reject':P.dlg==='reg'?(P.regTab==='신청서'?'app':'reg'):P.dlg==='end'?'end':P.dwin==='room'?'room':'front'}
 function pcRender(){const [who,txt,key]=nextStep();const [t,ref,d]=NOTE2[noteKey()];
  $('pcs').innerHTML=`<div class="gbar"><span class="gw">${who==='clinic'?'🏥 의사랑 차례':'📱 시연 패널 차례'}</span><span>${txt}</span></div><div class="pcbox" id="pcbig">${pcHTML()}</div>`;
@@ -658,7 +657,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .nlist{background:#fff;border:1px solid #aaa;padding:6px 10px;height:170px;overflow:hidden}
 .task .bell{cursor:pointer;padding:0 6px}
 </style>`);
-Object.assign(S,{mobi:true,nset:{'신규 신청':true,'취소':true,'결제 완료':true,'결제 실패':true,'처방전 수신 확인':true},npop:true,nsound:true});
+Object.assign(S,{mobi:true,nset:{'신규 신청':true,'취소':true,'결제 완료':true,'미결제':true,'처방전 수신 확인':true},npop:true,nsound:true});
 P.envOpen=false;
 const NKEY=k=>k.includes('취소')?'취소':k;
 function notify(kind,msg){P.ntf.unshift([now(),kind,msg]);if(S.nset[NKEY(kind)]===false||!S.npop)return;P.nPop=[kind,msg];clearTimeout(NPT);NPT=setTimeout(()=>{P.nPop=null;pcRender()},3800)}
@@ -676,7 +675,7 @@ function dEnv(){const m=S.mobi;return `<div class="modal env">${WT('⚙️','의
    <div class="sec2"><h6>실손24</h6>${CHK(0,'실손24 간편 청구 연동 (에이전트 PC : 접수실)')}${CHK(0,'실손24 간편 청구 가입 안내 팝업 표시')}</div>
    <div class="sec2"><h6>닥터바이스</h6>${CHK(0,'닥터바이스 연동','','dis')}</div>
    ${NW(`<div class="sec2 mobi"><h6>모비(비대면 진료)</h6>${CHK(m,'모비 비대면 진료 연동',"S.mobi=!S.mobi")}
-    <div class="row2">${m?WB('🛠️ 비대면 진료 설정',"envOpen('set')",'env-set')+WB('🔔 비대면 알림 설정',"envOpen('ntf')",'env-ntf'):'<span class="gray">연동을 켜면 비대면 진료 설정 · 알림 설정을 쓸 수 있어요. 끄면 환자 앱에 ‘오늘 진료 마감’으로 보여요.</span>'}</div></div>`,'신규 · 3.3.1 · 3.3.7')}
+    <div class="row2">${m?WB('🛠️ 비대면 진료 설정',"envOpen('set')",'env-set')+WB('🔔 비대면 알림 설정',"envOpen('ntf')",'env-ntf'):'<span class="gray">연동을 켜면 비대면 진료 설정 · 알림 설정을 쓸 수 있어요. 끄면 환자 앱 의사 목록에 나오지 않아요.</span>'}</div></div>`,'신규 · 3.3.1 · 3.3.7')}
   </div>
   <div class="epn"><h5>네트워크 설정</h5><div class="etabs"><b class="on">메시지서버</b><b>라이브뉴스</b></div><div class="efld"><span>IP 주소</span><input value="000.000.0.00"><span>Port No</span><input value="0000"></div></div>
   <div class="epn"><h5>모바일기기 설정</h5><div class="egrid"><div><span>등록된 기기번호</span><span>등록된 기기정보</span></div><div><span>a1b2c3</span><span>태블릿 1번</span></div></div></div>
@@ -705,8 +704,8 @@ const _nsEnv=nextStep;nextStep=function(){
  if(P.nOpen)return ['clinic','받을 알림과 알림 방법을 고르고 저장하세요. 아래에 최근 알림이 있어요.','ntfsave'];
  const r=_nsEnv();if(r[2]==='setbtn'&&r[1].includes('비대면 설정'))r[1]=r[1].replace(/[‘'][^’']*비대면 설정[’']/,'‘환경설정’ › 부가2 › 모비(비대면 진료)');return r};
 if(typeof noteKey==='function'){const _nk=noteKey;noteKey=function(){return P.envOpen&&!P.setOpen&&!P.nOpen?'env':_nk()};
- NOTE2.env=['의사랑 환경설정 › 기타 설정 › 부가2','3.3.1 · 3.3.7',['기존 환경설정 [기타 설정] 부가2 탭에 ‘모비(비대면 진료)’ 영역 추가','‘모비 비대면 진료 연동’ 체크 · 끄면 환자 앱에 ‘오늘 진료 마감’','비대면 진료 설정: 접수 상태 · 하루 한도 · 진료 시간 · 진료과목 · 참여 의사','비대면 알림 설정: 받을 알림 · 팝업 · 소리 · 최근 알림','원무과 도구모음 ‘환경설정’ · 작업 표시줄 🔔 · 알림 팝업으로 들어가요']];
- NOTE2.ntf=['비대면 알림 설정','3.3.7',['환경설정 › 부가2 › 모비(비대면 진료) › 비대면 알림 설정','받을 알림: 신규 신청 · 신청/자동 취소 · 결제 완료 · 결제 실패 · 처방전 수신 확인','알림 방법: 오른쪽 아래 팝업 · 소리 · 끈 알림도 최근 알림에 남음','작업 표시줄 🔔 · 알림 팝업을 눌러도 이 창이 열려요']]}
+ NOTE2.env=['의사랑 환경설정 › 기타 설정 › 부가2','3.3.1 · 3.3.7',['기존 환경설정 [기타 설정] 부가2 탭에 ‘모비(비대면 진료)’ 영역 추가','‘모비 비대면 진료 연동’ 체크 · 끄면 환자 앱 의사 목록에 안 나옴','비대면 진료 설정: 접수 상태 · 하루 한도 · 진료 시간 · 진료과목 · 참여 의사','비대면 알림 설정: 받을 알림 · 팝업 · 소리 · 최근 알림','원무과 도구모음 ‘환경설정’ · 작업 표시줄 🔔 · 알림 팝업으로 들어가요']];
+ NOTE2.ntf=['비대면 알림 설정','3.3.7',['환경설정 › 부가2 › 모비(비대면 진료) › 비대면 알림 설정','받을 알림: 신규 신청 · 신청/자동 취소 · 결제 완료 · 미결제 · 처방전 수신 확인','알림 방법: 오른쪽 아래 팝업 · 소리 · 끈 알림도 최근 알림에 남음','작업 표시줄 🔔 · 알림 팝업을 눌러도 이 창이 열려요']]}
 
 /* ---- 접수 한도: 법정 기준(반기 비율 30% · 의사 월평균 500건)은 주의 표시만 · 의원이 정하는 하루 한도(선택)만 마감 ---- */
 Object.assign(S,{limitOn:false,limit:30,ratio:18});S.docs[0].mon=312;S.docs[1].mon=0;S.docs.forEach(d=>d.cap=2);
@@ -1234,7 +1233,7 @@ const DRS_LIST=[
  st:[['연동 켜짐',()=>{envOpen()}],['연동 꺼짐 (처음 사용)',()=>{S.mobi=false;S.docs[0].reg=false;S.docs[0].on=false;envOpen()}]],
  m:[['h:mobi-chk','모비 비대면 진료 연동','의원이 처음 켤 때(모비 미가입)는 대표원장 계정에서만 켤 수 있고, 모비 가입 안내 팝업이 떠요 (DR-01A). 거기서 가입하러 가기를 누르면 약관 동의 창이 인터넷 브라우저로 열려요 (DR-02). 의원이 이미 동의했으면 바로 켜져요.'],
     ['t:비대면 진료 설정','비대면 진료 설정 · 비대면 알림 설정','연동이 켜졌을 때만 보여요. 꺼져 있으면 안내 문구가 대신 보여요.'],
-    ['h:envsave','저장(A)','저장해야 연동 상태가 반영돼요. 연동을 끄면 환자 앱 의사 목록에 ‘오늘 진료 마감’으로 보여요.']],
+    ['h:envsave','저장(A)','저장해야 연동 상태가 반영돼요. 연동을 끄면 환자 앱 의사 목록에 나오지 않아요.']],
  pol:['연동 상태는 의원 단위예요. 의사별 참여는 비대면 진료 설정에서 정해요 (DR-05).','모비 이용 동의(약관)는 의원 단위로 대표원장이 해요 (BQ-09 결정). 비대면 진료 정보 등록은 의사마다 해요.'],
  q:[]},
 {g:'가입 · 설정',id:'DR-01A',t:'모비 연동 › 가입 안내 팝업 (가안)',ref:'추가 · 가안',
@@ -1284,7 +1283,7 @@ const DRS_LIST=[
 {g:'가입 · 설정',id:'DR-06',t:'비대면 알림 설정',ref:'3.3.7',
  sum:'받을 알림과 알림 방법을 고르고, 최근 알림을 보는 창이에요. 작업 표시줄 🔔을 눌러도 열려요.',
  st:[['알림 있음',()=>{drApply();envOpen('ntf')}],['알림 없음',()=>{envOpen('ntf')}]],
- m:[['t:알림 받을 일','알림 받을 일','신규 신청 · 신청 취소 · 20분 자동 취소 · 결제 완료 · 결제 실패 · 처방전 수신 확인 · 법정 기준 주의'],
+ m:[['t:알림 받을 일','알림 받을 일','신규 신청 · 신청 취소 · 20분 자동 취소 · 결제 완료 · 미결제 · 처방전 수신 확인 · 법정 기준 주의'],
     ['t:알림 방법','알림 방법','오른쪽 아래 팝업(의사랑을 내려 둬도 뜸) · 알림 소리'],
     ['t:최근 알림','최근 알림','끈 알림도 목록에는 남아요.']],
  pol:[],q:[]},
@@ -1319,24 +1318,23 @@ const DRS_LIST=[
     ['h:vck','비대면진료 자동 체크','모비 앱을 통해 들어온 비대면 진료는 비대면진료가 자동 체크되어 있어요.'],
     ['h:reg','접수(F8)','진료 확정 → 환자 앱 ‘진료가 확정됐어요’ 알림 · 진료실 진료대기에 들어가요.']],
  pol:['주소는 필수예요.'],
- q:['초진 · 다른 시 · 도는 환자 앱 신청서에서 이미 막혀요. 접수 창에서 다시 막을지']},
+ q:['대상 판정 · 본인확인 · 주소지 확인은 의료기관 의무라 접수 단계에 확인 절차가 필요해요 (12.11 회의). 요양기관정보마당 환자 자격(주소지 등) 확인에 필요한 환자 사전 동의를 언제 받을지 (BQ-26)','접수 단계 본인확인 방식 (BQ-25)']},
 {g:'접수',id:'DR-12',t:'우클릭 › 비대면 정보',ref:'3.3.2 · 3.3.3 · 4.2.6',
  sum:'비대면 관리에서 환자를 우클릭하면 기존 우클릭 메뉴가 떠요. ‘비대면 정보 조회’를 고르면 비대면 정보 창이 열려요. 신청 내용을 보고 접수 창을 열거나 반려해요. (왼쪽) 클릭은 그대로 접수 창이에요 (DR-11).',
  st:[['재진 · 화상',()=>{drApply();P.dlg='app'}],['초진',()=>{S.noRecord=true;drApply();P.dlg='app'}],['우클릭 메뉴',()=>{drApply();P.ctx={x:260,y:560}}]],
  m:[['h:ctxapp','비대면 정보 조회 (우클릭 메뉴)','기존 진료대기 우클릭 메뉴에 ‘비대면 정보 조회’ 한 줄만 더해요 (키오스크 사전문진 조회 아래). 다른 메뉴는 그대로예요.'],
     ['q:.jud','비대면 재진 판정 (모비)','같은 의료기관 · 같은 증상 · 6개월 안 대면 진료 기록이 있으면 비대면 재진이에요. 재진이면 다른 지역이어도 돼요. 없으면 비대면 초진이고 주소지 시 · 도를 확인해요. 같은 증상은 환자가 신청서에서 답하고, 의사가 여기서 최종 확인해요. 신청서의 주민등록번호로 찾은 EMR 대면 기록 근거(최종 대면일 · 진료과 · 6개월 안)를 보여요. 초진이면 초진 지역 확인 결과를 보여요.'],
     ['h:feejud','진찰료 (의사랑)','진찰료 초진 · 재진은 의사랑이 지금 기준대로 산정해요. 비대면 재진이어도 진찰료는 초진일 수 있어요 (일반 질환 치료 · 투약 종결 후 30일 지남).'],
-    ['q:.appv','신청 내용','대상 · 방식 · 증상 · 상세 설명 · 사진 · 과거력 · 알레르기 · 복용 약 · 서류 · 결제수단 등록 · 필수 동의 · 본인확인 여부'],
+    ['q:.appv','신청 내용','대상 · 방식 · 증상 · 상세 설명 · 사진 · 과거력 · 알레르기 · 복용 약 · 결제 방식(진료 후 건별 결제) · 필수 동의 · 본인확인 여부. 서류 신청은 이번 MVP에서 빼요.'],
     ['h:vrej','반려','사유를 골라 반려해요 (DR-13). 취소하면 비대면 정보 창으로 돌아와요.'],
     ['h:toreg','접수 창 열기','진료할 수 있으면 바로 접수 창으로 가요 (DR-11). 접수가 끝난 환자는 반려 · 접수 창 열기 없이 닫기만 있어요.']],
- pol:['본인확인은 환자가 신청서에서 주민등록번호 뒷자리를 넣어 마쳐요 (저장 안 함).'],
+ pol:['본인확인: 지금은 환자가 신청서에서 주민등록번호 뒷자리를 넣어요 (저장 안 함). 법령상 본인확인은 의사가 화상으로 하지만, 접수 단계 본인확인 방식은 논의 중이에요 (BQ-25).','서류 신청은 이번 MVP 범위에서 빼요. 넣는다면 영수증 · 세부내역서 · 처방전만이에요. 진단서 · 소견서 · 확인서는 서식 비표준 · 발급 비용 · 위변조 문제로 의사랑 측이 곤란하다고 했어요 (12.11 회의).'],
  q:['사진 원본 보관 위치 · 기간']},
 {g:'접수',id:'DR-13',t:'반려 사유',ref:'3.3.3',
- sum:'반려할 때 사유를 골라요. 고른 사유가 환자 앱 진료 거절 안내에 그대로 나와요. 두 가지에 맞지 않으면 ‘기타’를 골라 직접 적어요.',
- st:[['반려 사유',()=>{drApply();P.dlg='reject'}],['기타 (직접 입력)',()=>{drApply();P.dlg='reject';P.rej=2;P.rejTxt='보호자 동의가 필요해요. 보호자와 함께 다시 신청해 주세요.'}]],
- m:[['t:대면진료가 필요해 보여요','사유','대면진료가 필요해 보여요 / 환자와 연락이 되지 않아요. ‘병원과 주소지가 멀어요’는 뺐어요. 재진이면 멀어도 진료할 수 있어서, 이 선택지가 있으면 의사가 헷갈릴 수 있어요. ‘환자와 연락이 되지 않아요’는 접수 전 확인 전화가 닿지 않을 때예요. 환자 앱에는 ‘연락처를 확인하고 다시 신청해 주세요’로 안내해요.'],['h:rejok','반려하기','반려하면 결제는 없고 하루 한도에도 세지 않아요.'],
-    ['h:rejtxt','기타 사유 입력','기타를 고르면 입력 칸이 열려요. 적은 내용이 환자 앱 진료 거절 안내의 사유로 그대로 나와요. 비어 있으면 반려하기를 누를 수 없어요.']],
- pol:['기타를 고르면 사유를 꼭 적어야 반려하기를 누를 수 있어요 (100자까지).','기타 사유는 의사가 적은 글이 환자 앱에 그대로 보여요.'],q:['반려 사유 목록 확정 (백엔드 RejectReason 코드와 맞추기)','기타 사유 글을 환자에게 그대로 보여도 되는지 (욕설 · 개인정보 검수 여부)']},
+ sum:'반려할 때 사유를 세 가지 중에서 골라요. 고른 사유가 환자 앱 진료 거절 안내에 나와요. 직접 입력(기타)은 받지 않아요.',
+ st:[['반려 사유',()=>{drApply();P.dlg='reject'}]],
+ m:[['t:대면진료가 필요해 보여요','사유','대면진료가 필요해 보여요 / 환자와 연락이 되지 않아요 / 의원 사정으로 진료할 수 없어요. ‘병원과 주소지가 멀어요’는 뺐어요. 재진이면 멀어도 진료할 수 있어서, 이 선택지가 있으면 의사가 헷갈릴 수 있어요. ‘환자와 연락이 되지 않아요’는 접수 전 확인 전화가 닿지 않을 때예요. 환자 앱에는 ‘연락처를 확인하고 다시 신청해 주세요’로 안내해요. ‘의원 사정’은 갑자기 진료를 못 하게 됐을 때예요. 환자 앱에는 ‘병원 사정으로 오늘 진료할 수 없어요 · 다른 의사에게 신청해 주세요’로 안내해요.'],['h:rejok','반려하기','반려하면 결제는 없고 하루 한도에도 세지 않아요.']],
+ pol:['반려 사유는 세 가지로 정했어요 (12.11): 대면진료 필요 · 연락 안 됨 · 의원 사정. 직접 입력(기타)은 없어요.','의사가 적은 글이 환자에게 그대로 나가지 않아서 욕설 · 개인정보 검수가 필요 없어요.'],q:[]},
 
 {g:'진료',id:'DR-20',t:'진료실 › 통화 전',ref:'3.3.4 · 3.3.6',
  sum:'접수한 비대면 환자가 진료실 진료대기에 [비대면] 표시로 들어와요. 화상 통화 · AI 차팅은 의사랑 안이 아니라 의사랑AI(별도 브라우저)에서 해요.',
@@ -1372,9 +1370,9 @@ const DRS_LIST=[
 {g:'진료',id:'DR-23',t:'진료 완료 › 진료비 · 처방전',ref:'3.3.5',
  sum:'의사랑 진료실에서 진료 완료(F12)를 누르면 진료비가 확정되고 처방전이 환자 앱으로 가요.',
  st:[['처방전 발행',()=>{drEnd();P.dlg='end';P.aiWin=false}],['처방 없음',()=>{drEnd();P.dlg='end';P.rx='없음';P.aiWin=false}],['초진 (7일 제한)',()=>{S.noRecord=true;drEnd();P.dlg='end';P.aiWin=false}]],
- m:[['t:진료비','진료비','의사랑 수가 계산 결과예요. 본인부담금을 환자 앱 결제수단으로 자동 결제해요.'],
+ m:[['t:진료비','진료비','의사랑 수가 계산 결과예요. 본인부담금은 진료 완료 뒤 환자가 앱에서 건별 결제해요 (카드 등록 · 자동 결제 없음).'],
     ['t:처방전 발행','처방전','발행 = 페이퍼리스 전송(출력 안 함). 처방 없음이면 사유를 골라요 (처방 필요 없음 / 비대면 처방 불가 약).'],
-    ['h:endok','진료 완료(F12)','누르면 결제가 시작되고 의사랑AI 창이 닫혀요. 결제가 실패하면 처방전은 보류돼요 (DR-30).']],
+    ['h:endok','진료 완료(F12)','누르면 환자 앱에 진료비 결제 요청이 가고 의사랑AI 창이 닫혀요. 결제 전에는 처방전을 약국으로 보낼 수 없어요 (DR-30).']],
  pol:['초진은 처방 7일까지예요.'],q:[]},
 
 {g:'진료',id:'DR-24',t:'진료 취소 (의원) · 미입장 종료',ref:'추가',
@@ -1388,11 +1386,11 @@ const DRS_LIST=[
  pol:['미입장 종료 = 환자가 3번 받지 않음 (환자 사유). 의원 취소 = 그 밖에 진료를 이어갈 수 없을 때 (의원 · 연결 사유).','둘 다 진료비 · 처방전이 없고, 환자 앱에 다시 신청(같은 의사 · 쓴 내용 유지) 안내가 가요.','하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요.','진료 중(통화 시작 뒤)에도 취소할 수 있어요. 통화가 이어지고 있으면 끊고 취소해요.'],
  q:['BQ-16 진료 중 취소일 때 진료기록 작성 · 진료비 청구를 어떻게 할지 (의료법 · 임상 자문)','BQ-17 취소 사유 목록 확정 (직접 입력은 ‘기타’ 25자로 반영)']},
 {g:'진료 후',id:'DR-30',t:'수납 대기 › 결제 · 처방전 상태',ref:'3.3.5 · 3.3.6',
- sum:'원무과 외래 수납 대기에서 비대면 환자의 자동 결제와 처방전 전송 상태를 봐요.',
- st:[['결제 중',()=>{drPay()}],['결제 완료 · 처방전 전송',()=>{drPay();pPay(true)}],['약국 수신 확인',()=>{drPay();pPay(true);pPharm()}],['결제 실패 · 처방전 보류',()=>{drPay();pPay(false)}]],
- m:[['t:자동 결제 중||t:자동결제 완료||t:결제 실패','결제 상태','자동 결제 중 / 완료 / 실패. 실패하면 환자에게 다시 결제를 안내하고, 결제되면 보류한 처방전을 자동으로 보내요.'],
+ sum:'원무과 외래 수납 대기에서 비대면 환자의 진료비 결제(환자 앱 건별 결제)와 처방전 전송 상태를 봐요.',
+ st:[['결제 대기',()=>{drPay()}],['결제 완료 · 처방전 전송',()=>{drPay();pPay(true)}],['약국 수신 확인',()=>{drPay();pPay(true);pPharm()}],['미결제 · 처방전 보류',()=>{drPay();pPay(false)}]],
+ m:[['t:환자 결제 대기||t:비대면 결제 완료||t:미결제 · 환자','결제 상태','결제 대기 / 결제 완료 / 미결제. 진료 완료 뒤 환자 앱에 결제를 요청해요. 결제하지 않으면 다시 안내하고, 결제되면 처방전을 약국으로 보낼 수 있어요.'],
     ['t:처방전','처방전 상태','전송 · 보류 · 약국 수신 확인']],
- pol:['결제는 환자 앱에 등록된 결제수단으로 자동 결제해요 (PG).'],q:[]},
+ pol:['사전 카드 등록 없이 진료 건마다 환자가 앱에서 결제해요 (12.11 확정).','GC케어가 PG 상위 가맹점, 의원은 하위 가맹점으로 직접 정산해요 (12.11 회의).'],q:['미결제 기한 · 다시 안내 횟수 · 끝까지 결제하지 않을 때 의원 미수 처리 (BQ-24)'],q:[]},
 {g:'진료 후',id:'DR-31',t:'끝난 신청 (반려 · 자동 취소 · 환자 취소 · 미입장 · 의원 취소)',ref:'3.3.3 · 3.3.6',
  sum:'진료까지 가지 않은 신청이에요. 비대면 관리에 회색으로 남고 진료비는 없어요.',
  st:[['반려',()=>{drApply();P.dlg='reject';dRejectOk()}],['의원 취소',()=>{drAccept();P.ccr=0;dCancelOk()}],['20분 자동 취소',()=>{drApply();pExpire()}],['환자 취소',()=>{drApply();pCancel()}],['미입장 종료',()=>{drCall();pMiss();dCall();pMiss();dCall();pMiss();go('NOSHOW');P.dwin='front'}]],
@@ -1400,7 +1398,7 @@ const DRS_LIST=[
  pol:['환자 취소는 진료 시작 전까지만 돼요. 비용은 없어요.'],q:[]},
 
 {g:'대면 환자',id:'DR-40',t:'대면 환자 전자처방전 앱 전송',ref:'추가',
- sum:'대면 진료 환자도 종이 대신 전자처방전을 국민비서 앱으로 보낼 수 있어요.',
+ sum:'대면 진료 환자도 종이 대신 전자처방전을 모비 앱으로 보낼 수 있어요.',
  st:[['환자 고르기 전',()=>{fStart()}],['전송 창 · 앱 가입',()=>{fStart();P.fsel=0;P.fdlg=true}],['전송 창 · 미가입',()=>{fStart();P.fsel=0;P.fdlg=true;P.fapp=false}],['전송 완료',()=>{fStart();P.fsel=0;fSend()}],['약국 수신 확인',()=>{fStart();P.fsel=0;fSend();fRecv()}]],
  m:[['h:frow','대면 환자','진료실 환자 목록에서 대면 환자를 골라요.'],
     ['t:전자처방전 앱 전송','전자처방전 앱 전송 · 종이 처방전 출력','처방 영역 위에 있어요.'],
@@ -1408,8 +1406,9 @@ const DRS_LIST=[
  pol:['보내면 환자 앱에 ‘처방전이 나왔어요’ → 환자가 약국을 골라요. 진료비는 원무과에서 평소처럼 수납해요.'],q:[]},
 ];
 const DRMAP=Object.fromEntries(DRS_LIST.map(s=>[s.id,s]));
-const DR_DISC=[['BQ-24','결제 시점','개발 쪽과 카드 등록 · 선결제(자동결제)를 스펙 아웃하기로 합의함 (12.10). 그렇다면 환자에게 어느 시점에 결제하게 할지 논의 필요 (예: 진료 완료 알림 뒤 앱에서 직접 결제 · 처방전 받기 전 · 약국 고르기 전).','기획 · 개발 · 결제 · 기능정의서 BQ-24']];
-function drDisc(){return `<div class="disc" data-h="disc"><h4>논의 필요</h4>${DR_DISC.map(([id,t,x,w])=>`<div><b>${id}</b><strong>${t}</strong><br>${x}<small>${w}</small></div>`).join('')}</div>`}
+const DR_DISC=[["BQ-24","사전 카드 등록 · 가결제 필요성","결제 방식은 사전 카드 등록 없이 건별 결제로 확정함 (12.11). 진료 후 미결제를 막으려고 사전 카드 등록 또는 가결제(선승인)가 필요한지 논의 필요. 근거: 경쟁사도 사전 카드 등록 · 가결제를 하고 있음 · 진료 후 미결제가 생기면 병원이 싫어할 것. 의사랑 측도 가결제(선승인) 후 정산 방식 검토 의견 (12.11 회의).","기획 · 개발 · 결제 · DR-23 · DR-30"],["BQ-25","접수 단계 본인확인","법령에는 비대면 진료 때 의사가 카메라로 본인을 확인한다고 되어 있지만, 현실적으로 접수 단계에서 본인확인이 필요함 (본인 확인 의무는 의료기관 · 12.11 회의). 모바일 서비스 타사의 본인확인 방식 레퍼런스 조사 필요. 검토안: NICE 본인인증 · 생체인증을 6개월마다 하고 결과값을 앱에 저장.","기획 · 법무 · 환자 앱 본인확인 · DR-11 · DR-12"],["BQ-26","환자 자격 확인 사전 동의 시점","요양기관정보마당에서 환자 자격(주소지 등)을 확인하려면 환자 사전 동의가 필요함 (12.11 회의). 타사가 이 동의를 회원가입 때 받는지, 진료 접수 때 받는지 확인 필요.","기획 · 법무 · 환자 앱 약관 동의 · DR-11"]];
+const DR_RISK=[["R-01","원내 PC 서버 · 재진 조회","의사랑은 원내 PC가 서버라 밤에 꺼지고 배치 · 대량 조회가 안 됨 (12.11 회의). PC가 꺼진 시간에는 신청을 받지 않으면 되지만, 지금 환자 앱은 의사를 고르기 전(본인확인 직후)에 모든 의원의 6개월 대면 기록을 조회해 이전에 받은 의사 · 재진 의사 목록을 만듦 → 의원마다 원내 PC에 묻는 대량 조회가 되고, 꺼진 의원은 답하지 못함. 의원을 고른 뒤 그 의원에만 건별로 조회하도록 바꾸는 방안 검토 (환자 앱 기능정의 36 · 37 · 45 · 54행 영향). 진료 시간 중 의사랑이 꺼진 경우는 QA 14.","기획 · 개발 · 의사랑 · 환자 앱 본인확인"],["R-02","동의 시점 이전 데이터","동의 시점 이전 데이터는 제공이 어려울 것이라는 GC메디아이 의견 → 법률 검토로 확인 (12.11 회의). 6개월 재진 판정은 동의 이전 진료 기록이 있어야 하므로, 결과값(있음/없음 · 최근 내원일)만 받는 것도 해당하는지 법률 검토에 넣어야 함. 동의 주체는 회의록에 없음 (환자로 보임 · 확인 필요).","법무 · 의사랑 · 환자 앱 EMR 조회 동의"],["R-03","AI 진료 기록 저장","의사랑AI가 진료 기록 · 녹음을 저장하려면 법적 근거가 필요하고, 저장 구조는 R&D 중 (12.11 회의 · QA 24).","의사랑 · 법무 · DR-21 · DR-22"],["R-04","의사랑AI 유상 · 무상 미정","의사랑AI는 의사랑 클라우드에 기본 탑재 예정이나, 무상 범위(STT 등)와 유상 기능 구분은 내부 논의 중 (12.11 회의). 가입 안내의 이용료 · 수수료 문구가 이 결정을 기다림.","사업 · DR-01A"]];
+function drDisc(){const L=(h,a)=>`<div class="disc" data-h="disc"><h4>${h}</h4>${a.map(([id,t,x,w])=>`<div><b>${id}</b><strong>${t}</strong><br>${x}<small>${w}</small></div>`).join('')}</div>`;return L('논의 필요',DR_DISC)+L('위험 (12.11 회의)',DR_RISK)}
 
 function drGo(id,si){const s=DRMAP[id];if(!s)return;DRS=id;DRST=si||0;DRMANUAL=false;drBase();try{s.st[DRST][1]()}finally{drDone()}pcRender()}
 /* 화면 안에서 직접 눌러 상태가 바뀌면 가장 가까운 화면으로 설명을 맞춤 */
@@ -1446,7 +1445,7 @@ window.addEventListener('resize',()=>{fitPC();drMarks()});
 drGo('DR-10');
 
 /* ================= 의사랑 측 확인 질문 (기획 초안 마지막 화면) ================= */
-const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가","now":"미정","ref":"2~4번 방식이 달라짐"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. ~~의원마다 비대면 기능을 켜고 끌 수 있나~~ → **답변: 시범 의원 몇 곳만 먼저 열 수 있음**. 남은 것: 업데이트 배포 주기 · 다음 배포 시점, 의원별로 여는 방법(의사랑 운영 설정 등)","now":"시범 의원부터 열기 가능 (12.09 답변)","ref":"기능정의서 §3.1.1"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나. 내장 브라우저로 여나, 병원 PC 보안 정책으로 막힐 수 있나","now":"처음 등록 · 마이페이지 열기(비대면 진료 설정의 '모비 의사웹 열기') 두 경우. 5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정","ref":"BQ-18, 기능정의서 §6.2A"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 · 6개월 안 대면 기록 있음/없음으로 답할 수 있나 (주민번호 · 이름 매칭). 진찰료 초진 · 재진(일반 30일 · 만성 90일)은 지금처럼 의사랑이 산정하나","now":"같은 의원 · 6개월 · 있음/없음만. 진찰료는 의사랑 기존 산정","ref":"기능정의서 §6.2A · §6.2B"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만","ref":"README §1"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (대면진료가 필요해 보여요 · 환자와 연락이 되지 않아요)","now":"코드 2개","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 국민비서 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"모비 자동결제 결과(성공 · 실패)를 의사랑 수납에 반영할 수 있나. 실패하면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림","ref":"API명세 §4.2"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
+const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"~~의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가~~ → **답변: 원내 PC가 서버 (밤에 꺼짐) · 배치 · 대량 조회 불가**. 남은 것: 2~4번을 이 구조로 다시 확인","now":"원내 PC 서버 (12.11 답변)","ref":"2~4번 방식이 달라짐 · 위험 R-01"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. ~~의원마다 비대면 기능을 켜고 끌 수 있나~~ → **답변: 시범 의원 몇 곳만 먼저 열 수 있음**. 남은 것: 업데이트 배포 주기 · 다음 배포 시점, 의원별로 여는 방법(의사랑 운영 설정 등)","now":"시범 의원부터 열기 가능 (12.09 답변)","ref":"기능정의서 §3.1.1"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나. 내장 브라우저로 여나, 병원 PC 보안 정책으로 막힐 수 있나","now":"처음 등록 · 마이페이지 열기(비대면 진료 설정의 '모비 의사웹 열기') 두 경우. 5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정. 12.11 회의: EMR이 판정하고 결과값만 주는 방식 제안 (검토 중)","ref":"BQ-18, 기능정의서 §6.2A · 위험 R-01 · R-02"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 · 6개월 안 대면 기록 있음/없음으로 답할 수 있나 (주민번호 · 이름 매칭). 진찰료 초진 · 재진(일반 30일 · 만성 90일)은 지금처럼 의사랑이 산정하나","now":"같은 의원 · 6개월 · 있음/없음만. 진찰료는 의사랑 기존 산정","ref":"기능정의서 §6.2A · §6.2B"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만. 12.11 회의: 확인 의무는 의료기관 · 요양기관정보마당 확인 (환자 사전 동의 전제)","ref":"README §1 · BQ-26"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (대면진료가 필요해 보여요 · 환자와 연락이 되지 않아요)","now":"코드 2개","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 모비 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"환자 앱 건별 결제 결과(결제 완료 · 미결제)를 의사랑 수납에 반영할 수 있나. 끝까지 결제하지 않으면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림 · 건별 결제 확정 (12.11)","ref":"API명세 §4.2 · BQ-24"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
 document.head.insertAdjacentHTML('beforeend',`<style>
 .qadoc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;overflow:auto;height:100%;box-sizing:border-box}
 .qadoc h2{font-size:20px;margin:0 0 4px}.qadoc .sub{font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.55}
