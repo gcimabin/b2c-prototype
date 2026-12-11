@@ -4,3 +4,5 @@
 화면 속 사람 · 병원 · 약국 · 금액 · 약 이름은 모두 가상입니다.
 
 보기: https://gcimabin.github.io/b2c-prototype/
+
+의사랑 비대면진료 화면설계서 (초안): https://gcimabin.github.io/b2c-prototype/doctor-spec.html
