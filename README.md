@@ -5,4 +5,4 @@
 
 보기: https://gcimabin.github.io/b2c-prototype/
 
-의사랑 비대면진료 화면설계서 (초안): https://gcimabin.github.io/b2c-prototype/doctor-spec.html
+의사랑 비대면진료 화면설계서 (초안): Claude artifact에서 관리 (공유받은 사람만) — https://claude.ai/artifact/6CYxANM2hiNb13q3JupyCG
