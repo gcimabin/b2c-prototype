@@ -239,7 +239,7 @@ function dReg(){const w=PN();return `<div class="modal" style="left:330px;top:40
   <label>이름</label><input value="${w.n}"><label>휴대전화</label><input value="010-0000-0000">
   <label>주민번호</label><input value="${RRN()}"><label>생일/나이</label><input value="${w.age}">
   <label>주소</label>${NW(`<input class="req" value="서울특별시 마포구 (시 · 도 확인 완료)">`,'필수 · 비대면')}
-  <label>환자메모</label>${NW(`<input value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요 · 알레르기: 페니실린">`,'신규 · 증상')}
+  <label>환자메모</label>${NW(`<input value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요">`,'신규 · 증상')}
  </div>
  <div class="dsec"><b class="blue">✔ 접수정보 내역</b></div>
  <div class="frm">
@@ -260,7 +260,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
  if(['confirmed','calling','incall'].includes(c)||(sel))pts.push({c:['2350',`<b class="red">${n}[비대면]</b>`,AGE(),SEX(),'13:52:10',S.noRecord?'초진':'재진','1진료실'],cls:'me'+(sel?' sel':''),on:"P.dsel=true;pcRender()",k:'drow'});
  const rx=sel?DRUGS.map(d=>({c:[d[0],d[1],d[2],d[3],d[4]+(S.noRecord?'':''),'#1','☑','']})):[];
  return `<div class="win full">${WT('🩺',`진료실-${sel?n:''} [외래] [틀버전 : 5.5.6.0] [사용자: ${S.doc.n}(doctor)]`)}${WM(['환자','편집','코드조회','보기','환자조회','도구','작성','실행','창','공단연계','진료정보교류','e-Form 연계','도움말'])}
- ${WTB([['🪟','화면정리'],['🔄','새로고침'],['👥','전체환자'],['✅','외래완료'],['❎','환자닫기'],['|'],['🧾','청구환자'],['👪','가족조회'],['⭐','특정처방'],['🔬','검사뷰어'],['📌','진료F/U'],['✉️','쪽지작성'],['|'],['📄','증명서'],['🖨️','차트출력'],['🏥','접수실'],['⚙️','환경설정'],['⏻','종료'],['📹','통화시작',sel&&c==='confirmed'?'dCall()':'','call','new'+(sel&&c==='confirmed'?'':' dis')]])}
+ ${WTB([['🪟','화면정리'],['🔄','새로고침'],['👥','전체환자'],['✅','외래완료'],['❎','환자닫기'],['|'],['🧾','청구환자'],['👪','가족조회'],['⭐','특정처방'],['🔬','검사뷰어'],['📌','진료F/U'],['✉️','쪽지작성'],['|'],['📄','증명서'],['🖨️','차트출력'],['🏥','접수실'],['⚙️','환경설정'],['⏻','종료'],['🌐','의사랑AI','','aitb','new']])}
  <div class="droom">
   <div class="col">
    <div class="bar">✔ 접수일:2026-12-04, 진료시간:${sel?'13:52:10':''} &lt;진료기록(F4,F5)&gt;</div>
@@ -323,7 +323,7 @@ function back(){pMiss()}
 function dAccept(){P.dlg=null;log('의사랑',`접수(F8) · 진료 확정 → 환자 앱 ‘진료가 확정됐어요 · 병원 연락을 기다려 주세요’`);pcToast('clinic','접수했어요 · 진료실 진료대기에 들어갔어요');setC('confirmed')}
 function dRejectOk(){P.dlg=null;const r=['대면진료가 필요해 보여요','환자와 연락이 되지 않아요','의원 사정으로 진료할 수 없어요'][P.rej];log('의사랑',`반려 · ${r} → 환자 앱 진료 거절 안내 (비용 없음)`);setC('rejected')}
 function dCall(){if(P.c!=='confirmed')return;log('의사랑',S.method==='화상'?'통화시작 → 환자 폰에 화상전화 수신':'통화시작 → 환자 휴대폰으로 전화');setC('calling')}
-function dEndOk(){P.dlg=null;log('의사랑',`진료 완료 · ${P.rx==='발행'?'처방전 발행':'처방 없음'} · 진료비 6,900원 → 환자 앱에 결제 요청 (건별 결제)`);pcToast('clinic','진료 결과를 보냈어요 · 환자 앱에 진료비 결제 요청');setC('paying')}
+function dEndOk(){P.dlg=null;log('의사랑',`진료 완료 · ${P.rx==='발행'?'처방전 발행':'처방 없음'} · 진료비 6,900원 → 등록 카드로 자동 결제`);pcToast('clinic','진료 결과를 보냈어요 · 환자 앱에 진료비 결제 요청');setC('paying')}
 /* 다음 행동 */
 function nextStep(){const c=P.c,n=PN().n;
  if(c==='none')return ['demo','오른쪽 시연 패널에서 진료 대상 · 초진/재진 · 방식을 고르고 ‘환자 앱에서 진료 신청’을 누르세요.'];
@@ -339,7 +339,7 @@ function nextStep(){const c=P.c,n=PN().n;
 /* 화면 설명 */
 const NOTE={
  front:['원무과 외래 (메인)',['기존 진료대기 · 환자 찾기 · 접수실 · 수납 대기 화면에 ‘비대면 관리’ 패널 추가','비대면 관리: 환자 앱에서 신청한 건이 들어옴 · 증상 · 진료 방식 · 초/재진 · 남은 수락 시간','행을 누르면 접수 창 · 20분 안에 접수 또는 반려하지 않으면 자동 취소','접수하면 1진료실 진료대기로 옮겨가고 구분에 ‘비대면’ 표시','진료가 끝나면 수납 대기에 ‘비대면 자동결제 완료’로 들어옴 (따로 수납 안 받음)']],
- reg:['접수 창 (비대면)',['기존 접수 창을 그대로 쓰고 ‘비대면진료’에 체크된 채로 열림','주소: 비대면 환자는 필수 (주민등록 주소지 시 · 도 확인)','환자메모: 환자 앱에서 쓴 증상 · 상세 설명 · 알레르기를 넣어 줌','진찰구분: 의사랑 대면 기록으로 초진 / 재진 미리 채움','‘반려’ 버튼 추가 → 반려 사유 선택','접수(F8) = 진료 확정 → 환자 앱에 진료 확정 알림']],
+ reg:['접수 창 (비대면)',['기존 접수 창을 그대로 쓰고 ‘비대면진료’에 체크된 채로 열림','주소: 비대면 환자는 필수 (주민등록 주소지 시 · 도 확인)','환자메모: 환자 앱에서 쓴 증상 · 상세 설명을 넣어 줌','진찰구분: 의사랑 대면 기록으로 초진 / 재진 미리 채움','‘반려’ 버튼 추가 → 반려 사유 선택','접수(F8) = 진료 확정 → 환자 앱에 진료 확정 알림']],
  reject:['반려 사유 선택',['사유 2가지: 대면진료가 필요해 보여요 / 환자와 연락이 되지 않아요','고른 사유가 환자 앱 진료 거절 안내에 그대로 나옴','반려하면 결제 없음 · 비대면 관리에서 빠짐']],
  room:['진료실',['환자 목록에 [비대면] 표시 · 처방 영역 위에 ‘[비대면 진료]’ 표시와 ‘금일 비대면진료 건수’','초진이면 ‘초진 7일까지’ 경고 · 7일 넘게 처방하면 저장 안 됨','도구모음에 ‘통화시작’ 추가 · 오른쪽 아래 화상 통화 창','통화 창: 통화 시작 → 연결 중 → 통화 중 (음소거 · 카메라 · 통화 종료) → 진료 완료','환자가 3번 받지 않으면 ‘미입장 종료’ (진료비 없음)','전화 진료는 의원 전화 · 의사 휴대폰으로 걸고, 시작 · 종료 시각만 여기서 누름']],
  end:['비대면 진료 완료',['통화를 끝내면 열림 · 처방전 발행 / 처방 없음 선택','진료비(본인부담금) · 서류 확인','진료 완료(F12) → 진료 결과 · 진료비 · 처방전 여부가 환자 앱으로 → 등록된 결제수단으로 자동 결제','[확인 필요] 이 단계를 어느 화면에서 처리할지는 의사랑 쪽과 정해야 함']]};
@@ -417,10 +417,10 @@ function pExpire(){notify('자동 취소',`${PN().n} 신청이 20분 무응답�
 function pCancel(){notify('신청 취소',`${PN().n}님이 신청을 취소했어요`);log('환자 앱','환자가 신청을 취소했어요 (진료 시작 전 · 비용 없음)');setC('cancelled')}
 function pAnswer(){if(P.ai==='idle')P.ai='listen';log('환자 앱',S.method==='화상'?'환자가 화상전화를 받았어요':'환자가 전화를 받았어요');setC('incall')}
 function pPay(ok){const rx=P.rx==='발행';P.rxState=rx?(ok?'sent':'hold'):'none';
- if(ok){notify('결제 완료',`${PN().n} 진료비 6,900원 결제 완료`+(rx?' · 환자가 약국으로 처방전을 보낼 수 있어요':''));log('환자 앱','환자가 앱에서 진료비 결제 (건별 결제)'+(rx?' · 처방전 약국 전송 가능':''))}
- else{notify('미결제',`${PN().n} 진료비 아직 결제 안 됨`+(rx?' · 처방전 약국 전송 보류':''));log('시스템','환자가 아직 진료비를 결제하지 않음 · 환자 앱에 결제 안내 다시 보냄'+(rx?' · 결제될 때까지 처방전 약국 전송 보류':''))}
+ if(ok){notify('결제 완료',`${PN().n} 진료비 6,900원 자동 결제 완료`+(rx?' · 환자가 약국으로 처방전을 보낼 수 있어요':''));log('시스템','등록한 카드로 진료비 6,900원 자동 결제 성공 · 환자에게 결제 알림'+(rx?' · 처방전 약국 전송 가능':''))}
+ else{notify('미결제',`${PN().n} 진료비 자동 결제 실패`+(rx?' · 처방전 약국 전송 보류':''));log('시스템','진료비 자동 결제 실패 · 환자 앱에 다시 결제 요청'+(rx?' · 결제될 때까지 처방전 약국 전송 보류':''))}
  setC(ok?'paid':'payfail')}
-function pRetry(){P.rxState=P.rx==='발행'?'sent':'none';notify('결제 완료',`${PN().n} 진료비 결제 완료`+(P.rx==='발행'?' · 이제 약국으로 처방전을 보낼 수 있어요':''));log('환자 앱','환자가 앱에서 진료비 결제 · 처방전 약국 전송 보류 해제');setC('paid')}
+function pRetry(){P.rxState=P.rx==='발행'?'sent':'none';notify('결제 완료',`${PN().n} 진료비 결제 완료`+(P.rx==='발행'?' · 이제 약국으로 처방전을 보낼 수 있어요':''));log('환자 앱','환자가 결제수단을 바꿔 다시 결제 · 처방전 약국 전송 보류 해제');setC('paid')}
 function pPharm(){P.phRecv=true;notify('처방전 수신 확인',`푸른약국이 ${PN().n}님 처방전을 받았어요`);log('시스템','약국이 처방전 수신 · 의원에 수신 확인 알림');pcRender()}
 function pDrop(){P.drop='re';log('시스템','화상 연결이 끊김 · 30초 동안 자동으로 다시 연결');pcRender()}
 function pReconn(ok){P.drop=ok?'none':'fail';log('시스템',ok?'다시 연결됨 · 진료 이어감':'30초 안에 다시 연결하지 못함');pcRender()}
@@ -437,23 +437,27 @@ function dSaveSet(){P.setOpen=false;log('의사랑',`비대면 설정 저장 · 
 
 /* ---- 원무과 ---- */
 function vStatus(){const f=full();return `<div class="vstat"><i class="${f?'dotr':'dotg'}"></i><b>${!S.mobi?'비대면 연동 꺼짐':!S.accepting?'접수 중지':S.today>=S.limit?'오늘 한도 도달':'비대면 접수 중'}</b><span>오늘 ${S.today} / ${S.limit}건</span><span class="gray">진료 시간 09:00 ~ 18:00 (점심 13~14)</span><span style="flex:1"></span>${f?'<span class="red">환자 앱에 ‘오늘 마감’으로 보여요</span>':''}${WB('환경설정',"envOpen()")}</div>`}
-function dFront(){const n=PN().n,c=P.c;
- const me=(extra)=>({c:['13:52','2350',n,RRN(),SEX(),AGE(),...extra]});
- const q=[{c:['13:21','1340','박가영','970423-2******','여','29세','1진료실','']},{c:['13:28','834','이나리','940813-2******','여','32세','1진료실','']}];
- if(['confirmed','calling','incall'].includes(c))q.push({...me(['1진료실',BDG]),cls:'me'});
- const gb=(m,vt)=>`${BDG} <span class="vgb">${m} · <b class="${vt==='초진'?'org':'blue'}">${vt}</b></span>`,vt=S.noRecord?'초진':'재진',sym=S.noRecord?'콧물 · 기침':'지난번과 같은 증상';const vrow=(st,room,no,extra)=>({c:['13:52','2350',n,RRN(),SEX(),AGE(),sym,room,gb(S.method,vt),st,no,'','본인'],...extra});const v=[];
- if(c==='applied')v.push(vrow('<b class="red">수락 대기 17분</b>','','',{cls:'me'+(P.dlg?' sel':''),on:"P.dlg='reg';P.regTab='접수';pcRender()",k:'vrow'}));else if(['confirmed','calling','incall'].includes(c))v.push(vrow(c==='incall'?'<b class="green">진료 중</b>':c==='calling'?'<b class="org">호출 중</b>':'진료 대기','1진료실','1',{cls:'me',k:'vrow'}));else if(['paying','paid','payfail'].includes(c))v.push(vrow('진료 완료','1진료실','1',{cls:'me',k:'vrow'}));else{const Lb={rejected:'반려',expired:'자동 취소',cancelled:'환자 취소',noshow:'미입장 종료',ccanceled:'의원 취소'}[c];if(Lb)v.push(vrow(Lb,'','',{cls:'old',k:'endrow'}))}v.push({c:['13:05','547','김가람','761013-2******','여','51세','허리 통증','',gb('화상','초진'),'자동 취소','','','본인'],cls:'old'},{c:['12:40','1953','김나래','631005-2******','여','63세','혈압약','1진료실',gb('전화','재진'),'진료 완료','','','본인'],cls:'old'});
+function dFront(){const n=PN().n,c=P.c,MB='<i class="mbi" title="모비 비대면 진료 환자">✚</i>';
+ /* 12.14: 원무과는 의사랑 접수실 패널을 그대로 씀 · 모비 신청은 수진자명 앞 ✚ 아이콘으로 섞여 들어옴 · ‘모비 접수’ 체크 · ⚙ 설정 */
+ const sym=S.noRecord?'콧물 · 기침':'지난번과 같은 증상';
+ const q=[{c:['13:21','1340','박가영','970423-2******','여','29세','혈압약 재처방','1진료실','','1','','본인']},{c:['13:28','834','이나리','940813-2******','여','32세','','1진료실','','2','','본인']}];
+ if(['confirmed','calling','incall'].includes(c))q.push({c:['13:52','2350',MB+n,RRN(),SEX(),AGE(),sym,'1진료실',BDG,'3','','본인'],cls:'me'});
+ const v=[];if(c==='applied')v.push({c:['13:52','2350',MB+n,RRN(),SEX(),AGE(),sym,'1진료실',BDG,'1','','본인'],cls:'me'+(P.dlg?' sel':''),on:"P.dlg='reg';P.regTab='접수';pcRender()",k:'vrow'});
  const rxs={sent:P.phRecv?'<b class="green">약국 수신</b>':'<b class="green">전송됨</b>',hold:'<b class="red">보류</b>',none:'-'}[P.rxState];
- const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',n,AGE(),'14:21','6,900','1진료실','건강보험',rxs,c==='paid'?'<b class="green">비대면 결제 완료</b>':c==='paying'?'<b class="org">환자 결제 대기</b>':'<b class="red">미결제 · 환자 앱 결제 안내</b>'],cls:'me'}]:[];
- const nn=P.ntf.length;
+ const pay=['paying','paid','payfail'].includes(c)?[{c:['2350',MB+n,AGE(),'13:52','6,900','1진료실','건강보험',BDG,rxs,c==='paid'?'<b class="green">자동 결제 완료</b>':c==='paying'?'<b class="org">자동 결제 중</b>':'<b class="red">결제 실패 · 앱 재결제 안내</b>'],cls:'me',k:'payrow'}]:[];
+ const WL=['수시','차트번호','수진자명','주민등록번호','성별','나이','특기사항','진료실','구분','순번','만성','피보험자'];
+ const CK='<span style="flex:1"></span>☐ 보류 ☐ 똑닥 접수 <span class="gray">⚙</span>';
  return `<div class="win full">${WT('🗂️',`원무과 외래 [틀버전 : 5.5.6.0] [사용자정보 : ${S.doc.n}(doctor)] - ${S.doc.h}`)}${WM(['환자찾기(P)','대기(D)','수납(R)','마감(C)','도구(T)','실행','화면(V)','공단연계','도움말(H)'])}
- ${WTB([['🧾','영수증'],['💳','진료비'],['🖨️','차트출력'],['🧪','검사결과'],['📄','발급조회'],['|'],['💰','미수환불'],['📇','보험이력'],['📅','예약현황'],['🔎','처방조회'],['📤','원외처방'],['|'],['⚙️','환경설정',"envOpen()",'setbtn','newo'],['⏻','종료']])}
+ ${WTB([['🧾','영수증'],['💳','진료비'],['🖨️','차트출력'],['🧪','검사결과'],['📄','발급조회'],['|'],['💰','미수환불'],['📇','보험이력'],['📅','예약현황'],['🔎','처방조회'],['📤','원외처방'],['|'],['⚙️','환경설정',"envOpen()",'setbtn','newo'],['➕','똑닥'],['⏻','종료'],['🅰','의사랑AI']])}
  <div class="dfront">
   ${PNL('환자 찾기 [F3] : 마지막 차트번호 2350',`<div class="srch">검색 <select><option>수진자명</option></select><input value="김"></div>`+GT(['차트번호','수진자명','성별','주민등록번호'],[{c:['547','김가람','여','761013-2******']},{c:['1953','김나래','여','631005-2******']},{c:['167','김도윤','남','891111-1******']}],6)+`<div class="srch" style="justify-content:flex-end">${WB('신규(N)')}${WB('수정(E)')}${WB('접수(J)')}</div>`)}
-  ${PNL(`진료대기[F4]: 1진료실(진료중: ${c==='incall'?1:0}명, 대기: ${q.length}명)`,`<div class="srch"><select><option>1진료실</option></select><span style="flex:1"></span>☐ 보류 ☐ 똑닥 접수</div>`+GT(['수시','차트번호','수진자명','주민등록번호','성별','나이','진료실','구분'],q,6)+SRCH)}
-  ${PNL('진료대기[F4]: 2진료실(진료중: 0명, 대기: 0명)',`<div class="srch"><select><option>2진료실</option></select><span style="flex:1"></span>☐ 보류 ☐ 똑닥 접수</div>`+GT(['수시','차트번호','수진자명','주민등록번호','성별','나이','진료실','구분'],[],6)+SRCH)}
-  ${NW(PNL(`진료대기[F4]: 비대면 관리(수락 대기: ${c==='applied'?1:0}명, 진료 대기: ${['confirmed','calling','incall'].includes(c)?1:0}명)`,vStatus()+`<div class="srch"><b class="vmt">비대면 관리</b><span style="flex:1"></span>☐ 보류 ☐ 똑닥 접수</div>`+GT(['수시','차트번호','수진자명','주민등록번호','성별','나이','특기사항','진료실','구분','상태','순번','만성','피보험자'],v,8)+`<div class="srch"><span class="gray">모비 비대면 신청과 진료가 모두 여기 모여요 · 수락 대기 행을 누르면 신청서와 접수 창이 열려요 (20분 안에 접수 또는 반려)</span></div>`),'신규 · 비대면 관리 · 신청서')}
-  ${PNL('수납 대기 [F5]: 1진료실 ( '+pay.length+' 명 )',`<div class="srch"><span class="tabb on">수납대기</span><span class="tabb">수납완료</span></div>`+NW(GT(['차트번호','수진자명','나이','접수시간','본인부담','진료실','보험구분','처방전','결제'],pay,8),'신규 · 처방전 상태')+`<div class="srch"><span style="flex:1"></span>${WB('일괄수납(A)')}${WB('자동수납(+)')}${WB('확인수납(B)')}</div>`)}
+  ${PNL(`진료대기[F4]: 1진료실(진료중: ${c==='incall'?1:0}명, 대기: ${q.length}명)`,`<div class="srch"><select><option>1진료실</option></select>${CK}</div><div data-h="room1">`+GT(WL,q,6)+'</div>'+SRCH)}
+  ${PNL('진료대기[F4]: 2진료실(진료중: 0명, 대기: 0명)',`<div class="srch"><select><option>2진료실</option></select>${CK}</div>`+GT(WL,[],6)+SRCH)}
+  ${PNL(`진료대기[F4]: 접수실(진료중: 0명, 대기: ${v.length}명)`,`<div class="srch"><select style="width:150px"><option>접수실</option></select><span style="flex:1"></span>☐ 보류 ☐ 똑닥 접수 ${NW(`<b data-h="mobichk" onclick="P.mobiChk=!P.mobiChk;pcRender()" style="cursor:pointer">${P.mobiChk?'☑':'☐'} 모비 접수</b>`,'신규')} <span class="gray" data-h="vset" onclick="envOpen('set')" style="cursor:pointer;margin:0 6px 0 4px" title="비대면 진료 설정">⚙</span></div>`+GT(WL,v,12)+`<div class="srch"><span class="gray">모비로 신청한 건은 수진자명 앞 ✚ 아이콘으로 접수실에 함께 들어와요 · 행을 누르면 접수 창, 우클릭 › 비대면 정보 조회에서 반려</span></div>`)}
+  <div style="display:flex;flex-direction:column;gap:4px;min-height:0">
+  ${PNL('예약관리 : ( 0 명 )',`<div class="srch"><select><option>전체</option></select><select><option>전체(예약구분)</option></select></div>`+GT(['순번','차트번호','성명','접수','예약일','예약시간','진료실','예약구분'],[],3),'','flex:none')}
+  ${PNL('수납 대기 [F5]: 1진료실 ( '+pay.length+' 명 )',`<div class="srch"><span class="tabb on">수납대기</span><span class="tabb">수납완료</span></div>`+NW(GT(['차트번호','수진자명','나이','접수시간','총금액','진료실','보험구분','특기사항','처방전','비대면 결제'],pay,6),'신규 · 비대면 결제 · 처방전 상태')+`<div class="srch"><span style="flex:1"></span>${WB('일괄수납(A)')}${WB('자동수납(+)')}${WB('확인수납(B)')}</div>`,'','flex:1')}
+  </div>
  </div>
  ${P.dlg==='reg'||P.dlg==='reject'?dReg():''}${P.dlg==='reject'?dReject():''}${P.envOpen?dEnv():''}</div>`}
 function jud(cv){return S.noRecord?`<div class="jud f"><b>초진</b><span>${P.conv?'의사가 재진 → 초진으로 전환함':'의사랑에 6개월 안 대면 기록 없음'} · 주민등록 주소지 서울 = 의원 서울 ✓ · 화상만 · 처방 7일까지</span></div>`:`<div class="jud"><b>재진</b><span>최종 대면 진료 2026-10-14 · 같은 진료과(내과) · 6개월 안 ✓ · 전화 진료 가능</span><span style="flex:1"></span>${cv?WB('초진으로 전환','dConvert()','conv','','red'):''}</div>`}
@@ -466,7 +470,7 @@ function dReg(){const w=PN(),t=P.regTab;return `<div class="modal" style="left:3
   <label>이름</label><input value="${w.n}"><label>휴대전화</label><input value="010-0000-0000">
   <label>주민번호</label><input value="${RRN()}"><label>생일/나이</label><input value="${w.age}">
   <label>주소</label>${NW(`<input class="req" value="서울특별시 마포구 (시 · 도 확인 완료)">`,'필수 · 비대면')}
-  <label>환자메모</label>${NW(`<input value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요 · 알레르기: 페니실린">`,'신규 · 증상')}
+  <label>환자메모</label>${NW(`<input value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요">`,'신규 · 증상')}
  </div>
  <div class="dsec"><b class="blue">✔ 접수정보 내역</b></div>
  <div class="frm">
@@ -477,17 +481,14 @@ function dReg(){const w=PN(),t=P.regTab;return `<div class="modal" style="left:3
  <div class="mbtn">${WB('가족접수(E)')}${NW(WB('반려',"P.dlg='reject';pcRender()",'rej','','red'),'신규')}${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`}
 function dApp(){const w=PN();return `<div class="appv">
- <span>진료 대상</span><b>${w.n} (${w.r} · ${w.age}) · 본인확인 완료</b>
+ <span>진료 대상</span><b>${w.n} (${w.r} · ${w.age})</b>
+ <span>본인인증</span><b>완료 <span style="font-weight:400;color:#888">· 신청 때 앱에서 확인 (6개월마다 다시 인증)</span></b>
  <span>진료 방식 · 시간</span><b>${S.method} · 지금 바로 · 신청 13:52</b>
  <span>진료과 · 의사</span><b>감기·비염 · ${S.doc.n}</b>
  <span>주요 증상</span><span><i class="chip2">콧물</i><i class="chip2">기침</i></span>
  <span>상세 설명</span><b style="font-weight:400">${S.noRecord?'어제부터 콧물이 나고 밤에 기침이 심해요.':'지난번과 같이 콧물과 기침이 있어요. 3일째예요.'}</b>
  <span>증상 사진</span><span><i class="phx">사진 1</i><span class="gray">위치 정보 지움</span></span>
- <span>과거력</span><b style="font-weight:400">없음</b>
- <span>알레르기</span><b class="red">페니실린</b>
- <span>복용 중인 약</span><b style="font-weight:400">없음</b>
- ${w.kid?'<span>키 · 몸무게</span><b style="font-weight:400">128cm · 26kg</b>':''}
- <span>결제수단</span><b style="font-weight:400">진료 후 앱에서 건별 결제 (카드 등록 없음)</b>
+ <span>결제수단</span><b style="font-weight:400">카드 등록됨 · 진료 후 자동 결제</b>
  <span>동의</span><b style="font-weight:400">민감정보 · 제3자 제공 · 유의사항 ✓</b>
  <span>재진 판별 근거</span><b style="font-weight:400">${S.noRecord?'대면 기록 없음 → 초진 지역(주소지 시 · 도) 확인 통과':'2026-10-14 대면 진료 (상병 J00) · 같은 증상이라고 응답'}</b>
  </div>`}
@@ -501,12 +502,12 @@ function dSet(){const D=Object.keys(S.depts);return `<div class="modal" style="l
  <div class="mbtn">${WB('저장','dSaveSet()','saveset','','pri')}${WB('닫기',"P.setOpen=false;pcRender()")}</div></div></div>`}
 function dNtf(){return `<div class="modal" style="left:700px;top:80px;width:520px">${WT('🔔','비대면 알림')}<div class="mb">${NW(`<div style="background:#fff;border:1px solid #aaa;padding:6px 10px;height:330px;overflow:hidden">${P.ntf.length?P.ntf.map(([t,k,m])=>`<div class="nl"><span class="gray">${t}</span><b class="${k.includes('실패')||k.includes('미결제')||k.includes('취소')?'red':'blue'}">${k}</b><span>${m}</span></div>`).join(''):'<p class="gray">아직 알림이 없어요.</p>'}</div><p class="gray" style="margin-top:6px">신규 신청 · 취소(환자 · 자동) · 결제 완료 · 미결제 · 처방전 수신 확인을 알려요. 의사랑이 최소화돼 있어도 오른쪽 아래에 떠요.</p>`,'신규 · 3.3.7')}<div class="mbtn">${WB('닫기',"P.nOpen=false;pcRender()")}</div></div></div>`}
 function dEnd(){const W=['처방이 필요 없음','비대면으로 처방할 수 없는 약'];return `<div class="modal" style="left:380px;top:110px;width:520px">${WT('🩺','비대면 진료 완료 · 진료비 확정')}<div class="mb">${NW(`<div class="frm"><label>환자</label><input value="${PN().n} (${S.method} · ${S.noRecord?'초진':'재진'})"><label>진료 결과</label><select><option>진료 완료</option></select>
- <label>총 진료비</label><input value="23,000원 (의사랑 수가 계산)"><label>본인부담</label><input value="6,900원 · 환자 앱 건별 결제">
- <label>서류</label><input value="없음 (MVP 제외)"><label>결제 방식</label><input value="환자가 앱에서 결제"></div>
+ <label>총 진료비</label><input value="23,000원 (의사랑 수가 계산)"><label>본인부담</label><input value="6,900원 · 등록 카드로 자동 결제">
+ <label>서류</label><input value="없음 (MVP 제외)"><label>결제 방식</label><input value="자동 결제 (환자가 신청 때 등록한 카드)"></div>
  <div class="dsec"><b class="blue">✔ 처방전</b></div><div style="background:#e8e8e8;border:1px solid #aaa;padding:8px;border-radius:4px">
  <label class="rad" onclick="P.rx='발행';pcRender()">${P.rx==='발행'?'◉':'○'} 처방전 발행 · 페이퍼리스 전송 (출력 안 함) ${S.noRecord?'<b class="red">· 초진 7일까지</b>':''}</label>
  <label class="rad" onclick="P.rx='없음';pcRender()">${P.rx==='없음'?'◉':'○'} 처방 없음 ${P.rx==='없음'?`— 사유 <select onchange="P.rxWhy=this.selectedIndex">${W.map((w,i)=>`<option ${P.rxWhy===i?'selected':''}>${w}</option>`).join('')}</select>`:''}</label></div>
- <p class="gray" style="margin:8px 0">진료 완료를 누르면 진료 결과 · 진료비 · 처방전이 환자 앱으로 가고, 환자가 앱에서 진료비를 결제해요 (카드 등록 · 자동 결제 없음). 결제 전에는 처방전을 약국으로 보낼 수 없어요.</p>`,'신규 · 3.3.5')}
+ <p class="gray" style="margin:8px 0">진료 완료를 누르면 진료 결과 · 진료비 · 처방전이 환자 앱으로 가고, 환자가 등록한 카드로 진료비가 자동 결제돼요. 실패하면 환자 앱에서 다시 결제해요. 결제 전에는 처방전을 약국으로 보낼 수 없어요.</p>`,'신규 · 3.3.5')}
  <div class="mbtn">${WB('진료 완료(F12)','dEndOk()','endok','','pri')}${WB('취소',"P.dlg=null;pcRender()")}</div></div></div>`}
 
 /* ---- 진료실 ---- */
@@ -523,7 +524,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
  const canCall=sel&&c==='confirmed';
  const hist=sel?(P.ai==='in'?`<b>${S.doc.n} 2026-12-07 (AI 초안 확인)</b><br>S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음<br>O&gt; 인후 발적 경미 · 호흡 곤란 없음<br>A&gt; # 급성 비인두염<br>P&gt; 대증 처방 3일<br><br>`:'')+(!S.noRecord||P.conv?`${S.doc.n} 2026-10-14<br>S&gt; 콧물 · 기침 3일<br>A&gt; # 급성 비인두염<br>P&gt; 예시약A정 외 2종 3일`:'과거 기록 없음 (초진)'):'';
  return `<div class="win full">${WT('🩺',`진료실-${sel?n:''} [외래] [틀버전 : 5.5.6.0] [사용자: ${S.doc.n}(doctor)]`)}${WM(['환자','편집','코드조회','보기','환자조회','도구','작성','실행','창','공단연계','도움말'])}
- ${WTB([['🪟','화면정리'],['🔄','새로고침'],['👥','전체환자'],['✅','외래완료'],['❎','환자닫기'],['|'],['🧾','청구환자'],['👪','가족조회'],['⭐','특정처방'],['🔬','검사뷰어'],['📌','진료F/U'],['|'],['📄','증명서'],['🖨️','차트출력'],['⚙️','환경설정'],['⏻','종료'],['📹','통화시작',canCall?'dCall()':'','call','new'+(canCall?'':' dis')]])}
+ ${WTB([['🪟','화면정리'],['🔄','새로고침'],['👥','전체환자'],['✅','외래완료'],['❎','환자닫기'],['|'],['🧾','청구환자'],['👪','가족조회'],['⭐','특정처방'],['🔬','검사뷰어'],['📌','진료F/U'],['|'],['📄','증명서'],['🖨️','차트출력'],['⚙️','환경설정'],['⏻','종료'],['🌐','의사랑AI','','aitb','new']])}
  <div class="droom">
   <div class="col">
    <div class="bar">✔ 접수일:2026-12-07, 진료시간:${sel?'13:52:10':''} &lt;진료기록(F4,F5)&gt;</div>
@@ -537,7 +538,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
   <div class="col" style="flex:1.1">
    <div class="tabs"><span class="on">전체 ${pts.length}명</span><span>대기 ${pts.length}명</span><span>보류 0명</span></div>
    ${NW(GT(['차트번','이름','나이','성별','접수시간','초/재','진료실'],pts,4),'신규 · [비대면] 표시')}
-   <div class="bar">✔ 명세서 기재메모</div><div class="memo">${sel?'[비대면] '+S.method+' 진료 · 증상: 콧물 · 기침 · 알레르기: 페니실린':''}</div>
+   <div class="bar">✔ 명세서 기재메모</div><div class="memo">${sel?'[비대면] '+S.method+' 진료 · 증상: 콧물 · 기침':''}</div>
    <div class="bar">✔ 과거기록(^F3)</div><div class="memo tall">${hist}</div>
   </div>
   <div class="col" style="flex:1.1">
@@ -549,9 +550,9 @@ function dVideo(){const n=PN().n,c=P.c,sel=P.dsel,ph=S.method==='전화';
  if(!sel||!['confirmed','calling','incall','paying','paid','payfail'].includes(c))return `<div class="vbox"><div class="vt"><div class="vi">👤</div><b>환자를 고르세요</b><span>진료실 환자 목록에서 비대면 환자를 고르면 통화할 수 있어요</span></div></div>`;
  if(P.call==='on'&&P.drop==='re')return `<div class="vbox"><div class="vt vbig"><div class="vi ring">📶</div><b>연결이 끊겼어요</b><span>다시 연결하는 중… (30초)</span>${WB('전화로 전환','dToPhone()','tophone')}</div></div>`;
  if(P.call==='on'&&P.drop==='fail')return `<div class="vbox"><div class="vt vbig"><div class="vi">⚠️</div><b>다시 연결하지 못했어요</b><span>화상전화를 다시 걸거나 전화로 바꿔 진료를 이어가세요</span><button class="vbtn" onclick="dRecall()" ${HK('recall')}>화상 다시 걸기</button><button class="vbtn gray" onclick="dToPhone()" ${HK('tophone')}>전화로 전환</button></div></div>`;
- if(P.call==='on')return `<div class="vbox on"><div class="vt vbig"><div class="vi">${ph?'📞':'🙂'}</div><b>${n} 환자</b><span class="green">● ${S.method} 통화 중 04:12</span></div><div class="vt"><div class="vi">🩺</div><b>${S.doc.n}</b><span>${ph?'의원 전화':'내 화면'}</span></div><div class="vctl"><button>🎙️</button><button>📷</button><button class="end" onclick="dHang()" ${HK('hang')}>통화 종료</button></div></div>`;
+ if(P.call==='on')return `<div class="vbox on"><div class="vt vbig"><div class="vi">${ph?'📞':'🙂'}</div><b>${n} 환자</b><span class="green">● ${S.method} 통화 중 04:12</span></div><div class="vt"><div class="vi">🩺</div><b>${S.doc.n}</b><span>${ph?'의사랑AI 음성 통화':'내 화면'}</span></div><div class="vctl"><button>🎙️</button><button>📷</button><button class="end" onclick="dHang()" ${HK('hang')}>통화 종료</button></div></div>`;
  if(P.call==='ring')return `<div class="vbox"><div class="vt vbig"><div class="vi ring">${ph?'📞':'📹'}</div><b>${n} 환자</b><span>연결 중… 환자가 받기를 기다리고 있어요</span><button class="vbtn gray" onclick="back()">끊기 (안 받음)</button></div></div>`;
- if(P.call==='ended')return `<div class="vbox"><div class="vt vbig"><div class="vi">✅</div><b>통화가 끝났어요</b><span>${c==='paid'?'진료비 결제 완료':c==='payfail'?'미결제 · 처방전 약국 전송 보류':c==='paying'?'환자 결제 대기 중…':'AI 초안을 확인하고 진료 완료를 누르세요'}</span>${c==='incall'?`<button class="vbtn" onclick="P.dlg='end';pcRender()" ${HK('endbtn')}>진료 완료</button>`:''}</div></div>`;
+ if(P.call==='ended')return `<div class="vbox"><div class="vt vbig"><div class="vi">✅</div><b>통화가 끝났어요</b><span>${c==='paid'?'진료비 자동 결제 완료':c==='payfail'?'자동 결제 실패 · 처방전 약국 전송 보류':c==='paying'?'자동 결제 중…':'AI 초안을 확인하고 진료 완료를 누르세요'}</span>${c==='incall'?`<button class="vbtn" onclick="P.dlg='end';pcRender()" ${HK('endbtn')}>진료 완료</button>`:''}</div></div>`;
  return `<div class="vbox"><div class="vt vbig"><div class="vi">👤</div><b>${n} 환자</b><span>통화를 시작해주세요${P.miss?` · 안 받음 ${P.miss}/3`:''}</span><button class="vbtn" onclick="dCall()" ${HK('call2')}>통화 시작</button>${P.miss>=3?`<button class="vbtn red" onclick="go('NOSHOW')">미입장 종료</button>`:''}</div></div>`}
 
 /* ---- 추가: 대면 환자 전자처방전 앱 전송 ---- */
@@ -609,13 +610,13 @@ function nextStep(){const c=P.c,n=PN().n;
  const M={rejected:'반려했어요. 환자 앱에 사유가 안내됐어요.',expired:'20분 무응답으로 자동 취소됐어요.',cancelled:'환자가 신청을 취소했어요.',noshow:'미입장 종료됐어요. 진료비는 없어요.'};
  return ['demo',M[c]+' 시연 패널에서 다음 환자를 받아 보세요.']}
 const NOTE2={
- front:['원무과 외래 (메인)','3.3.2 · 3.3.3 · 3.3.7',['비대면 관리 패널 추가: 접수 상태 · 오늘 접수 건수 / 한도 · 진료 시간이 맨 위에','목록: 수신 시각 · 증상 · 방식 · 재진 판별 결과 · 남은 수락 시간 · 지난 건(자동 취소 · 완료)','수락 대기 행을 누르면 신청서와 접수 창 · 20분 안에 접수 또는 반려하지 않으면 자동 취소','도구모음 ‘비대면 설정’ · ‘비대면 알림’(안 읽은 수) 추가','수납 대기: 비대면 건은 결제(환자 앱 건별 결제) · 처방전 상태(전송됨 / 보류 / 약국 수신) 표시']],
+ front:['원무과 외래 (메인)','3.3.2 · 3.3.3 · 3.3.7',['비대면 관리 패널 추가: 접수 상태 · 오늘 접수 건수 / 한도 · 진료 시간이 맨 위에','목록: 수신 시각 · 증상 · 방식 · 재진 판별 결과 · 남은 수락 시간 · 지난 건(자동 취소 · 완료)','수락 대기 행을 누르면 신청서와 접수 창 · 20분 안에 접수 또는 반려하지 않으면 자동 취소','도구모음 ‘비대면 설정’ · ‘비대면 알림’(안 읽은 수) 추가','수납 대기: 비대면 건은 결제(등록 카드 자동 결제) · 처방전 상태(전송됨 / 보류 / 약국 수신) 표시']],
  set:['비대면 진료 설정','3.3.1 · 4.2.2',['접수 상태: 접수 중 / 일시 중지','하루 접수 한도 · 도달하면 자동 ‘오늘 마감’','진료 가능 시간 (요일별 · 점심) · 휴진은 의사랑 설정을 따름','비대면 진료과목 = 환자 앱 진료과 · 증상 목록','참여 의사 · 방식 · 오늘 상태 (진료 중 / 오늘 마감 / 목록에 안 보임) → 환자 앱 의사 목록 표시와 같음']],
  reg:['접수 창','3.3.2 · 3.3.3 · 3.3.6',['주소 · 환자메모(증상)는 모비 앱 정보로 채워져요','진찰구분은 의사랑이 지금 기준대로 산정한 진찰료 초진 · 재진 (일반 30일 · 만성 90일)','☑ 비대면진료 자동 체크 (비대면 재진 판정은 비대면 정보 창에서)','비대면 정보 · 반려는 비대면 관리에서 우클릭 › 비대면 정보 조회 · 접수(F8) = 진료 확정 → 환자 앱 알림']],
- app:['비대면 신청서 조회','3.3.2 · 4.2.6',['환자 앱 신청서를 그대로 보여 줌: 대상 · 방식 · 증상 · 상세 설명 · 사진 · 과거력 · 알레르기 · 복용 약 · 서류','결제수단 등록 · 필수 동의 · 본인확인 여부','재진 판별 근거','[확인 필요] 사진 원본 보관 위치 · 기간']],
+ app:['비대면 신청서 조회','3.3.2 · 4.2.6',['환자 앱 신청서를 그대로 보여 줌: 대상 · 방식 · 증상 · 상세 설명 · 사진 · 서류','결제수단 등록 · 필수 동의 · 본인확인 여부','재진 판별 근거','[확인 필요] 사진 원본 보관 위치 · 기간']],
  reject:['반려 사유 선택','3.3.3',['사유 2가지: 대면진료가 필요해 보여요 / 환자와 연락이 되지 않아요','고른 사유가 환자 앱 진료 거절 안내에 그대로 나옴 · 결제 없음']],
- room:['진료실 · 화상 진료 · AI 차팅','3.3.4 · 3.3.6',['[비대면 진료] 표시 · 초진/재진 · 방식 · 금일 비대면진료 건수','초진이면 ‘초진 7일까지’ · 재진은 통화 전 ‘초진으로 전환’ 가능','통화시작 · 화상 통화 창 [미결: 화상 화면 개발 주체 — 의사랑 내장 / 모비 웹뷰]','AI 자동 차팅: 통화 중 대화를 듣고 S/O/A/P 초안 → 의사가 확인 후 차트에 넣기','연결 끊김: 30초 자동 다시 연결 → 실패하면 화상 다시 걸기 또는 전화로 전환','3번 안 받으면 미입장 종료']],
- end:['진료 완료 · 진료비 확정 · 처방전','3.3.5',['진료비: 의사랑 수가 계산 결과 · 본인부담금은 환자가 앱에서 건별 결제 (카드 등록 없음)','처방전 발행 = 페이퍼리스 전송 (출력 안 함) · 초진 7일 제한','처방 없음이면 사유 선택 (처방 필요 없음 / 비대면 처방 불가 약)','결제 전에는 처방전 약국 전송 보류 → 결제되면 전송 가능 (3.3.6)']],
+ room:['진료실 · 화상 · 전화 진료 · AI 차팅','3.3.4 · 3.3.6',['[비대면 진료] 표시 · 초진/재진 · 방식 · 금일 비대면진료 건수','초진이면 ‘초진 7일까지’ · 재진은 통화 전 ‘초진으로 전환’ 가능','통화시작 · 화상 통화 창 [미결: 화상 화면 개발 주체 — 의사랑 내장 / 모비 웹뷰]','AI 자동 차팅: 통화 중 대화를 듣고 S/O/A/P 초안 → 의사가 확인 후 차트에 넣기','연결 끊김: 30초 자동 다시 연결 → 실패하면 화상 다시 걸기 또는 전화로 전환','3번 안 받으면 미입장 종료']],
+ end:['진료 완료 · 진료비 확정 · 처방전','3.3.5',['진료비: 의사랑 수가 계산 결과 · 본인부담금은 등록 카드로 자동 결제 (실패하면 앱에서 다시 결제)','처방전 발행 = 페이퍼리스 전송 (출력 안 함) · 초진 7일 제한','처방 없음이면 사유 선택 (처방 필요 없음 / 비대면 처방 불가 약)','결제 전에는 처방전 약국 전송 보류 → 결제되면 전송 가능 (3.3.6)']],
  face:['대면 환자 전자처방전 앱 전송','추가',['대면 진료 환자도 종이 대신 전자처방전을 모비 앱으로 보냄','진료실 처방 영역 위 ‘전자처방전 앱 전송’ · ‘종이 처방전 출력’','휴대전화로 앱 가입 · 처방전 받기 동의 확인 · 미가입이면 종이 출력','보내면 환자 앱 ‘처방전이 나왔어요’ → 환자가 약국 선택 · 진료비는 원무과에서 평소처럼 수납','약국이 받으면 ‘처방전 수신 확인’ 알림','[확인 필요] 대면 환자 앱 연결 방법 (휴대전화 조회 / 접수 때 동의) · 법적 근거']],
  ntf:['비대면 알림','3.3.7',['신규 신청 · 신청 취소 · 자동 취소 · 결제 완료 · 미결제 · 처방전 수신 확인','오른쪽 아래 팝업 + 도구모음 🔔 안 읽은 수 · 알림 목록']]};
 function noteKey(){return P.setOpen?'set':P.nOpen?'ntf':P.fmode&&P.dwin==='room'?'face':P.dlg==='reject'?'reject':P.dlg==='reg'?(P.regTab==='신청서'?'app':'reg'):P.dlg==='end'?'end':P.dwin==='room'?'room':'front'}
@@ -808,7 +809,7 @@ function obForm(){const f=P.ob.f,o=P.ob;const fees=OB_FEE[f.feeTab];
  <h4>진료 증상 <b style="color:#e03131">*</b></h4><div class="sg">${OB_SYM.map(([g,a])=>`<span>${g}</span><div>${a.map(s=>`<span class="chip ${f.sym[s]?'on':''}" onclick="obTog('sym','${s}')">${s}</span>`).join('')}</div>`).join('')}</div>
  <h4>진료 시간 <b style="color:#e03131">*</b></h4><div class="ftabs">${['진료 시간','휴식 시간'].map(t=>`<b class="${f.hTab===t?'on':''}" onclick="P.ob.f.hTab='${t}';pcRender()">${t}</b>`).join('')}</div>
  ${obHours(f.hTab==='진료 시간'?'hrs':'brk')}
- <h4>20분당 최대 인원 <b style="color:#e03131">*</b></h4><div style="display:flex;align-items:center;gap:8px"><input class="n" style="width:80px" value="${f.cap}" oninput="this.value=this.value.replace(/[^0-9]/g,'');P.ob.f.cap=Math.max(1,+this.value||1)"> 명 <span class="hint">환자 앱 진료 시간(20분 칸)마다 받을 수 있는 인원이에요. 차면 그 시간은 마감돼요 (반려 · 취소 건은 세지 않음).</span></div>
+ <h4>20분당 최대 인원 <b style="color:#e03131">*</b></h4><div style="display:flex;align-items:center;gap:8px"><input class="n" style="width:80px" value="${f.cap}" oninput="this.value=this.value.replace(/[^0-9]/g,'');P.ob.f.cap=Math.max(1,+this.value||1)"> 명 <span class="hint">환자 앱 진료 시간(20분 칸)마다 받을 수 있는 인원이에요. 차면 그 시간은 마감돼요 (반려 · 취소 · 미입장 종료 건은 세지 않음).</span></div>
  ${o.err?`<div class="err">${o.err}</div>`:''}
  <button class="obtn" onclick="obReg()" data-h="ob-reg">등록</button>`}
 function dBrowser(){const o=P.ob;const url=o.step==='terms'?'https://doctor.mobi.example.com/join/terms':o.step==='form'?'https://doctor.mobi.example.com/mypage/telemedicine':'https://doctor.mobi.example.com/dashboard';
@@ -1111,7 +1112,7 @@ dReg=function(){const w=PN(),vt=feeRevisit()?'2 재진':'1 초진',ck=(on,t)=>`<
   <label>생일/나이</label><span class="row"><input value="${regBirth()}"><input value="${w.age}" style="width:52px;flex:none"></span><label>전화번호</label><input>
   <label>우편번호</label><span class="row s3"><input value="04100" style="width:120px;flex:none"><span class="bk">📖</span><span class="g">☑ 연락되는 주소임 &nbsp; ☐ 메세지수신거부</span></span>
   <label>주소</label><span class="s3">${NW(`<input class="w req" ${HK('vaddr')} value="서울특별시 마포구 월드컵로 00, 000동 000호">`,'필수 · 비대면')}</span>
-  <label>환자메모</label><span class="s3">${NW(`<input class="w" ${HK('vmemo')} value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요 · 알레르기: 페니실린">`,'신규 · 증상')}</span>
+  <label>환자메모</label><span class="s3">${NW(`<input class="w" ${HK('vmemo')} value="[비대면 증상] 콧물 · 기침 / 어제부터 콧물이 나고 밤에 기침이 심해요">`,'신규 · 증상')}</span>
   <label>환자그룹</label><span class="row s3"><select><option>없음</option></select><select><option>없음</option></select><select><option>없음</option></select></span>
   <span class="s3" style="grid-column:2/-1;text-align:right;font-weight:700">외국인/기타 등록번호 <span class="bk">📖</span></span>
  </div>
@@ -1130,7 +1131,7 @@ dReg=function(){const w=PN(),vt=feeRevisit()?'2 재진':'1 초진',ck=(on,t)=>`<
   <label>진료과</label><select><option>1진료실</option></select><label>감액</label><select><option>감액</option></select>
   <label>진찰구분</label><span class="row s3"><select ${HK('vtsel')}><option>${vt}</option></select><select><option>1 주간</option></select><select><option>1 일반</option></select><select><option>0 없음</option></select></span>
   <label>특기사항</label><input class="w s3" value="비대면 ${S.method} 진료">
-  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
+  <div class="rcks">${ck(0,'결과 문의 우선 접수')}${ck(0,'비급여 시술')}<span></span><span></span>${ck(0,'당일 내원 재접수')}${NW(`<span ${HK('vck')}>☑ <u><b>비대면진료</b></u></span>`,'신규 · 자동 체크')}${ck(0,'건강검진')}${ck(0,'신속항원')}${ck(0,'대기순서 변경')}</div>
  </div>
  <div class="rbtn">${WB('가족접수(F)')}<span style="flex:1"></span>${WB('접수(F8)','dAccept()','reg','','pri')}${WB('수정(F7)')}${WB('가족등록(F6)')}${WB('취소(C)',"P.dlg=null;pcRender()")}</div>
  </div></div>`};
@@ -1260,7 +1261,7 @@ const DRS_LIST=[
  m:[['t:진료 과목','진료 과목 (필수)','환자 앱 진료과 목록과 같은 코드예요. 1개 이상 골라야 해요.'],
     ['t:진료 증상','진료 증상 (필수)','분류별 증상 칩이에요. 환자가 고른 증상과 맞춰 의사 목록에 보여요.'],
     ['t:진료 시간','진료 시간 · 휴식 시간','요일별 · 공휴일 시작 · 종료 · 휴무. 일괄 적용이 있어요. 진료하는 요일이 1개 이상이어야 해요. 이 시간을 20분 칸으로 나눠 환자 앱에 보여요.'],
-    ['t:20분당 최대 인원','20분당 최대 인원 (필수)','20분 칸마다 받을 수 있는 신청 수예요. 차면 그 칸은 마감돼요 (반려 · 취소 건은 세지 않음).'],
+    ['t:20분당 최대 인원','20분당 최대 인원 (필수)','20분 칸마다 받을 수 있는 신청 수예요. 차면 그 칸은 마감돼요 (반려 · 취소 · 미입장 종료 건은 세지 않음).'],
     ['h:ob-reg','등록','필수 항목이 비면 버튼 위에 안내가 떠요. 등록하면 의사 상태가 ACTIVE가 되고 의사랑에 알려요.']],
  pol:['진료 시간 · 진료 과목 · 20분당 최대 인원은 의사웹에서만 관리해요. 의사랑 비대면 진료 설정에는 없어요 (BQ-12).','전문의 · 진료 방식 · 사진 · 소개는 의사웹 › 의사 정보에서 관리해요 (화면은 아직 없음).','운영자 승인 없이 바로 쓸 수 있어요.'],
  q:['BQ-11 20분당 최대 인원 기본값 · 범위 (지금은 예시 2명)','BQ-13 비급여 진료비: 이번 범위에서 뺌 (다음에 다시 정함)','BQ-14 진료 방식(화상만 / 화상 · 전화)을 정하는 곳','BQ-15 의사웹 위쪽 ‘비대면 · 대면’ 표시의 뜻']},
@@ -1302,15 +1303,15 @@ const DRS_LIST=[
 {g:'접수',id:'DR-10',t:'원무과 외래 › 비대면 관리',ref:'3.3.2 · 3.3.3 · 3.3.7',
  sum:'원무과 외래 왼쪽 아래 진료대기 자리에 ‘비대면 관리’ 패널을 둬요. 기존 진료대기와 같은 칸에 상태 칸을 더했고, 모비 비대면 신청 · 진료가 모두 여기 모여요.',
  st:[['수락 대기',()=>{drApply()}],['신청 없음',()=>{}],['오늘 마감',()=>{S.accepting=false}]],
- m:[['q:.vstat','상태 줄','접수 상태 · 오늘 접수 건수 · 반기 비대면 비율 · 의사별 이번 달 건수. 마감이면 마감 사유를 보여요.'],
+ m:[['q:.vstat','상태 줄','접수 상태 · 오늘 신청 건수(하루 한도 기준, 응답 전 포함 · 반려 · 취소 · 미입장 제외) · 반기 비대면 비율 · 의사별 이번 달 건수. 마감이면 마감 사유를 보여요.'],
     ['h:vrow','수락 대기 행','수시 · 차트번호 · 주민등록번호 · 특기사항(증상) · 구분([비대면] · 방식 · 재진 판별) · 상태(남은 수락 시간). 누르면 접수 창이 열려요 (DR-11). 접수하면 진료실 · 순번이 채워지고 상태가 진료 대기 → 호출 중 → 진료 중 → 진료 완료로 바뀌어요.'],
     ['q:.mbi','모비 아이콘','모비 비대면 진료로 들어온 환자는 이름 앞에 파란 ✚ 아이콘(모비)이 붙어요. 모비로 접수된 환자는 진료대기(진료실별) 목록과 진료실 화면에서도 이름 앞에 같은 아이콘이 붙어요. 끝난 신청은 연한 색이에요.'],
     ['t:20분 안에 접수','수락 시간','20분 안에 접수 또는 반려하지 않으면 자동 취소되고 환자에게 알려요.'],
     ['h:bell','🔔 비대면 알림','안 읽은 알림 수를 보여요. 누르면 알림 설정 · 최근 알림 창이 열려요 (DR-06).']],
- pol:['지난 건(자동 취소 · 반려 · 완료)은 회색으로 아래에 남아요.','환경설정 버튼으로 비대면 진료 설정을 열어요 (DR-05).'],
+ pol:['지난 건(진료 완료 · 반려 · 자동 취소 · 환자 취소 · 미입장 종료 · 의원 취소)은 회색으로 아래에 남아요 (DR-31).','환경설정 버튼으로 비대면 진료 설정을 열어요 (DR-05).'],
  q:[]},
 {g:'접수',id:'DR-11',t:'접수 창',ref:'3.3.2 · 3.3.3 · 3.3.6',
- sum:'비대면 관리에서 환자를 (왼쪽) 클릭하면 기존 접수 창이 비대면 정보와 함께 열려요. 접수(F8)가 곧 진료 확정이에요. 신청서 보기 · 초진 전환은 우클릭 화면(DR-12)으로 옮겼어요.',
+ sum:'비대면 관리에서 환자를 (왼쪽) 클릭하면 기존 접수 창이 비대면 정보와 함께 열려요. 접수(F8)가 곧 진료 확정이에요. 신청서 보기는 우클릭 화면(DR-12)으로 옮겼어요. 초진 전환은 의사랑 기존 기능을 써요 (모비에 알리는 방법은 의사랑 확인 질문 16).',
  st:[['비대면 재진 · 진찰료 초진',()=>{drApply();P.dlg='reg'}],['비대면 재진 · 진찰료 재진 (만성)',()=>{drApply();P.chronic=true;P.dlg='reg'}],['비대면 초진',()=>{S.noRecord=true;drApply();P.dlg='reg'}]],
  m:[['h:vaddr','주소','모비 앱에 등록된 환자 주소가 들어와 있어요.'],
     ['h:vmemo','환자메모','모비 앱 신청서에 환자가 적은 증상이 들어와 있어요.'],
@@ -1325,7 +1326,7 @@ const DRS_LIST=[
  m:[['h:ctxapp','비대면 정보 조회 (우클릭 메뉴)','기존 진료대기 우클릭 메뉴에 ‘비대면 정보 조회’ 한 줄만 더해요 (키오스크 사전문진 조회 아래). 다른 메뉴는 그대로예요.'],
     ['q:.jud','비대면 재진 판정 (모비)','같은 의료기관 · 같은 증상 · 6개월 안 대면 진료 기록이 있으면 비대면 재진이에요. 재진이면 다른 지역이어도 돼요. 없으면 비대면 초진이고 주소지 시 · 도를 확인해요. 같은 증상은 환자가 신청서에서 답하고, 의사가 여기서 최종 확인해요. 신청서의 주민등록번호로 찾은 EMR 대면 기록 근거(최종 대면일 · 진료과 · 6개월 안)를 보여요. 초진이면 초진 지역 확인 결과를 보여요.'],
     ['h:feejud','진찰료 (의사랑)','진찰료 초진 · 재진은 의사랑이 지금 기준대로 산정해요. 비대면 재진이어도 진찰료는 초진일 수 있어요 (일반 질환 치료 · 투약 종결 후 30일 지남).'],
-    ['q:.appv','신청 내용','대상 · 방식 · 증상 · 상세 설명 · 사진 · 과거력 · 알레르기 · 복용 약 · 결제 방식(진료 후 건별 결제) · 필수 동의 · 본인확인 여부. 서류 신청은 이번 MVP에서 빼요.'],
+    ['q:.appv','신청 내용','대상 · 방식 · 증상 · 상세 설명 · 사진 · 결제수단(등록 카드 · 진료 후 자동 결제) · 필수 동의 · 본인인증(완료 여부 · 앱에서 6개월마다 다시 인증). 서류 신청은 이번 MVP에서 빼요.'],
     ['h:vrej','반려','사유를 골라 반려해요 (DR-13). 취소하면 비대면 정보 창으로 돌아와요.'],
     ['h:toreg','접수 창 열기','진료할 수 있으면 바로 접수 창으로 가요 (DR-11). 접수가 끝난 환자는 반려 · 접수 창 열기 없이 닫기만 있어요.']],
  pol:['본인확인: 지금은 환자가 신청서에서 주민등록번호 뒷자리를 넣어요 (저장 안 함). 법령상 본인확인은 의사가 화상으로 하지만, 접수 단계 본인확인 방식은 논의 중이에요 (BQ-25).','서류 신청은 이번 MVP 범위에서 빼요. 넣는다면 영수증 · 세부내역서 · 처방전만이에요. 진단서 · 소견서 · 확인서는 서식 비표준 · 발급 비용 · 위변조 문제로 의사랑 측이 곤란하다고 했어요 (12.11 회의).'],
@@ -1348,7 +1349,7 @@ const DRS_LIST=[
     ['h:endvia','다른 수단 (화상 · 음성)','실제로 쓴 수단을 골라요. 초진은 음성을 고를 수 없어요. 남기는 것은 수단과 종료 시각(진료 완료를 누른 시각)뿐이에요. 통화한 번호 · 녹음은 남기지 않고, AI 차팅 초안도 없어요.']],
  pol:['의사랑AI는 의사랑에 들어 있는 기능이 아니라 별도 브라우저예요. 의사랑이 환자 · 접수 정보를 넘겨 창을 열어요.','의사랑AI로 통화하지 않아도 ‘다른 수단 사용’으로 진료 완료할 수 있어요. 진료비 · 처방전 흐름은 같아요.','미입장 종료는 의사랑AI로 3번 건 기록이 있어야 해요. 그 전에 의사 재량으로 의원 취소(‘환자와 연결이 안 돼요’)할 수 있어요.'],
  q:['의사랑 → 의사랑AI 창 열기 방식 (환자 정보 전달 · 로그인 · 이미 열려 있으면 탭 재사용)','BQ-22 다른 수단 진료 때 신청 환자 본인 확인 방법','BQ-22 다른 수단 진료 때 진료기록(AI 차팅 없음)을 의사가 어떻게 남기나']},
-{g:'진료',id:'DR-21',t:'의사랑AI › 화상 진료 · AI 차팅',ref:'3.3.4 · 3.3.6',
+{g:'진료',id:'DR-21',t:'의사랑AI › 화상 · 전화 진료 · AI 차팅',ref:'3.3.4 · 3.3.6',
  sum:'통화시작을 누르면 의사랑AI가 별도 브라우저로 열려요. 영상 통화와 AI 차팅은 이 창에서 하고, 왼쪽에는 의사랑 진료실(처방 영역)이 그대로 보여요.',
  st:[['연결 중',()=>{drCall()}],['진료 중 · 화상',()=>{drIn()}],['진료 중 · 전화',()=>{S.method='전화';drIn()}],['연결 끊김',()=>{drIn();pDrop()}],['다시 연결 실패',()=>{drIn();pDrop();pReconn(false)}],['창을 내린 상태',()=>{drIn();P.aiWin=false}]],
  m:[['q:.aiw .aihd','환자 정보 줄','의사랑에서 넘겨받은 환자 · 초진/재진 · 방식 · 증상이에요.'],
@@ -1370,8 +1371,8 @@ const DRS_LIST=[
 {g:'진료',id:'DR-23',t:'진료 완료 › 진료비 · 처방전',ref:'3.3.5',
  sum:'의사랑 진료실에서 진료 완료(F12)를 누르면 진료비가 확정되고 처방전이 환자 앱으로 가요.',
  st:[['처방전 발행',()=>{drEnd();P.dlg='end';P.aiWin=false}],['처방 없음',()=>{drEnd();P.dlg='end';P.rx='없음';P.aiWin=false}],['초진 (7일 제한)',()=>{S.noRecord=true;drEnd();P.dlg='end';P.aiWin=false}]],
- m:[['t:진료비','진료비','의사랑 수가 계산 결과예요. 본인부담금은 진료 완료 뒤 환자가 앱에서 건별 결제해요 (카드 등록 · 자동 결제 없음).'],
-    ['t:처방전 발행','처방전','발행 = 페이퍼리스 전송(출력 안 함). 처방 없음이면 사유를 골라요 (처방 필요 없음 / 비대면 처방 불가 약).'],
+ m:[['t:진료비','진료비','의사랑 수가 계산 결과예요. 본인부담금은 진료 완료 때 환자가 신청 때 등록한 카드로 자동 결제돼요. 실패하면 환자 앱에서 다시 결제해요.'],
+    ['t:처방전 발행','처방전','발행 = 페이퍼리스 (출력 안 함). 처방전은 의사랑AI(모비)에 암호화해 보관하고, 환자가 고른 약국 PMS(유팜)로 보냄 (논의 필요안). 환자 앱에는 처방전 있음 / 없음만 가요 (BQ-30). 처방 없음이면 사유를 골라요 (처방 필요 없음 / 비대면 처방 불가 약).'],
     ['h:endok','진료 완료(F12)','누르면 환자 앱에 진료비 결제 요청이 가고 의사랑AI 창이 닫혀요. 결제 전에는 처방전을 약국으로 보낼 수 없어요 (DR-30).']],
  pol:['초진은 처방 7일까지예요.'],q:[]},
 
@@ -1386,15 +1387,15 @@ const DRS_LIST=[
  pol:['미입장 종료 = 환자가 3번 받지 않음 (환자 사유). 의원 취소 = 그 밖에 진료를 이어갈 수 없을 때 (의원 · 연결 사유).','둘 다 진료비 · 처방전이 없고, 환자 앱에 다시 신청(같은 의사 · 쓴 내용 유지) 안내가 가요.','하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요.','진료 중(통화 시작 뒤)에도 취소할 수 있어요. 통화가 이어지고 있으면 끊고 취소해요.'],
  q:['BQ-16 진료 중 취소일 때 진료기록 작성 · 진료비 청구를 어떻게 할지 (의료법 · 임상 자문)','BQ-17 취소 사유 목록 확정 (직접 입력은 ‘기타’ 25자로 반영)']},
 {g:'진료 후',id:'DR-30',t:'수납 대기 › 결제 · 처방전 상태',ref:'3.3.5 · 3.3.6',
- sum:'원무과 외래 수납 대기에서 비대면 환자의 진료비 결제(환자 앱 건별 결제)와 처방전 전송 상태를 봐요.',
- st:[['결제 대기',()=>{drPay()}],['결제 완료 · 처방전 전송',()=>{drPay();pPay(true)}],['약국 수신 확인',()=>{drPay();pPay(true);pPharm()}],['미결제 · 처방전 보류',()=>{drPay();pPay(false)}]],
- m:[['t:환자 결제 대기||t:비대면 결제 완료||t:미결제 · 환자','결제 상태','결제 대기 / 결제 완료 / 미결제. 진료 완료 뒤 환자 앱에 결제를 요청해요. 결제하지 않으면 다시 안내하고, 결제되면 처방전을 약국으로 보낼 수 있어요.'],
+ sum:'원무과 외래 수납 대기에서 비대면 환자의 진료비 자동 결제와 처방전 전송 상태를 봐요.',
+ st:[['자동 결제 중',()=>{drPay()}],['자동 결제 완료 · 처방전 전송',()=>{drPay();pPay(true)}],['약국 수신 확인',()=>{drPay();pPay(true);pPharm()}],['결제 실패 · 처방전 보류',()=>{drPay();pPay(false)}]],
+ m:[['t:환자 결제 대기||t:비대면 결제 완료||t:미결제 · 환자','결제 상태','자동 결제 중 / 자동 결제 완료 / 결제 실패. 진료 완료 때 등록 카드로 자동 결제해요. 실패하면 환자 앱에서 다시 결제하고, 결제되면 처방전을 약국으로 보낼 수 있어요.'],
     ['t:처방전','처방전 상태','전송 · 보류 · 약국 수신 확인']],
- pol:['사전 카드 등록 없이 진료 건마다 환자가 앱에서 결제해요 (12.11 확정).','GC케어가 PG 상위 가맹점, 의원은 하위 가맹점으로 직접 정산해요 (12.11 회의).'],q:['미결제 기한 · 다시 안내 횟수 · 끝까지 결제하지 않을 때 의원 미수 처리 (BQ-24)'],q:[]},
+ pol:['신청 때 카드를 등록하고(필수 동의 ‘진료비 자동 결제’) 진료 완료 때 자동 결제해요 (12.14 결정 · 12.11 회의의 건별 결제를 되돌림).','GC케어가 PG 상위 가맹점, 의원은 하위 가맹점으로 직접 정산해요 (12.11 회의).'],q:['BQ-24 가결제(선승인) 필요성, 결제 실패 뒤 다시 결제 기한 · 다시 안내 · 의원 미수 처리 (확인 필요 1번 · 의사랑 측 질문 26)','BQ-30 처방전 경로가 정해지면 결제 완료 · 처방전 · 약국 상태 표시를 다시 맞춰야 해요 (확인 필요 5번)']},
 {g:'진료 후',id:'DR-31',t:'끝난 신청 (반려 · 자동 취소 · 환자 취소 · 미입장 · 의원 취소)',ref:'3.3.3 · 3.3.6',
- sum:'진료까지 가지 않은 신청이에요. 비대면 관리에 회색으로 남고 진료비는 없어요.',
+ sum:'진료 완료 없이 끝난 신청이에요. 비대면 관리에 회색으로 남고 진료비는 없어요.',
  st:[['반려',()=>{drApply();P.dlg='reject';dRejectOk()}],['의원 취소',()=>{drAccept();P.ccr=0;dCancelOk()}],['20분 자동 취소',()=>{drApply();pExpire()}],['환자 취소',()=>{drApply();pCancel()}],['미입장 종료',()=>{drCall();pMiss();dCall();pMiss();dCall();pMiss();go('NOSHOW');P.dwin='front'}]],
- m:[['q:.vstat','상태 줄','반려 · 취소 건은 하루 한도에 세지 않아요.'],['h:endrow','신청 행','상태 칸에 반려 · 자동 취소 · 환자 취소 · 미입장 종료 · 의원 취소를 보여요.']],
+ m:[['q:.vstat','상태 줄','반려 · 자동 취소 · 환자 취소 · 의원 취소 · 미입장 종료는 하루 한도 · 20분 칸 인원에 세지 않아요 (BQ-04 · BQ-17).'],['h:endrow','신청 행','상태 칸에 반려 · 자동 취소 · 환자 취소 · 미입장 종료 · 의원 취소를 보여요.']],
  pol:['환자 취소는 진료 시작 전까지만 돼요. 비용은 없어요.'],q:[]},
 
 {g:'대면 환자',id:'DR-40',t:'대면 환자 전자처방전 앱 전송',ref:'추가',
@@ -1406,7 +1407,7 @@ const DRS_LIST=[
  pol:['보내면 환자 앱에 ‘처방전이 나왔어요’ → 환자가 약국을 골라요. 진료비는 원무과에서 평소처럼 수납해요.'],q:[]},
 ];
 const DRMAP=Object.fromEntries(DRS_LIST.map(s=>[s.id,s]));
-const DR_DISC=[["BQ-24","사전 카드 등록 · 가결제 필요성","결제 방식은 사전 카드 등록 없이 건별 결제로 확정함 (12.11). 진료 후 미결제를 막으려고 사전 카드 등록 또는 가결제(선승인)가 필요한지 논의 필요. 근거: 경쟁사도 사전 카드 등록 · 가결제를 하고 있음 · 진료 후 미결제가 생기면 병원이 싫어할 것. 의사랑 측도 가결제(선승인) 후 정산 방식 검토 의견 (12.11 회의).","기획 · 개발 · 결제 · DR-23 · DR-30"],["BQ-25","접수 단계 본인확인","법령에는 비대면 진료 때 의사가 카메라로 본인을 확인한다고 되어 있지만, 현실적으로 접수 단계에서 본인확인이 필요함 (본인 확인 의무는 의료기관 · 12.11 회의). 모바일 서비스 타사의 본인확인 방식 레퍼런스 조사 필요. 검토안: NICE 본인인증 · 생체인증을 6개월마다 하고 결과값을 앱에 저장.","기획 · 법무 · 환자 앱 본인확인 · DR-11 · DR-12"],["BQ-26","환자 자격 확인 사전 동의 시점","요양기관정보마당에서 환자 자격(주소지 등)을 확인하려면 환자 사전 동의가 필요함 (12.11 회의). 타사가 이 동의를 회원가입 때 받는지, 진료 접수 때 받는지 확인 필요.","기획 · 법무 · 환자 앱 약관 동의 · DR-11"]];
+const DR_DISC=[["BQ-24","사전 카드 등록 · 가결제 필요성","12.11 회의에서는 건별 결제였지만 12.14에 사전 카드 등록 + 자동 결제로 되돌림. 남은 논의: 가결제(선승인)까지 할지. 근거: 경쟁사도 사전 카드 등록 · 가결제를 하고 있음 · 진료 후 미결제가 생기면 병원이 싫어할 것. 의사랑 측도 가결제(선승인) 후 정산 방식 검토 의견 (12.11 회의).","기획 · 개발 · 결제 · DR-23 · DR-30"],["BQ-25","접수 단계 본인확인","법령에는 비대면 진료 때 의사가 카메라로 본인을 확인한다고 되어 있지만, 현실적으로 접수 단계에서 본인확인이 필요함 (본인 확인 의무는 의료기관 · 12.11 회의). 모바일 서비스 타사의 본인확인 방식 레퍼런스 조사 필요. 검토안: NICE 본인인증 · 생체인증을 6개월마다 하고 결과값을 앱에 저장.","기획 · 법무 · 환자 앱 본인확인 · DR-11 · DR-12"],["BQ-26","환자 자격 확인 사전 동의 시점","요양기관정보마당에서 환자 자격(주소지 등)을 확인하려면 환자 사전 동의가 필요함 (12.11 회의). 타사가 이 동의를 회원가입 때 받는지, 진료 접수 때 받는지 확인 필요.","기획 · 법무 · 환자 앱 약관 동의 · DR-11"]];
 const DR_RISK=[["R-01","원내 PC 서버 · 재진 조회","의사랑은 원내 PC가 서버라 밤에 꺼지고 배치 · 대량 조회가 안 됨 (12.11 회의). PC가 꺼진 시간에는 신청을 받지 않으면 되지만, 지금 환자 앱은 의사를 고르기 전(본인확인 직후)에 모든 의원의 6개월 대면 기록을 조회해 이전에 받은 의사 · 재진 의사 목록을 만듦 → 의원마다 원내 PC에 묻는 대량 조회가 되고, 꺼진 의원은 답하지 못함. 의원을 고른 뒤 그 의원에만 건별로 조회하도록 바꾸는 방안 검토 (환자 앱 기능정의 36 · 37 · 45 · 54행 영향). 진료 시간 중 의사랑이 꺼진 경우는 QA 14.","기획 · 개발 · 의사랑 · 환자 앱 본인확인"],["R-02","동의 시점 이전 데이터","동의 시점 이전 데이터는 제공이 어려울 것이라는 GC메디아이 의견 → 법률 검토로 확인 (12.11 회의). 6개월 재진 판정은 동의 이전 진료 기록이 있어야 하므로, 결과값(있음/없음 · 최근 내원일)만 받는 것도 해당하는지 법률 검토에 넣어야 함. 동의 주체는 회의록에 없음 (환자로 보임 · 확인 필요).","법무 · 의사랑 · 환자 앱 EMR 조회 동의"],["R-03","AI 진료 기록 저장","의사랑AI가 진료 기록 · 녹음을 저장하려면 법적 근거가 필요하고, 저장 구조는 R&D 중 (12.11 회의 · QA 24).","의사랑 · 법무 · DR-21 · DR-22"],["R-04","의사랑AI 유상 · 무상 미정","의사랑AI는 의사랑 클라우드에 기본 탑재 예정이나, 무상 범위(STT 등)와 유상 기능 구분은 내부 논의 중 (12.11 회의). 가입 안내의 이용료 · 수수료 문구가 이 결정을 기다림.","사업 · DR-01A"]];
 function drDisc(){const L=(h,a)=>`<div class="disc" data-h="disc"><h4>${h}</h4>${a.map(([id,t,x,w])=>`<div><b>${id}</b><strong>${t}</strong><br>${x}<small>${w}</small></div>`).join('')}</div>`;return L('논의 필요',DR_DISC)+L('위험 (12.11 회의)',DR_RISK)}
 
@@ -1439,13 +1440,322 @@ function pcRender(){if(DRQ)return;const det=drDetect();if(DRS&&det!==DRS){DRS=de
   <h4>화면 설명</h4><ol>${s.m.map((x,i)=>`<li data-i="${i}" onmouseenter="drHot(${i},true)" onmouseleave="drHot(${i},false)" onclick="drShow(${i})"><b class="n">${i+1}</b><div><b>${x[1]}</b><em>${x[2]}</em></div></li>`).join('')}</ol>
   ${s.pol.length?`<h4>정책 · 규칙</h4><ul>${s.pol.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   ${s.q.length?`<h4>확인 필요</h4><ul class="q">${s.q.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
-  <div class="legend"><i></i>빨간 점선 = 의사랑에 새로 들어가는 부분 · 회색 번호 = 이 상태에서는 화면에 없는 요소 · 흰 번호 = 스크롤 밖 (누르면 그 위치로 이동)</div>`;
+  <div class="legend"><i></i>빨간 점선 = 의사랑에 새로 들어가는 부분 · 진료실은 의사랑AI 창 (원무과는 의사랑 접수실) · 회색 번호 = 이 상태에서는 화면에 없는 요소 · 흰 번호 = 스크롤 밖 (누르면 그 위치로 이동)</div>`;
  fitPC();drMarks();$('pcbig').addEventListener('scroll',()=>drMarks(),true)}
 window.addEventListener('resize',()=>{fitPC();drMarks()});
+
+/* ================= 진료실 = 의사랑AI 창 (12.14 스코프: 비대면 진료는 의사랑AI에서) ================= */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.aiw2{position:absolute;left:292px;top:26px;width:972px;height:700px;z-index:3;background:#fff;border:1px solid #9aa3ad;box-shadow:0 12px 36px rgba(0,0,0,.35);display:flex;flex-direction:column;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1f2329;letter-spacing:-.2px}
+.aiw2 .ah{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #e6e8eb;font-size:12px}
+.aiw2 .ah b{font-weight:700}.aiw2 .ah .ok{color:#2f9e44;font-size:11px}.aiw2 .ah .wid{margin-left:auto;border:1px solid #d0d5db;border-radius:5px;padding:2px 8px;font-size:11px}.aiw2 .ah .wc{color:#555;letter-spacing:10px;font-size:12px}
+.aiw2 .ab{flex:1;display:flex;min-height:0}
+.aiw2 .as{width:250px;border-right:1px solid #e6e8eb;display:flex;flex-direction:column;background:#fbfbfc}
+.aiw2 .lg{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;font-weight:900;color:#4f3df5;font-size:17px}
+.aiw2 .tb3{display:flex;margin:0 10px;background:#f1f2f4;border-radius:8px;padding:3px}.aiw2 .tb3 span{flex:1;text-align:center;padding:5px 0;font-size:11.5px;color:#666;border-radius:6px}.aiw2 .tb3 span.on{background:#fff;color:#111;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.aiw2 .rec{margin:8px 10px 0;padding:6px 8px;border-radius:7px;background:#f1f2f4;font-size:11.5px;display:flex}.aiw2 .rec em{font-style:normal;color:#e03131;margin-left:auto}
+.aiw2 .nr{padding:8px 14px 4px;font-size:12px;color:#333}.aiw2 .nr i{font-style:normal;color:#4f3df5;margin-right:6px}
+.aiw2 .dt{display:flex;justify-content:center;gap:28px;font-size:12px;color:#444;padding:6px 0}
+.aiw2 .lst{flex:1;overflow:auto;padding:0 8px}
+.aiw2 .gh{font-size:11px;color:#777;padding:8px 6px 4px}
+.aiw2 .cd{padding:7px 8px;border-radius:8px;margin-bottom:2px;cursor:pointer;font-size:11px;color:#555;line-height:1.55}
+.aiw2 .cd:hover{background:#f3f3f6}.aiw2 .cd.on{background:#eeeefb}.aiw2 .cd.end{opacity:.62}
+.aiw2 .cd .l1{display:flex;align-items:center;gap:5px}.aiw2 .cd .ch{border:1px solid #d6d9de;border-radius:3px;padding:0 3px;font-size:10px;color:#666;background:#fff}.aiw2 .cd .nm{font-weight:700;color:#111;font-size:12px}
+.aiw2 .vch{margin-left:auto;font-size:10px;font-weight:700;border-radius:4px;padding:1px 6px;background:#4f3df5;color:#fff;white-space:nowrap}
+.aiw2 .vch.wait{background:#eeeefb;color:#4f3df5}.aiw2 .vch.live{background:#e03131}.aiw2 .vch.done{background:#e9ecef;color:#555}
+.aiw2 .cd .ai1{color:#444}.aiw2 .cd .ai1:before{content:'✦ ';color:#4f3df5}
+.aiw2 .uf{border-top:1px solid #e6e8eb;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:12px}.aiw2 .uf .av{width:24px;height:24px;border-radius:50%;background:#4f3df5;color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}.aiw2 .uf .gear{margin-left:auto;cursor:pointer}
+.aiw2 .am{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;background:#fff}
+.aiw2 .ph{padding:12px 20px 8px;border-bottom:1px solid #f0f1f3}
+.aiw2 .ph h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}.aiw2 .ph h3 .sl{color:#999;font-weight:400}
+.aiw2 .ph .in{margin-top:5px;font-size:12px;color:#555;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.aiw2 .ph .in span+span:before{content:'|';color:#ccc;margin-right:6px}
+.aiw2 .ph .acts{margin-left:auto;display:flex;gap:6px}
+.aiw2 .ob{border:1px solid #d0d5db;background:#fff;border-radius:6px;padding:4px 10px;font-size:11.5px;cursor:pointer;color:#333}.aiw2 .ob.red{color:#e03131;border-color:#f3b4b4}
+.aiw2 .tj{margin:10px 20px 0;padding:8px 12px;border-radius:8px;background:#f6f7f9;font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.aiw2 .tj b{color:#1c4fd8}.aiw2 .tj b.f{color:#e8590c}
+.aiw2 .tj .vmeth b{font-weight:600}
+.aiw2 .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 20px;min-height:0}
+.aiw2 .vc{width:290px;height:300px;border-radius:12px;background:#1f2228;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;box-sizing:border-box;position:relative}
+.aiw2 .vc .ic{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:52px;opacity:.85}
+.aiw2 .vc .ring{animation:aip 1s infinite}@keyframes aip{50%{opacity:.35}}
+.aiw2 .vc b{font-size:19px}.aiw2 .vc span{font-size:12.5px;color:#b9bec7;margin-top:3px}
+.aiw2 .vc .gb{margin-top:14px;border:0;border-radius:7px;background:#40c057;color:#fff;padding:10px 0;font-size:13px;font-weight:700;cursor:pointer}
+.aiw2 .vc .gb.gray{background:#495057}.aiw2 .vc .gb.red{background:#e03131}.aiw2 .vc .gb+.gb{margin-top:6px}
+.aiw2 .vc.live{background:#2b3a4a}.aiw2 .vc .me{position:absolute;right:12px;top:12px;width:78px;height:96px;border-radius:8px;background:#495057;display:grid;place-items:center;font-size:26px}
+.aiw2 .vc .ctl{display:flex;gap:6px;margin-top:12px}.aiw2 .vc .ctl button{border:0;border-radius:7px;background:#495057;color:#fff;padding:8px 10px;cursor:pointer}.aiw2 .vc .ctl .end{flex:1;background:#e03131;font-weight:700}
+.aiw2 .lv{width:300px;height:300px;border:1px solid #e6e8eb;border-radius:12px;padding:12px 14px;box-sizing:border-box;font-size:12px;line-height:1.6;overflow:auto}
+.aiw2 .lv h5{margin:0 0 6px;font-size:12px;color:#4f3df5}.aiw2 .lv p{margin:0 0 4px;color:#444}
+.aiw2 .soap{width:620px;border:1px solid #e6e8eb;border-radius:12px;padding:14px 18px;font-size:12.5px;line-height:1.75}
+.aiw2 .soap h5{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px}.aiw2 .soap h5:before{content:'✦';color:#4f3df5}
+.aiw2 .soap .bt{display:flex;gap:6px;margin-top:10px;align-items:center}
+.aiw2 .pb{border:0;border-radius:7px;background:#4f3df5;color:#fff;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.aiw2 .done{color:#2f9e44;font-weight:700}
+.aiw2 .bot{padding:0 0 10px;display:flex;flex-direction:column;align-items:center}
+.aiw2 .qb{display:flex;gap:6px;margin-bottom:6px}.aiw2 .qb span{border:1px solid #e0e3e7;border-radius:14px;padding:3px 10px;font-size:11px;color:#555}
+.aiw2 .rb{width:620px;border-radius:10px;overflow:hidden;border:1px solid #e0e3e7}
+.aiw2 .rb .r1{background:#4f3df5;color:#fff;text-align:center;padding:8px;font-size:12.5px;font-weight:700}
+.aiw2 .rb .r1.on{background:#212529;display:flex;align-items:center;gap:8px;text-align:left;font-weight:500;padding:7px 10px}.aiw2 .rb .r1.on em{font-style:normal;color:#ff8787}.aiw2 .rb .r1.on .st{margin-left:auto;background:#4f3df5;border-radius:5px;padding:2px 8px;font-size:11px}
+.aiw2 .rb .r2{padding:8px 12px;font-size:11.5px;color:#999}
+.aiw2 .disc{font-size:10px;color:#999;margin-top:5px}
+.aiw2 .emp{flex:1;display:grid;place-items:center;color:#888;font-size:13px;text-align:center;line-height:1.7}
+.aiw2 .toast2{position:absolute;right:16px;top:10px;background:#212529;color:#fff;border-radius:8px;padding:8px 12px;font-size:12px;z-index:2}
+</style>`);
+const AI_LIVE=['confirmed','calling','incall'];
+const AI_DONE={paying:['자동 결제 중','wait'],paid:['결제 완료','done'],payfail:['결제 실패','live'],noshow:['미입장 종료','done'],ccanceled:['의원 취소','done']};
+function aiChip(){const c=P.c;if(c==='confirmed')return P.miss?[`안 받음 ${P.miss}/3`,'live']:['호출 전','wait'];if(c==='calling')return ['호출 중','live'];if(c==='incall')return P.call==='ended'?['통화 끝 · 완료 전','wait']:['진료 중','live'];return AI_DONE[c]||null}
+function aiCard(f,on,click,extra){return `<div class="cd ${on?'on':''} ${extra&&extra.end?'end':''}" onclick="${click}" ${extra&&extra.k?`data-h="${extra.k}"`:''}><div class="l1"><span class="ch">${f.ch}</span><span class="nm">${f.n}</span><span>${f.sx}/${f.age}</span>${extra&&extra.chip?`<span class="vch ${extra.chip[1]}" ${extra.k==='drow'?'data-h="vchip"':''}>비대면 · ${extra.chip[0]}</span>`:''}</div><div>${f.t} <span style="color:#bbb">|</span> 건강보험 <span style="color:#bbb">|</span> ${f.fr}${f.memo?` <span style="color:#bbb">|</span> ${f.memo}`:''}</div><div class="ai1">${f.ai}</div></div>`}
+function aiSide(){const c=P.c,me=AI_LIVE.includes(c),dn=!!AI_DONE[c],sel=P.dsel&&me;
+ const F=[{ch:'1340',n:'박가영',sx:'여',age:'29',t:'13:21',fr:'재진',memo:'혈압약 재처방',ai:'고혈압 추적 · 혈압약 재처방 요청'},{ch:'834',n:'이나리',sx:'여',age:'32',t:'13:28',fr:'초진',memo:'',ai:'두통 · 어지럼 3일'}];
+ const mine={ch:'2350',n:PN().n,sx:SEX(),age:AGE().replace('세',''),t:'13:52',fr:S.noRecord?'초진':'재진',memo:S.method,ai:'콧물 · 기침 · 열 없음 (신청서)'};
+ const wait=F.map((f,i)=>aiCard(f,!P.dsel&&P.fsel===i,`P.fsel=${i};P.dsel=false;pcRender()`));
+ if(me)wait.splice(1,0,aiCard(mine,sel,'P.dsel=true;P.fsel=null;pcRender()',{k:'drow',chip:aiChip()}));
+ const done=[aiCard({ch:'512',n:'최도윤',sx:'남',age:'41',t:'11:02',fr:'재진',memo:'',ai:'요통 · 물리치료 안내'},false,'',{end:true})];
+ if(dn)done.unshift(aiCard(mine,P.dsel,'P.dsel=true;pcRender()',{k:'drow',chip:aiChip(),end:true}));
+ const recOn=P.call==='on'&&sel;
+ return `<aside class="as"><div class="lg">A<span style="font-size:13px;color:#999;font-weight:400">▣</span></div>
+  <div class="tb3"><span>대화</span><span class="on">진료</span><span>재진관리</span></div>
+  ${recOn?`<div class="rec" data-h="recside">🎙 진료 · ${PN().n}<em>● 녹음 중 04:12</em></div>`:''}
+  <div class="nr"><i>＋</i>새 녹음 시작</div><div class="dt"><span>‹</span><span>12월 7일 (월)</span><span>›</span></div>
+  <div class="lst"><div class="gh">⌄ 대기 ${wait.length}</div>${wait.join('')}<div class="gh">⌄ 완료 ${done.length}</div>${done.join('')}<div class="gh">› 환자 미선택 0</div></div>
+  <div class="uf"><span class="av">${S.doc.n[0]}</span><b>${S.doc.n}</b><span style="color:#888;font-size:11px">${S.doc.h}</span><span class="gear" title="설정">⚙</span></div></aside>`}
+function aiTj(){const f=S.noRecord;return `<div class="tj" data-h="tjud"><b class="${f?'f':''}">${f?'비대면 초진':'비대면 재진'}</b><span>${f?(P.conv?'의사가 재진 → 초진으로 전환':'6개월 안 같은 증상 대면 기록 없음')+' · 화상만 · 처방 7일까지':'최종 대면 2026-10-14 (J00 급성 비인두염) · 6개월 안 ✓ · 전화 가능'}</span>${typeof vMeth==='function'?vMeth():''}</div>`}
+function aiMid(){const n=PN().n,c=P.c,ph=S.method==='전화';
+ if(c==='confirmed')return `<div class="vc" data-h="vcard"><div class="ic">${ph?'📞':'📹'}</div><b>${n} 환자</b><span>${P.miss?`환자가 받지 않았어요 (${P.miss}/3)`:'통화를 시작해주세요'}</span><button class="gb" onclick="dCall()" data-h="call">${P.miss?'다시 걸기':'통화 시작'}</button>${P.miss>=3?`<button class="gb red" onclick="go('NOSHOW')" data-h="noshow">미입장 종료</button>`:''}</div>`;
+ if(c==='calling')return `<div class="vc" data-h="vcard"><div class="ic ring">${ph?'📞':'📹'}</div><b>${n} 환자</b><span>${ph?'의사랑AI가 환자 휴대폰으로 거는 중…':'환자 폰에 화상전화를 거는 중…'}</span><button class="gb gray" onclick="back()" data-h="miss">끊기 (안 받음)</button></div>`;
+ if(c==='incall'&&P.call==='on'&&P.drop==='re')return `<div class="vc" data-h="vcard"><div class="ic ring">📶</div><b>연결이 끊겼어요</b><span>다시 연결하는 중… (30초)</span><button class="gb gray" onclick="dToPhone()" data-h="tophone">전화로 전환</button></div>`;
+ if(c==='incall'&&P.call==='on'&&P.drop==='fail')return `<div class="vc" data-h="vcard"><div class="ic">⚠️</div><b>다시 연결하지 못했어요</b><span>화상전화를 다시 걸거나 전화로 바꾸세요</span><button class="gb" onclick="dRecall()" data-h="recall">화상 다시 걸기</button><button class="gb gray" onclick="dToPhone()" data-h="tophone">전화로 전환</button></div>`;
+ if(c==='incall'&&P.call==='on')return `<div class="vc live" data-h="vcard"><div class="ic">${ph?'📞':'🙂'}</div>${ph?'':'<div class="me">🩺</div>'}<b>${n} 환자</b><span style="color:#8ce99a">● ${ph?'음성 통화 (의사랑AI 발신)':'화상 통화'} 중 04:12</span><div class="ctl"><button>🎙️</button>${ph?'':'<button>📷</button>'}<button class="end" onclick="dHang()" data-h="hang">통화 종료</button></div></div>
+  <div class="lv" data-h="live"><h5>✦ 실시간 기록</h5><p>S. 어제부터 콧물, 밤에 기침이 심해요</p><p>S. 열은 없어요</p><p>O. ${ph?'(음성 진료)':'인후 발적 경미 · 호흡 곤란 없음'}</p><p style="color:#999">듣는 중…</p></div>`;
+ if(c==='incall'){const a=P.ai;const body=`S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음 (신청서 + 대화)<br>O&gt; ${ph?'음성 진료 · 관찰 소견 없음':'화상 관찰: 인후 발적 경미 · 호흡 곤란 없음'}<br>A&gt; 급성 비인두염 의심<br>P&gt; 대증 처방 3일 · 증상 이어지면 대면 진료 권유`;
+  return `<div class="soap" data-h="soap"><h5>SOAP 초안 <span style="font-weight:400;color:#888;font-size:11px">통화가 끝났어요 · 의사가 확인한 뒤에만 의사랑 진료기록에 들어가요</span></h5>${body}
+   <div class="bt">${a==='draft'?`<button class="pb" onclick="dAi(true)" data-h="aiin">의사랑 진료기록에 넣기</button><button class="ob" onclick="dAi(false)">버리기</button>`:`<span class="done">${a==='in'?'✓ 의사랑 진료기록에 넣었어요':'초안을 쓰지 않았어요'}</span>`}<span style="flex:1"></span><button class="pb" style="background:#212529" onclick="P.dlg='end';P.endOther=false;pcRender()" data-h="endbtn">진료 완료</button></div></div>`}
+ const d=AI_DONE[c];if(d)return `<div class="emp" data-h="donemsg"><div><b style="font-size:15px;color:#111">${d[0]}</b><br>${c==='paying'?'진료 결과를 보냈어요 · 등록 카드로 진료비를 자동 결제하는 중이에요':c==='paid'?'진료비가 자동 결제됐어요':c==='payfail'?'자동 결제가 실패했어요 · 환자 앱에서 다시 결제하면 처방전을 약국으로 보낼 수 있어요':'진료비 · 처방전 없이 끝났어요'}</div></div>`;
+ return ''}
+function aiMain(){const c=P.c,sel=P.dsel&&(AI_LIVE.includes(c)||AI_DONE[c]);
+ if(!sel)return `<main class="am"><div class="emp">왼쪽 진료 목록에서 환자를 고르세요.<br><span style="font-size:12px">원무과가 의사랑 접수실에서 접수한 비대면 환자는 대기 목록에 ‘비대면’ 칩으로 들어와요.</span></div></main>`;
+ const n=PN().n,live=AI_LIVE.includes(c),recOn=P.call==='on';
+ const acts=live?`<div class="acts"><button class="ob" onclick="P.dlg='app';pcRender()" data-h="appbtn">신청서 보기</button>${c==='confirmed'?`<button class="ob" onclick="P.dlg='end';P.endOther=true;P.eoM=(S.method==='전화'&&!S.noRecord)?'음성':'화상';pcRender()" data-h="endother">다른 수단 사용</button>`:''}<button class="ob red" onclick="P.dlg='ccancel';pcRender()" data-h="ccancel">진료 취소</button></div>`:'';
+ return `<main class="am">${P.toast?`<div class="toast2">✓ ${P.toast[1]}</div>`:''}<div class="ph" data-h="phead"><h3>${n} <span class="sl">/</span> 비대면 진료 (12/7)${acts}</h3><div class="in"><span>2350</span><span>${SEX()}/${AGE().replace('세','')}</span><span>건강보험</span><span>${S.noRecord?'초진':'재진'}</span><span>${S.method}</span><span>증상: 콧물 · 기침</span></div></div>
+  ${live?aiTj():''}<div class="mid">${aiMid()}</div>
+  <div class="bot"><div class="qb"><span>상병검색</span><span>고시검색</span><span>의사랑 인사이트</span></div><div class="rb" data-h="recbar">${recOn?`<div class="r1 on">⏸ <em>●</em> 녹음 중 04:12 · 통화와 함께 녹음해요<span class="st">■ 녹음 종료</span></div>`:'<div class="r1">▶ 녹음 시작</div>'}<div class="r2">＋ 검색어를 입력하거나, 위 버튼을 눌러보세요</div></div><div class="disc">모든 답변은 AI 참고 정보이며, 최종 진단 · 처방 결정은 진료 의사의 판단에 따릅니다.</div></div></main>`}
+function aiWin2(){return `<div class="aiw2"><div class="ah" data-h="aihead"><b>의사랑 AI</b><span class="ok" data-h="conn">● 진료실 1 연동</span><span class="wid">⧉ 위젯 열기</span><span class="wc">─☐✕</span></div><div class="ab">${aiSide()}${aiMain()}</div></div>`}
+const _dRoomEMR=dRoom;dRoom=function(){if(P.fmode)return _dRoomEMR();
+ const keep={dlg:P.dlg,ctx:P.ctx,dsel:P.dsel};P.dlg=null;P.ctx=null;let h;try{h=_dRoomEMR()}finally{Object.assign(P,keep)}
+ h=h.replace(/<span class="vmeth"[\s\S]*?<\/b><\/span>/,'').replace(/ data-h="[^"]*"/g,'');/* 뒤 의사랑 진료실은 그대로 · 표시 번호는 의사랑AI 창에만 */
+ let dl='';if(P.dlg==='end')dl=dEnd().replace(/진료 완료\(F12\)/g,'진료 완료');else if(P.dlg==='ccancel')dl=dCancelDlg();else if(P.dlg==='app')dl=dAppWin();
+ return h+aiWin2()+dl.replace('class="modal"','class="modal" style="z-index:6"').replace('class="modal" style="z-index:6" style="','class="modal" style="z-index:6;')};
+/* 의사랑AI 창은 진료실 화면에 늘 떠 있어요 · 예전 별도 브라우저 창은 쓰지 않음 */
+const _dCallAI2=dCall;dCall=function(){_dCallAI2();P.aiOpen=false;P.aiWin=false};
+const _pcHTMLAI2=pcHTML;pcHTML=function(...g){P.aiOpen=false;P.aiWin=false;let h=_pcHTMLAI2(...g);if(P.dwin==='room'&&!P.fmode&&P.toast)h=h.replace(/<div class="ptoast">[\s\S]*?<\/div>/,'');return h};
+const _nsAI2=nextStep;nextStep=function(){const c=P.c;if(P.dwin!=='room'||P.fmode||(P.dlg&&P.dlg!=='app'))return _nsAI2();
+ if(c==='confirmed'&&!P.dsel)return ['clinic','의사랑AI 진료 목록 대기에서 ‘비대면’ 칩이 붙은 환자를 고르세요.','drow'];
+ if(c==='confirmed')return ['clinic',P.miss>=3?'3번 받지 않았어요. 미입장 종료를 누르세요.':'통화 시작을 누르면 의사랑AI가 환자에게 '+(S.method==='화상'?'화상전화':'음성 전화')+'를 걸어요.'+(P.miss?` (안 받음 ${P.miss}/3)`:''),P.miss>=3?'noshow':'call'];
+ if(c==='incall'&&P.call==='ended')return P.ai==='draft'?['clinic','SOAP 초안을 확인하고 의사랑 진료기록에 넣으세요.','aiin']:['clinic','진료 완료를 눌러 진료비를 확정하고 처방전 발행 여부를 고르세요.','endbtn'];
+ return _nsAI2()};
+/* 화면 설명 (DR-20 ~ DR-24) 을 의사랑AI 기준으로 */
+(function(){const M=DRMAP;
+ Object.assign(M['DR-20'],{t:'의사랑AI › 진료 목록 · 통화 전',ref:'3.3.4 · 3.3.6 · 12.14 스코프',
+  sum:'원무과가 의사랑 접수실에서 접수한 비대면 환자가 진료실 의사랑AI 진료 목록 대기에 다른 환자와 함께 ‘비대면’ 칩으로 들어와요. 별도 비대면 탭은 없어요. 뒤에 보이는 창은 의사랑 진료실(처방 입력)이에요.',
+  st:[['재진',()=>{drAccept()}],['초진',()=>{S.noRecord=true;drAccept()}],['환자를 고르기 전',()=>{drAccept();P.dsel=false}],['환자가 안 받음 (1/3)',()=>{drCall();pMiss()}],['신청서 보기',()=>{drAccept();P.dlg='app'}],['다른 수단 사용 › 진료 완료',()=>{drAccept();P.dlg='end';P.endOther=true;P.eoM='화상'}]],
+  m:[['h:drow','비대면 환자 카드','진료 목록 대기에 접수 순서대로 섞여 보여요. 카드 형식은 다른 환자와 같아요 (차트번호 · 이름 · 성별/나이 · 접수시각 · 보험 · 초진/재진 · 진료 방식 · 증상).'],
+    ['h:vchip','비대면 칩 · 상태','비대면 건만 붙어요. 상태를 함께 보여요: 호출 전 · 호출 중 · 안 받음 n/3 · 진료 중 · 통화 끝 · 완료 전 · 결제 대기 · 결제 완료 · 미결제 · 미입장 종료 · 의원 취소.'],
+    ['h:aihead','연동 상태','의사랑AI가 의사랑과 연결돼 있는지 보여요. 연결이 끊기면 접수 정보 · 처방 · 진료기록을 주고받을 수 없어요.'],
+    ['h:tjud','비대면 초진 · 재진 · 진료 방식','모비 기준 비대면 초진/재진 판정과 근거예요. 진료 방식(화상 · 전화)은 신청 때 환자가 고른 값이 먼저 골라져 있고 의사가 바꿀 수 있어요. 초진은 화상만 돼요.'],
+    ['h:call','통화 시작','의사랑AI가 환자에게 걸어요. 화상이면 환자 앱에 화상전화, 전화면 환자 휴대폰으로 음성 전화예요. 3번 받지 않으면 미입장 종료(진료비 없음)를 할 수 있어요.'],
+    ['h:appbtn','신청서 보기','환자가 쓴 신청서와 재진 판별 결과를 봐요 (원무과 접수실의 비대면 정보와 같은 내용).'],
+    ['h:endother','다른 수단 사용','의사랑AI가 아닌 다른 수단(의원 전화 · 다른 앱)으로 진료했을 때 눌러요. 진료비 · 처방전 창(DR-23)이 열리고 수단(화상 · 음성)과 종료 시각만 남아요. AI 차팅 초안은 없어요.'],
+    ['h:ccancel','진료 취소','접수 뒤 진료를 이어갈 수 없을 때 의사랑AI에서 바로 취소(반려)해요 (DR-24).'],
+    ['h:recbar','녹음 바','의사랑AI 기본 녹음 바예요. 비대면 통화를 시작하면 녹음이 함께 시작돼요.']],
+  pol:['진료실은 의사랑AI로 비대면 진료(호출 · 통화 · AI 차팅 · 진료 완료)를 진행해요. 원무과는 의사랑AI를 쓰지 않아요 (12.14).','비대면 건은 진료 목록에 섞고 칩으로 구분해요. 별도 비대면 탭은 두지 않아요 (12.14).','의사랑AI로 통화하지 않아도 ‘다른 수단 사용’으로 진료 완료할 수 있어요. 진료비 · 처방전 흐름은 같아요.','미입장 종료는 의사랑AI로 3번 건 기록이 있어야 해요. 그 전에는 의사 재량으로 진료 취소(‘환자와 연결이 안 돼요’)를 할 수 있어요.'],
+  q:['의사랑AI가 의사랑 접수 목록 · 환자 정보를 어떻게 받아오나 (연동 방식)','원무과가 아직 접수하지 않은 신청 건도 의사랑AI에 보여야 하나 (지금은 접수된 건만 대기에 보인다고 가정)','다른 환자 녹음 중에 비대면 통화를 시작하면 그 녹음을 어떻게 할지 (끝내고 바꾸기 가정)','BQ-22 다른 수단 진료 때 본인 확인 · 진료기록 작성 방법']});
+ Object.assign(M['DR-21'],{t:'의사랑AI › 화상 · 전화 진료 · 실시간 기록',ref:'3.3.4 · 3.3.6',
+  sum:'통화 시작을 누르면 같은 의사랑AI 창 본문에서 통화가 이어지고, 녹음 · 실시간 기록이 함께 돌아요. 처방은 뒤의 의사랑 진료실에서 입력해요.',
+  st:[['연결 중',()=>{drCall()}],['진료 중 · 화상',()=>{drIn()}],['진료 중 · 전화',()=>{S.method='전화';drIn()}],['연결 끊김',()=>{drIn();pDrop()}],['다시 연결 실패',()=>{drIn();pDrop();pReconn(false)}]],
+  m:[['h:phead','환자 정보 줄','의사랑에서 받아온 환자 정보 · 초진/재진 · 방식 · 증상이에요.'],
+    ['h:vcard','통화 창','연결 중 / 통화 중 / 끊김을 보여요. 화상 연결이 끊기면 30초 동안 자동으로 다시 연결해요.'],
+    ['h:live','실시간 기록','통화 중 대화를 듣고 S/O를 정리해요. 통화가 끝나면 SOAP 초안이 돼요.'],
+    ['h:recside','진행 중 녹음','사이드바 위에 지금 녹음 중인 진료가 보여요.'],
+    ['h:hang','통화 종료','통화를 끝내면 SOAP 초안이 나와요 (DR-22).'],
+    ['h:recall','화상 다시 걸기','다시 연결하지 못했을 때 보여요.'],
+    ['h:tophone','전화로 전환','의사랑AI가 환자 휴대폰으로 음성 전화를 다시 걸어요. 녹음 · 기록이 이어져요. 초진은 전환할 수 없어요.']],
+  pol:['영상 통화는 Sendbird Calls를 의사랑AI에 붙여 써요 (BQ-03).'],q:[]});
+ Object.assign(M['DR-22'],{t:'의사랑AI › 통화 종료 · SOAP 초안',ref:'3.3.4',
+  sum:'통화를 끝내면 의사랑AI 본문에 SOAP 초안이 나와요. 확인해 의사랑 진료기록에 넣고, 같은 화면에서 진료 완료를 눌러요.',
+  st:[['초안 확인 전',()=>{drIn();dHang()}],['진료기록에 넣음',()=>{drEnd()}]],
+  m:[['h:soap','SOAP 초안','신청서 + 대화로 만든 초안이에요.'],['h:aiin','의사랑 진료기록에 넣기','의사가 확인한 뒤 눌러야 의사랑 진료기록에 들어가요. 버리면 넣지 않아요.'],['h:endbtn','진료 완료','진료비 확정 · 처방전 창을 열어요 (DR-23).']],
+  pol:[],q:['진료기록에 넣는 방식 (의사랑AI → 의사랑 차트 연동)']});
+ Object.assign(M['DR-23'],{t:'진료 완료 › 진료비 · 처방전',ref:'3.3.5',
+  sum:'의사랑AI에서 진료 완료를 누르면 진료비가 확정되고 처방전 발행 여부가 환자 앱으로 가요. 처방은 의사랑 진료실에서 입력한 내용을 받아와요.',
+  m:[['t:진료비','진료비','의사랑 수가 계산 결과예요. 본인부담금은 진료 완료 때 등록 카드로 자동 결제돼요. 실패하면 환자 앱에서 다시 결제해요.'],
+    ['t:처방전 발행','처방전','발행 = 페이퍼리스 (출력 안 함). 의사랑 진료실에서 입력한 처방을 받아와요. 환자 앱에는 처방전 있음 / 없음만 가요 (BQ-30). 처방 없음이면 사유를 골라요.'],
+    ['h:endok','진료 완료','누르면 환자 앱에 진료비 결제 요청이 가요. 결제 전에는 처방전을 약국으로 보낼 수 없어요 (DR-30).']],
+  q:['의사랑AI가 의사랑 처방 · 진료비를 받아오는 방식 (연동)']});
+ Object.assign(M['DR-24'],{sum:'접수 뒤 진료를 이어갈 수 없을 때 의사랑AI에서 끝내는 방법이에요. 환자가 3번 받지 않으면 미입장 종료, 그 밖의 경우는 진료 취소(반려)예요.',
+  m:[['h:ccancel','진료 취소','의사랑AI 환자 머리 오른쪽에 있어요. 접수 뒤 ~ 진료 완료 전까지 누를 수 있어요.'],...M['DR-24'].m.slice(1,4),['h:noshow','미입장 종료','환자가 3번 받지 않았을 때 통화 창에 보여요 (환자 사유). 진료 취소와 따로 집계해요.']]});
+ M['DR-24'].m=M['DR-24'].m.map(x=>x[0]==='h:ccok'?['h:ccok','진료 취소하기','진료비 · 처방전 없이 끝나요. 진료 목록 완료에 ‘의원 취소’로 남아요.']:x);
+ M['DR-24'].st=M['DR-24'].st.map(x=>[x[0],x[1]]);
+})();
+
+/* 화면 설명 (DR-10 ~ 13 · 30 · 31) 을 의사랑 접수실 기준으로 (12.14) */
+(function(){const M=DRMAP;
+ Object.assign(M['DR-10'],{t:'원무과 외래 › 비대면 접수실',ref:'3.3.2 · 3.3.3 · 12.14 스코프',
+  sum:'원무과는 의사랑AI를 쓰지 않고 의사랑 접수실 화면을 그대로 써요. 모비 비대면 신청은 키오스크 접수처럼 진료대기 패널의 ‘비대면 접수실’로 들어와요. 원무과가 여기서 접수하면 진료실 진료대기로 옮겨 가요.',
+  st:[['수락 대기',()=>{drApply()}],['접수 뒤 (1진료실로 이동)',()=>{drApply();dAccept();P.dwin='front'}],['신청 없음',()=>{}]],
+  m:[['h:vroom','비대면 접수실','기존 진료대기 패널의 접수실 고르기에 ‘비대면 접수실’ 항목이 생겨요. 모비 신청 건이 여기 모여요. 열 구성은 다른 진료대기와 같아요.'],
+    ['h:vrow','수락 대기 행','수시 · 차트번호 · 주민등록번호 · 특기사항(신청서 증상) · 진료실(신청한 의사의 진료실) · 구분(비대면). 누르면 접수 창이 열려요 (DR-11). 우클릭 › 비대면 정보 조회에서 신청서를 보고 반려해요 (DR-12 · 13).'],
+    ['q:.mbi','모비 아이콘','모비로 들어온 환자는 이름 앞에 파란 ✚ 아이콘이 붙어요. 진료실 진료대기 · 수납 대기에서도 같아요.'],
+    ['h:room1','진료실 진료대기','접수하면 신청한 의사의 진료실 진료대기로 옮겨 가요. 구분에 ‘비대면’이 보여요. 진료는 진료실의 의사랑AI에서 해요 (DR-20).'],
+    ['h:bell','🔔 비대면 알림','신규 신청 · 취소 · 자동 취소 · 결제 완료 · 미결제 알림이에요 (DR-06).']],
+  pol:['원무과는 의사랑AI를 쓰지 않아요. 접수 · 반려는 의사랑 접수실에서 해요 (12.14).','20분 안에 접수 또는 반려하지 않으면 자동 취소되고 환자에게 알려요.','끝난 신청(반려 · 자동 취소 · 환자 취소)은 비대면 접수실 목록에서 빠져요 (DR-31).','환경설정 버튼으로 비대면 진료 설정을 열어요 (DR-05).'],
+  q:['20분 남은 시간을 접수실 목록 어디에 보여 줄지 (지금은 표시 없음 · 알림으로만)','오늘 접수 건수 · 하루 한도 · 접수 중지 상태를 원무과가 어디서 볼지 (예전 ‘비대면 관리’ 상태 줄은 뺐어요)','비대면 접수실이 의사랑의 기존 접수실 항목으로 추가 가능한지 (키오스크 접수와 같은 경로)']});
+ M['DR-11'].sum='비대면 접수실에서 환자를 (왼쪽) 클릭하면 기존 접수 창이 비대면 정보와 함께 열려요. 접수(F8)가 곧 진료 확정이고, 신청한 의사의 진료실 진료대기로 옮겨 가요.';
+ M['DR-11'].m=M['DR-11'].m.map(x=>x[0]==='h:reg'?['h:reg','접수(F8)','진료 확정 → 환자 앱 ‘진료가 확정됐어요’ 알림 · 진료실 진료대기와 진료실 의사랑AI 진료 목록에 들어가요.']:x);
+ M['DR-12'].sum='비대면 접수실에서 환자를 우클릭하면 기존 우클릭 메뉴가 떠요. ‘비대면 정보 조회’를 고르면 비대면 정보 창이 열려요. 신청 내용을 보고 접수 창을 열거나 반려해요.';
+ Object.assign(M['DR-30'],{sum:'진료실 의사랑AI에서 진료 완료하면 원무과 수납 대기로 들어와요. 비대면 환자는 진료비가 등록 카드로 자동 결제되고, 결제 · 처방전 상태를 여기서 봐요.',
+  m:[['h:payrow','비대면 수납 행','이름 앞 ✚ · 특기사항 ‘비대면’. 원무과가 직접 수납하지 않아요.'],...M['DR-30'].m.map(x=>x[1]==='결제 상태'?['t:자동 결제 중||t:자동 결제 완료||t:결제 실패 · 앱',x[1],x[2]]:x)]});
+ Object.assign(M['DR-31'],{sum:'진료 완료 없이 끝난 신청이에요. 비대면 접수실 목록에서 빠지고, 원무과에는 알림으로 알려요. 진료비는 없어요.',
+  m:[['h:vroom','비대면 접수실','반려 · 자동 취소 · 환자 취소된 신청은 목록에서 빠져요.'],['h:bell','🔔 비대면 알림','자동 취소 · 환자 취소는 알림으로 알려요.']],
+  q:['끝난 신청(반려 · 취소 · 미입장 · 의원 취소) 목록을 원무과가 어디서 다시 볼지 (진료실 쪽은 의사랑AI 진료 목록 완료에 남아요)']});
+})();
+
+/* 화면설계서 artifact에만 있던 근거 · 관련 질문을 기획 초안에도 (12.14) */
+(function(){const M=DRMAP;
+ M['DR-20'].m=M['DR-20'].m.map(x=>x[0]==='h:tjud'?[x[0],x[1],'모비 기준 비대면 초진/재진 판정과 근거예요. 진료 방식(화상 · 전화)은 신청 때 환자가 고른 값이 먼저 골라져 있고, 의사가 실제로 진료한 방식으로 바꿔요. 진료 완료 때 이 값으로 보내요. 초진 · 화상 필수 대상(13세 미만 · 화상 필수 진료과)은 화상만 돼요 (전화는 재진만, SBR-03).']
+  :x[0]==='h:call'?[x[0],x[1],'의사랑AI가 환자에게 걸어요. 화상이면 환자 앱에 화상전화, 전화면 환자 휴대폰으로 음성 전화예요. 3번 받지 않으면 미입장 종료를 누를 수 있어요 (진료비 없음, 자동으로 끝나지 않아요). 그 전에도 의사 재량으로 진료 취소(‘환자와 연결이 안 돼요’)할 수 있어요.']:x);
+ M['DR-21'].q=['관련 의사랑 측 확인 질문: 19 · 20 (의사랑AI 연동 · BQ-19), 21 (Sendbird 앱 공유 · BQ-10), 23 (SP-03 · 05 설정), 24 (녹음 · AI 차팅 환자 동의), 30A (음성 발신)'];
+ M['DR-22'].q=[...M['DR-22'].q,'R-03 AI 차팅 기록을 진료기록으로 저장하는 근거 (확인 필요 쪽 위험 목록)'];
+ Object.assign(M['DR-23'],{sum:'의사랑AI에서 진료 완료를 누르면 진료비가 확정되고 등록 카드로 자동 결제돼요. 처방은 의사랑 진료실에서 입력한 내용을 받아오고, 처방전은 의사랑AI(모비)에 암호화해 두었다가 환자가 약국을 고르면 그 약국 PMS(유팜)로 바로 가요 (모비 앱 미경유 · 논의 필요안, BQ-30).',
+  m:[M['DR-23'].m[0],['t:처방전 발행','처방전','발행 = 페이퍼리스 (출력 안 함). 의사랑 진료실에서 입력한 처방을 받아와요. 처방전은 의사랑AI(모비)에 암호화해 보관하고, 환자가 고른 약국 PMS(유팜)로 보냄 (논의 필요안). 환자 앱에는 처방전 있음 / 없음만 가요. 처방 내역은 환자가 볼 수 없어요 (BQ-30). 처방 없음이면 사유를 골라요 (처방 필요 없음 / 비대면 처방 불가 약).'],
+   ['h:endok','진료 완료','누르면 진료 결과가 환자 앱으로 가고 등록 카드로 진료비를 자동 결제해요. 결제가 끝나기 전에는 처방전을 약국으로 보낼 수 없어요 (DR-30).']],
+  q:['처방전 경로 논의 필요안: 의사랑AI(모비)에 암호화 보관 → 환자가 고른 약국 PMS(유팜)로 직접, 모비 앱 미경유. 이 안이면 환자가 처방 내역을 볼 수 없음 — 이번에 이 방식으로 갈지 논의 (BQ-30)','의사랑AI가 의사랑 처방 · 진료비를 받아오는 방식 (연동)']});
+ M['DR-24'].pol=M['DR-24'].pol.map(x=>x.startsWith('하루 접수 한도')?'하루 접수 한도 · 20분 칸 인원 · 이번 달 비대면 건수에서 빠져요 (미입장도 세지 않음 · BQ-17 결정 12.11).':x);
+})();
+
+/* 본인인증 (12.14): 환자 앱에서 6개월마다 PASS 또는 NICE 본인인증 */
+(function(){const M=DRMAP['DR-12'];M.q=[...(M.q||[]),'환자 앱 본인인증(6개월마다 · PASS 또는 NICE, 업체 미정) 결과를 의사랑에 어떤 값으로 넘기나 (완료 여부 · 인증일)','가족(특히 만 14세 미만) 진료 대상의 본인인증 방법'];})();
+
+
+/* 12.14 수정안: 별도 ‘비대면 접수실’ 없이 기존 접수실 패널 재사용 · 모비 신청은 수진자명 앞 아이콘 · ‘모비 접수’ 체크 · ⚙ 설정 */
+(function(){const M=DRMAP,fix=v=>typeof v==='string'?v.split('비대면 접수실').join('접수실'):Array.isArray(v)?v.map(fix):v;
+ for(const k of Object.keys(M))for(const f of ['t','sum','pol','q'])if(M[k][f])M[k][f]=fix(M[k][f]);
+ for(const k of Object.keys(M))if(M[k].m)M[k].m=M[k].m.map(x=>x[0]==='h:vroom'?['h:mobichk',x[1]==='비대면 접수실'?'모비 접수':x[1],fix(x[2])]:[x[0],fix(x[1]),fix(x[2])]);
+ Object.assign(M['DR-10'],{t:'원무과 외래 › 접수실 · 모비 접수',
+  sum:'원무과는 의사랑AI를 쓰지 않고 기존 의사랑 접수실 패널을 그대로 써요. 모비 비대면 신청은 키오스크 접수처럼 접수실에 다른 접수 환자와 함께 들어오고, 수진자명 앞 ✚ 아이콘으로 구분해요. 원무과가 접수하면 진료실 진료대기로 옮겨 가요.'});
+ M['DR-10'].m=[['h:mobichk','모비 접수','똑닥 접수처럼 ‘모비 접수’ 체크가 생겨요. 모비로 신청한 건을 따로 볼 때 써요 (동작은 똑닥 접수 체크와 같게 · 확인 필요).'],
+  ...M['DR-10'].m.filter(x=>x[0]!=='h:mobichk').map(x=>x[0]==='q:.mbi'?['q:.mbi','모비 아이콘','모비로 신청한 건은 수진자명 앞에 파란 ✚ 아이콘이 붙어요. 별도 목록 없이 이 아이콘으로 구분해요. 진료실 진료대기 · 수납 대기에서도 같아요.']:x),
+  ['h:vset','⚙ 설정','비대면 진료 설정(접수 중 / 일시 중지 · 하루 한도 · 참여 의사)을 열어요 (DR-05).']];
+ M['DR-10'].pol=M['DR-10'].pol.map(x=>x.startsWith('환경설정 버튼')?'접수실 패널 오른쪽 ⚙으로 비대면 진료 설정을 열어요 (DR-05).':x);
+ M['DR-10'].q=M['DR-10'].q.map(x=>x.startsWith('접수실이 의사랑의 기존 접수실 항목')||x.startsWith('비대면 접수실이')?'‘모비 접수’ 체크를 켜고 끌 때 목록이 어떻게 바뀌나 (똑닥 접수 체크와 같은 동작인지)':x);
+})();
+
+/* ---- 12.14 환경설정 › 부가2 › 모비: 실손24처럼 2항목 (연동 · 가입 안내 팝업 표시) · 비대면 진료 설정/알림 설정은 접수실 ⚙ 하나로 (탭) ---- */
+S.mpop=true;
+envOpen=function(t){P.envOpen=!t;P.setOpen=t==='set';P.nOpen=t==='ntf';P.dwin='front';pcRender()};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.vtabs{display:flex;gap:0;border-bottom:1px solid #aaa;margin:-2px 0 10px}
+.vtabs b{font-weight:400;padding:4px 14px;border:1px solid transparent;cursor:pointer;color:#444;font-size:12px}
+.vtabs b.on{border:1px solid #aaa;border-bottom-color:#fff;background:#fff;margin-bottom:-1px;font-weight:700;color:#111}
+.mobi .mnote{color:#888;font-size:11px;padding:3px 0 0 16px;line-height:1.45}
+</style>`);
+const _dEnvMP=dEnv;dEnv=function(){let h=_dEnvMP();
+ h=h.replace(/(data-h="mobi-chk"[^>]*>[☑☐] )모비 비대면 진료 연동<\/div>/,`$1모비 비대면 진료 연동 (진료 PC : 의사랑AI)</div><div data-h="mobi-pop" style="cursor:pointer" onclick="S.mpop=!S.mpop;pcRender()">${S.mpop?'☑':'☐'} 모비 비대면 진료 가입 안내 팝업 표시</div><div class="mnote">진료는 진료실 의사랑AI 창에서 해요. 접수실 PC는 의사랑AI 없이 접수실 목록으로 신청을 받아요.<br>비대면 진료 설정 · 알림 설정은 접수실 목록 오른쪽 ⚙에서 열어요.</div>`);
+ h=h.replace(/<div class="row2">[\s\S]*?<\/div>/,'');
+ return h};
+function vTabs(on){return `<div class="vtabs"><b class="${on==='set'?'on':''}" data-h="vtab-set" onclick="P.setOpen=true;P.nOpen=false;pcRender()">비대면 진료 설정</b><b class="${on==='ntf'?'on':''}" data-h="vtab-ntf" onclick="P.nOpen=true;P.setOpen=false;pcRender()">알림 설정</b></div>`}
+function vsetWrap(h,on){h=h.replace(/<div class="mb">/,'<div class="mb">'+vTabs(on));
+ if(on==='ntf')h=h.replace(/^<div class="modal" style="[^"]*"/,'<div class="modal" style="left:110px;top:30px;width:1000px"');
+ return h.replace('모비 · 비대면 알림 설정','모비 · 비대면 진료 설정')}
+const _dFrontVS=dFront;dFront=function(){let h=_dFrontVS();
+ if(!P.envOpen&&(P.setOpen||P.nOpen||P.ob)){const add=(P.setOpen?vsetWrap(dSetDlg(),'set'):'')+(P.nOpen?vsetWrap(dNtfDlg(),'ntf'):'')+(P.ob&&typeof dBrowser==='function'?dBrowser():'');const i=h.lastIndexOf('</div>');h=h.slice(0,i)+add+h.slice(i)}
+ return h};
+if(typeof drDetect==='function'){const _ddVS=drDetect;drDetect=function(){if(!P.envOpen&&!P.promo&&!(P.ob&&!P.ob.my)){if(P.ob&&P.ob.my)return 'DR-07';if(P.setOpen)return 'DR-05';if(P.nOpen)return 'DR-06'}return _ddVS()}}
+const _nsVS=nextStep;nextStep=function(){
+ if(P.envOpen&&!P.setOpen&&!P.nOpen&&!P.promo&&!P.ob&&S.mobi)return ['clinic','부가2 탭 ‘모비(비대면 진료)’에서 연동과 가입 안내 팝업 표시를 확인하세요. 비대면 진료 설정 · 알림 설정은 접수실 목록 오른쪽 ⚙에서 열어요. 다 보면 닫기(C)를 누르세요.','envclose'];
+ return _nsVS()};
+if(typeof NOTE2==='object'&&NOTE2.env){NOTE2.env[2]=['기존 환경설정 [기타 설정] 부가2 탭에 ‘모비(비대면 진료)’ 영역 추가 · 실손24와 같은 2항목','‘모비 비대면 진료 연동 (진료 PC : 의사랑AI)’ · 끄면 환자 앱 의사 목록에 안 나옴','‘모비 비대면 진료 가입 안내 팝업 표시’ · 미가입 의원에 가입 안내 팝업','접수실 PC는 의사랑AI 없이 접수실 목록으로 신청을 받음','비대면 진료 설정 · 알림 설정 버튼은 빼고 접수실 ⚙ 하나로 (탭)'];
+ if(NOTE2.ntf)NOTE2.ntf[2][0]='접수실 ⚙ › 알림 설정 탭 (작업 표시줄 🔔으로도 열림)'}
+if(typeof DRMAP==='object'&&DRMAP['DR-01']){const d1=DRMAP['DR-01'];
+ d1.sum='의사랑 환경설정 › 기타 설정 › 부가2 탭에 ‘모비(비대면 진료)’ 묶음을 넣어요. 바로 위 실손24처럼 연동 · 가입 안내 팝업 표시 두 항목만 둬요. 비대면 진료의 시작점이에요.';
+ const mc=d1.m.find(x=>x[0]==='h:mobi-chk');if(mc){mc[1]='모비 비대면 진료 연동 (진료 PC : 의사랑AI)';mc[2]='진료는 진료실 의사랑AI 창에서 해요. 접수실 PC는 의사랑AI 없이 의사랑 접수실 목록으로 신청을 받아요. '+mc[2]}
+ d1.m=d1.m.filter(x=>!/비대면 진료 설정/.test(x[0]));
+ d1.m.splice(1,0,['h:mobi-pop','모비 비대면 진료 가입 안내 팝업 표시','켜 두면 모비에 가입하지 않은 의원에 가입 안내 팝업(DR-01A)을 띄워요. 실손24 가입 안내 팝업 표시와 같은 역할이에요.']);
+ d1.pol=(d1.pol||[]).concat(['비대면 진료 설정 · 알림 설정은 환경설정에 두지 않고 접수실 목록 오른쪽 ⚙에서 열어요. 한 창에서 탭으로 오가요 (DR-05 · DR-06).']);
+ d1.q=(d1.q||[]).concat(['가입 안내 팝업은 언제 띄우나 (의사랑 시작 때 · 하루 한 번 등) · 실손24 가입 안내 팝업과 같은 방식인지']);
+ const d5=DRMAP['DR-05'];if(d5){d5.sum='접수실 목록 오른쪽 ⚙로 여는 창의 ‘비대면 진료 설정’ 탭이에요. 의원이 그날 비대면 접수를 운영해요. 의사별 정보는 의사웹에 있고, 여기엔 의원 단위 운영만 남겼어요.';d5.m.unshift(['h:vtab-ntf','비대면 진료 설정 · 알림 설정 탭','접수실 ⚙ 하나로 열고 탭으로 오가요. 환경설정 화면에는 버튼이 없어요.'])}
+ const d6=DRMAP['DR-06'];if(d6){d6.sum='같은 창의 ‘알림 설정’ 탭이에요. 받을 알림과 알림 방법을 고르고 최근 알림을 봐요. 작업 표시줄 🔔을 누르면 이 탭으로 바로 열려요.';d6.m.unshift(['h:vtab-set','비대면 진료 설정 탭','누르면 비대면 진료 설정 탭으로 돌아가요.'])}
+}
+
+/* ---- 12.14 접수 창 ☑ 비대면진료: 기존 구분자 · 모비 신청 건은 자동 체크 (신규 표시) ---- */
+if(typeof DRMAP==='object')Object.values(DRMAP).forEach(d=>(d.m||[]).forEach(x=>{if(x[0]==='h:vck'){x[1]='비대면진료 (자동 체크)';x[2]='비대면진료 구분자는 의사랑에 원래 있던 항목이에요. 이번에 새로 정한 것은, 모비로 들어온 신청 건은 접수 창을 열 때 이 항목이 자동으로 체크되어 있다는 점이에요.'}}));
+
+/* ---- 12.14 화상 통화: 아이콘 대신 사진 (img/video-doctor.webp · img/video-patient.webp · 시연용) ---- */
+const VPH={doc:'img/video-doctor.webp',pt:'img/video-patient.webp'};
+const VPIC=(k,size,pos,cls='vph')=>`<div class="${cls}" style="background-image:url(${VPH[k]});background-size:${size};background-position:${pos}"></div>`;
+const PTKID=()=>!!(WHO[S.who]||{}).kid;
+if(typeof DOCS==='object'&&DOCS[0])DOCS[0].em='👨‍⚕️';
+document.head.insertAdjacentHTML('beforeend',`<style>
+.vph{position:absolute;inset:0;background-repeat:no-repeat;background-color:#222}
+.vc .vph{border-radius:12px}
+.vc .vph:after,.vid .vph.big:after{content:'';position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.vc .vph:after{border-radius:0 0 12px 12px}
+.vc.live>b,.vc.live>span,.vc.live>.ctl{position:relative;z-index:1}
+.vc .me.fimg,.vid .me.fimg{overflow:hidden;z-index:2;border:2px solid rgba(255,255,255,.6);padding:0}
+.vc .me.fimg .vph,.vid .me.fimg .vph{border-radius:0}
+.vid.hasimg>.doc,.vid.hasimg>.ctl{position:relative;z-index:1}
+.vid.hasimg>.top2{z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.fc.fimg{position:relative;overflow:hidden}
+</style>`);
+if(typeof aiMid==='function'){const _aiMidP=aiMid;aiMid=function(){let h=_aiMidP();
+ if(P.c==='incall'&&P.call==='on'&&S.method!=='전화'&&h.includes('class="vc live"')){
+  if(!PTKID())h=h.replace('<div class="ic">🙂</div>',VPIC('pt','276% auto','55% 25%'));
+  h=h.replace('<div class="me">🩺</div>',`<div class="me fimg">${VPIC('doc','auto 180%','44% 12%')}</div>`)}
+ return h}}
+if(typeof SC==='object'&&SC['WT-07']){const _r7P=SC['WT-07'].r;SC['WT-07'].r=function(){let h=_r7P.apply(this,arguments);
+ h=h.replace('<div class="vid">',`<div class="vid hasimg">${VPIC('doc','cover','45% 30%','vph big')}`).replace(/<div class="doc"><div class="fc">[^<]*<\/div>/,'<div class="doc" style="background:none;justify-content:flex-end;padding-bottom:6px;font-size:14px;text-shadow:0 1px 3px #000">');
+ if(!PTKID())h=h.replace('<div class="me">🙂</div>',`<div class="me fimg">${VPIC('pt','330% auto','54% 25%')}</div>`);
+ return h};
+ if(SC['CALLIN']){const _rcP=SC['CALLIN'].r;SC['CALLIN'].r=function(){return _rcP.apply(this,arguments).replace(/<div class="fc">[^<]*<\/div>/,`<div class="fc fimg">${VPIC('doc','auto 200%','43% 7%')}</div>`)}}}
+
+/* ---- 12.14 통화 화면 아이콘: 이모티콘 → 머테리얼 아이콘 (Material Icons 경로 · SVG 인라인) ---- */
+const MIP={
+ mic:'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
+ videocam:'M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z',
+ call:'M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z',
+ call_end:'M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z',
+ cameraswitch:'M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z',
+ signal:'M17 4h3v16h-3V4zM5 14h3v6H5v-6zm6-5h3v11h-3V9z',
+ sync:'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z',
+ warning:'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+ check:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+ person:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+ medical:'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z'};
+const MI=n=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="${MIP[n]}"/></svg>`;
+document.head.insertAdjacentHTML('beforeend',`<style>svg.mi{width:1em;height:1em;fill:currentColor;vertical-align:-.14em;display:inline-block}</style>`);
+const MIMAP=[['🎙️','mic'],['📷','videocam'],['📹','videocam'],['📞','call'],['✆','call_end'],['🔄','cameraswitch'],['📶','signal'],['⚠️','warning'],['✅','check'],['👤','person'],['🙂','person'],['🩺','medical']];
+function MIFY(h){h=h.split('<div class="ic ring">📶</div>').join('<div class="ic ring">'+MI('sync')+'</div>').replace('>📶 양호<','>'+MI('signal')+' 양호<');
+ MIMAP.forEach(([e,n])=>{h=h.split('>'+e+'<').join('>'+MI(n)+'<')});return h}
+if(typeof aiMid==='function'){const _aiMidM=aiMid;aiMid=function(){return MIFY(_aiMidM())}}
+if(typeof dVideo==='function'){const _dVidM=dVideo;dVideo=function(){return MIFY(_dVidM())}}
+if(typeof SC==='object')['WT-07','WT-07P','CALLIN'].forEach(k=>{if(!SC[k])return;const o=SC[k].r;SC[k].r=function(){return MIFY(o.apply(this,arguments))}});
+
+/* ---- 12.14 화면 전체: 이모티콘 → 머테리얼 아이콘 (Google Material Icons · Apache-2.0 · @material-design-icons/svg outlined) ---- */
+const MIDB={"🩺":"<path d=\"M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm10 16H4V8h16v12z\"/><path d=\"M13 10h-2v3H8v2h3v3h2v-3h3v-2h-3z\"/>","🔔":"<path d=\"M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z\"/>","⚙":"<path d=\"M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.488.488 0 0 0 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.566.566 0 0 0-.18-.03c-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z\"/>","⚙️":"<path d=\"M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.488.488 0 0 0 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.566.566 0 0 0-.18-.03c-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z\"/>","🌐":"<path d=\"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z\"/>","📞":"<path d=\"M6.54 5c.06.89.21 1.76.45 2.59l-1.2 1.2c-.41-1.2-.67-2.47-.76-3.79h1.51m9.86 12.02c.85.24 1.72.39 2.6.45v1.49c-1.32-.09-2.59-.35-3.8-.75l1.2-1.19M7.5 3H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.49c0-.55-.45-1-1-1-1.24 0-2.45-.2-3.57-.57a.84.84 0 0 0-.31-.05c-.26 0-.51.1-.71.29l-2.2 2.2a15.149 15.149 0 0 1-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02A11.36 11.36 0 0 1 8.5 4c0-.55-.45-1-1-1z\"/>","📄":"<path d=\"M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z\"/>","👤":"<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","✅":"<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.59-12.42L10 14.17l-2.59-2.58L6 13l4 4 8-8z\"/>","🗂️":"<path d=\"M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10zm-5-5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-4 4h8v-1c0-1.33-2.67-2-4-2s-4 .67-4 2v1z\"/>","🖨️":"<path d=\"M19 8h-1V3H6v5H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zM8 5h8v3H8V5zm8 12v2H8v-4h8v2zm2-2v-2H6v2H4v-4c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v4h-2z\"/><circle cx=\"18\" cy=\"11.5\" r=\"1\"/>","💊":"<path d=\"M10.5 15H8v-3h2.5V9.5h3V12H16v3h-2.5v2.5h-3V15zM19 8v11c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2zm-2 0H7v11h10V8zm1-5H6v2h12V3z\"/>","🙂":"<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","📹":"<path d=\"M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z\"/>","📶":"<path d=\"M17 4h3v16h-3V4zM5 14h3v6H5v-6zm6-5h3v11h-3V9z\"/>","🏥":"<path d=\"M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-8.5-2h3v-3.5H17v-3h-3.5V7h-3v3.5H7v3h3.5z\"/>","⚠️":"<path d=\"M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z\"/>","⚠":"<path d=\"M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z\"/>","📂":"<path d=\"M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z\"/>","🎙️":"<path d=\"M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z\"/><path d=\"M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z\"/>","🎙":"<path d=\"M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z\"/><path d=\"M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z\"/>","🧾":"<path d=\"M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM15 20H6c-.55 0-1-.45-1-1v-1h10v2zm4-1c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14z\"/><path d=\"M9 7h6v2H9zm7 0h2v2h-2zm-7 3h6v2H9zm7 0h2v2h-2z\"/>","📷":"<path d=\"M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z\"/>","🛠️":"<path d=\"m22.61 18.99-9.08-9.08c.93-2.34.45-5.1-1.44-7C9.79.61 6.21.4 3.66 2.26L7.5 6.11 6.08 7.52 2.25 3.69C.39 6.23.6 9.82 2.9 12.11c1.86 1.86 4.57 2.35 6.89 1.48l9.11 9.11c.39.39 1.02.39 1.41 0l2.3-2.3c.4-.38.4-1.01 0-1.41zm-3 1.6-9.46-9.46c-.61.45-1.29.72-2 .82-1.36.2-2.79-.21-3.83-1.25C3.37 9.76 2.93 8.5 3 7.26l3.09 3.09 4.24-4.24-3.09-3.09c1.24-.07 2.49.37 3.44 1.31a4.469 4.469 0 0 1 1.24 3.96 4.35 4.35 0 0 1-.88 1.96l9.45 9.45-.88.89z\"/>","🧪":"<path d=\"M13 11.33 18 18H6l5-6.67V6h2m2.96-2H8.04c-.42 0-.65.48-.39.81L9 6.5v4.17L3.2 18.4c-.49.66-.02 1.6.8 1.6h16c.82 0 1.29-.94.8-1.6L15 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81z\"/>","🔄":"<path d=\"M16 7h-1l-1-1h-4L9 7H8c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm0 8H8V9h1.83l1-1h2.34l1 1H16v6z\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M8.57.52 13.05 5l1.41-1.41-1.54-1.54C17.7 2.46 21.53 6.24 22 11h2C23.36 3.3 15.79-1.67 8.57.52zm.97 19.89 1.54 1.54C6.3 21.54 2.47 17.76 2 13H0c.64 7.7 8.21 12.67 15.43 10.48L10.95 19l-1.41 1.41z\"/>","🪟":"<path d=\"M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6a2 2 0 0 0-2-2zm0 14H5V8h14v10z\"/>","👥":"<path d=\"M9 13.75c-2.34 0-7 1.17-7 3.5V19h14v-1.75c0-2.33-4.66-3.5-7-3.5zM4.34 17c.84-.58 2.87-1.25 4.66-1.25s3.82.67 4.66 1.25H4.34zM9 12c1.93 0 3.5-1.57 3.5-3.5S10.93 5 9 5 5.5 6.57 5.5 8.5 7.07 12 9 12zm0-5c.83 0 1.5.67 1.5 1.5S9.83 10 9 10s-1.5-.67-1.5-1.5S8.17 7 9 7zm7.04 6.81c1.16.84 1.96 1.96 1.96 3.44V19h4v-1.75c0-2.02-3.5-3.17-5.96-3.44zM15 12c1.93 0 3.5-1.57 3.5-3.5S16.93 5 15 5c-.54 0-1.04.13-1.5.35.63.89 1 1.98 1 3.15s-.37 2.26-1 3.15c.46.22.96.35 1.5.35z\"/>","📖":"<path d=\"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z\"/><path d=\"M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z\"/>","💳":"<path d=\"M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z\"/>","📅":"<path d=\"M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z\"/>","📆":"<path d=\"M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z\"/>","💰":"<path d=\"M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-2 0H3V6h14v8zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm13 0v11c0 1.1-.9 2-2 2H4v-2h17V7h2z\"/>","📇":"<path d=\"M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM4 0h16v2H4zm0 22h16v2H4zm8-10a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 0 0 5zm0-3.5c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm5 7.49C17 13.9 13.69 13 12 13s-5 .9-5 2.99V17h10v-1.01zm-8.19-.49c.61-.52 2.03-1 3.19-1 1.17 0 2.59.48 3.2 1H8.81z\"/>","🔎":"<path d=\"M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/>","🔍":"<path d=\"M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/>","📤":"<path d=\"M11 9.83V14h2V9.83l1.59 1.58L16 10l-4-4-4 4 1.41 1.41z\"/><path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5v-3h3.02c.91 1.21 2.35 2 3.98 2s3.06-.79 3.98-2H19v3zm0-5h-4.18c-.41 1.16-1.51 2-2.82 2s-2.4-.84-2.82-2H5V5h14v9z\"/>","✉️":"<path d=\"M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 4.99L4 6h16zm0 12H4V8l8 5 8-5v10z\"/>","❎":"<path d=\"M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM9.41 15.95 12 13.36l2.59 2.59L16 14.54l-2.59-2.59L16 9.36l-1.41-1.41L12 10.54 9.41 7.95 8 9.36l2.59 2.59L8 14.54z\"/>","👪":"<path d=\"M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A2.01 2.01 0 0 0 18.06 7h-.12a2 2 0 0 0-1.9 1.37l-.86 2.58c1.08.6 1.82 1.73 1.82 3.05v8h3zm-7.5-10.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5S11 9.17 11 10s.67 1.5 1.5 1.5zM5.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm2 16v-7H9V9c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v6h1.5v7h4zm6.5 0v-4h1v-4c0-.82-.68-1.5-1.5-1.5h-2c-.82 0-1.5.68-1.5 1.5v4h1v4h3z\"/>","⭐":"<path d=\"M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z\"/>","🔬":"<path d=\"M7 19c-1.1 0-2 .9-2 2h14c0-1.1-.9-2-2-2h-4v-2h3c1.1 0 2-.9 2-2h-8c-1.66 0-3-1.34-3-3a3 3 0 0 1 1.47-2.57c.41.59 1.06 1 1.83 1.06.7.06 1.36-.19 1.85-.62l.59 1.61.94-.34.34.94 1.88-.68-.34-.94.94-.34-2.74-7.52-.94.34-.34-.94-1.88.68.34.94-.94.35.56 1.55c-1.17-.04-2.19.75-2.48 1.86A5.01 5.01 0 0 0 5 12c0 2.76 2.24 5 5 5v2H7zm5.86-14.48 1.71 4.7-.94.34-1.71-4.7.94-.34zM10.5 7c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z\"/>","📌":"<path d=\"M14 4v5c0 1.12.37 2.16 1 3H9c.65-.86 1-1.9 1-3V4h4m3-2H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3V4h1c.55 0 1-.45 1-1s-.45-1-1-1z\"/>","📁":"<path d=\"m9.17 6 2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z\"/>","📑":"<path d=\"M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z\"/><path d=\"M14 17H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z\"/>","💾":"<path d=\"M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zM6 6h9v4H6z\"/>","📲":"<path d=\"m18 8 4 4-4 4-1.41-1.41L18.17 13H13v-2h5.17l-1.59-1.59L18 8zM7 1.01 17 1c1.1 0 2 .9 2 2v4h-2V6H7v12h10v-1h2v4c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V3c0-1.1.9-1.99 2-1.99zM7 21h10v-1H7v1zM7 4h10V3H7v1z\"/>","🔒":"<path d=\"M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z\"/>","🔐":"<path d=\"M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z\"/>","⚡":"<path d=\"M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z\"/>","📋":"<path d=\"M7 15h7v2H7zm0-4h10v2H7zm0-4h10v2H7zm12-4h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-.14 0-.27.01-.4.04a2.008 2.008 0 0 0-1.44 1.19c-.1.23-.16.49-.16.77v14c0 .27.06.54.16.78s.25.45.43.64c.27.27.62.47 1.01.55.13.02.26.03.4.03h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7-.25c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75zM19 19H5V5h14v14z\"/>","🪪":"<path d=\"M14 12h4v1.5h-4zm0 3h4v1.5h-4z\"/><path d=\"M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-9 0V4h2v5h-2V7zm9 13H4V9h5c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2h5v11z\"/><circle cx=\"9\" cy=\"13.5\" r=\"1.5\"/><path d=\"M11.08 16.18c-.64-.28-1.34-.43-2.08-.43s-1.44.15-2.08.43c-.56.24-.92.78-.92 1.39V18h6v-.43c0-.61-.36-1.15-.92-1.39z\"/>","📨":"<path d=\"M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h9v-2H4V8l8 5 8-5v5h2V6c0-1.1-.9-2-2-2zm-8 7L4 6h16l-8 5zm7 4 4 4-4 4v-3h-4v-2h4v-3z\"/>","📱":"<path d=\"M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z\"/>","🖥️":"<path d=\"M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z\"/>","👨‍⚕️":"<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","👩‍⚕️":"<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","🧑‍⚕️":"<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","➕":"<path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/>","🤖":"<path d=\"M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zm-2 10H6V7h12v12zm-9-6c-.83 0-1.5-.67-1.5-1.5S8.17 10 9 10s1.5.67 1.5 1.5S9.83 13 9 13zm7.5-1.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5.67-1.5 1.5-1.5 1.5.67 1.5 1.5zM8 15h8v2H8v-2z\"/>","🔑":"<path d=\"M21 10h-8.35A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H13l2 2 2-2 2 2 4-4.04L21 10zM7 15c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z\"/>","🛏️":"<path d=\"M21 10.78V8c0-1.65-1.35-3-3-3h-4c-.77 0-1.47.3-2 .78-.53-.48-1.23-.78-2-.78H6C4.35 5 3 6.35 3 8v2.78c-.61.55-1 1.34-1 2.22v6h2v-2h16v2h2v-6c0-.88-.39-1.67-1-2.22zM14 7h4c.55 0 1 .45 1 1v2h-6V8c0-.55.45-1 1-1zM5 8c0-.55.45-1 1-1h4c.55 0 1 .45 1 1v2H5V8zm-1 7v-2c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v2H4z\"/>","🧰":"<path d=\"M20 8h-3V6c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v10h20V10c0-1.1-.9-2-2-2zM9 6h6v2H9V6zm11 12H4v-3h2v1h2v-1h8v1h2v-1h2v3zm-2-5v-1h-2v1H8v-1H6v1H4v-3h16v3h-2z\"/>","🚪":"<path d=\"m17 8-1.41 1.41L17.17 11H9v2h8.17l-1.58 1.58L17 16l4-4-4-4zM5 5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h7v-2H5V5z\"/>","🎧":"<path d=\"M19 14v4h-2v-4h2M7 14v4H6c-.55 0-1-.45-1-1v-3h2m5-13a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h4v1h-7v2h6c1.66 0 3-1.34 3-3V10a9 9 0 0 0-9-9z\"/>","📊":"<path d=\"M4 9h4v11H4zm12 4h4v7h-4zm-6-9h4v16h-4z\"/>","📢":"<path d=\"M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm5.03 1.71L11 9.53v4.94l-1.97-1.18-.48-.29H4v-2h4.55l.48-.29zM15.5 12c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z\"/>","❓":"<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z\"/>","ℹ":"<path d=\"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z\"/>","ℹ️":"<path d=\"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z\"/>","⛔":"<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z\"/>","⏸":"<path d=\"M9 16h2V8H9v8zm3-14C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-4h2V8h-2v8z\"/>","🧴":"<path d=\"M15.5 6.5C15.5 5.66 17 4 17 4s1.5 1.66 1.5 2.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5zm4 8.5a2.5 2.5 0 0 0 2.5-2.5c0-1.67-2.5-4.5-2.5-4.5S17 10.83 17 12.5a2.5 2.5 0 0 0 2.5 2.5zM13 14h-2v-2H9v2H7v2h2v2h2v-2h2v-2zm3-2v8c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2v-8c0-2.97 2.16-5.43 5-5.91V4H7V2h6c1.13 0 2.15.39 2.99 1.01l-1.43 1.43C14.1 4.17 13.57 4 13 4h-2v2.09c2.84.48 5 2.94 5 5.91zm-2 0c0-2.21-1.79-4-4-4s-4 1.79-4 4v8h8v-8z\"/>","⏱️":"<path d=\"M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a8.994 8.994 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z\"/>","🅰":"<path d=\"m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm0 6-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25zm-7.5-5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zm-1.51 3.49L9 15.17l-.99-2.18L5.83 12l2.18-.99L9 8.83l.99 2.18 2.18.99-2.18.99z\"/>","🤧":"<path d=\"M7.32 10.56 8.38 9.5 7.32 8.44l1.06-1.06L10.5 9.5l-2.12 2.12-1.06-1.06zM4.5 9c.03 0 .05.01.08.01A8.002 8.002 0 0 1 12 4c2.19 0 4.16.88 5.61 2.3.15-.6.45-1.29.81-1.96A9.965 9.965 0 0 0 11.99 2c-4.88 0-8.94 3.51-9.81 8.14C2.74 9.44 3.59 9 4.5 9zM21 10.5c-.42 0-.82-.09-1.19-.22.12.55.19 1.13.19 1.72 0 4.42-3.58 8-8 8-3.36 0-6.23-2.07-7.42-5.01-.03 0-.05.01-.08.01-.52 0-1.04-.14-1.5-.4-.32-.18-.59-.42-.82-.7.89 4.61 4.93 8.1 9.8 8.1C17.52 22 22 17.52 22 12c0-.55-.06-1.09-.14-1.62a3.5 3.5 0 0 1-.86.12zM21 3s-2 2.9-2 4 .9 2 2 2 2-.9 2-2-2-4-2-4zm-5.38 4.38L13.5 9.5l2.12 2.12 1.06-1.06-1.06-1.06 1.06-1.06-1.06-1.06zM8.56 17c.69-1.19 1.97-2 3.44-2s2.75.81 3.44 2h1.68c-.8-2.05-2.79-3.5-5.12-3.5-.87 0-1.7.2-2.43.57L5.99 12c0-.52-.26-1.02-.74-1.29-.72-.41-1.63-.17-2.05.55-.41.72-.17 1.63.55 2.05.48.28 1.05.25 1.49 0l2.97 1.72c-.57.53-1.03 1.21-1.33 1.97h1.68z\"/>","🧸":"<circle cx=\"14.5\" cy=\"10.5\" r=\"1.25\"/><circle cx=\"9.5\" cy=\"10.5\" r=\"1.25\"/><path d=\"M22.94 11.34a4.008 4.008 0 0 0-2.81-3.17 9.114 9.114 0 0 0-2.19-2.91C16.36 3.85 14.28 3 12 3s-4.36.85-5.94 2.26c-.92.81-1.67 1.8-2.19 2.91a3.994 3.994 0 0 0-2.81 3.17c-.04.21-.06.43-.06.66 0 .23.02.45.06.66a4.008 4.008 0 0 0 2.81 3.17 8.977 8.977 0 0 0 2.17 2.89C7.62 20.14 9.71 21 12 21s4.38-.86 5.97-2.28c.9-.8 1.65-1.79 2.17-2.89a3.998 3.998 0 0 0 2.8-3.17c.04-.21.06-.43.06-.66 0-.23-.02-.45-.06-.66zM19 14c-.1 0-.19-.02-.29-.03-.2.67-.49 1.29-.86 1.86C16.6 17.74 14.45 19 12 19s-4.6-1.26-5.85-3.17c-.37-.57-.66-1.19-.86-1.86-.1.01-.19.03-.29.03-1.1 0-2-.9-2-2s.9-2 2-2c.1 0 .19.02.29.03.2-.67.49-1.29.86-1.86C7.4 6.26 9.55 5 12 5s4.6 1.26 5.85 3.17c.37.57.66 1.19.86 1.86.1-.01.19-.03.29-.03 1.1 0 2 .9 2 2s-.9 2-2 2zm-7 3c2.01 0 3.74-1.23 4.5-3h-9c.76 1.77 2.49 3 4.5 3z\"/>","👁️":"<path d=\"M12 6a9.77 9.77 0 0 1 8.82 5.5C19.17 14.87 15.79 17 12 17s-7.17-2.13-8.82-5.5A9.77 9.77 0 0 1 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7z\"/>","😣":"<circle cx=\"15.5\" cy=\"9.5\" r=\"1.5\"/><circle cx=\"8.5\" cy=\"9.5\" r=\"1.5\"/><path d=\"M12 14c-2.33 0-4.32 1.45-5.12 3.5h1.67c.69-1.19 1.97-2 3.45-2s2.75.81 3.45 2h1.67c-.8-2.05-2.79-3.5-5.12-3.5zm-.01-12C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z\"/>","🌸":"<path d=\"M8.66 13.07c.15 0 .29-.01.43-.03C9.56 14.19 10.69 15 12 15s2.44-.81 2.91-1.96a3.145 3.145 0 0 0 3.57-3.11c0-.71-.25-1.39-.67-1.93.43-.54.67-1.22.67-1.93a3.145 3.145 0 0 0-3.57-3.11C14.44 1.81 13.31 1 12 1s-2.44.81-2.91 1.96a3.145 3.145 0 0 0-3.57 3.11c0 .71.25 1.39.67 1.93-.43.54-.68 1.22-.68 1.93 0 1.73 1.41 3.14 3.15 3.14zM12 13c-.62 0-1.12-.49-1.14-1.1l.12-1.09c.32.12.66.19 1.02.19s.71-.07 1.03-.19l.11 1.09c-.02.61-.52 1.1-1.14 1.1zm3.34-1.93c-.24 0-.46-.07-.64-.2l-.81-.57c.55-.45.94-1.09 1.06-1.83l.88.42c.4.19.66.59.66 1.03 0 .64-.52 1.15-1.15 1.15zm-.65-5.94c.2-.13.42-.2.65-.2.63 0 1.14.51 1.14 1.14 0 .44-.25.83-.66 1.03l-.88.42c-.12-.74-.51-1.38-1.07-1.83l.82-.56zM12 3c.62 0 1.12.49 1.14 1.1l-.11 1.09C12.71 5.07 12.36 5 12 5s-.7.07-1.02.19l-.12-1.09c.02-.61.52-1.1 1.14-1.1zM8.66 4.93c.24 0 .46.07.64.2l.81.56c-.55.45-.94 1.09-1.06 1.83l-.88-.42c-.4-.2-.66-.59-.66-1.03 0-.63.52-1.14 1.15-1.14zM8.17 8.9l.88-.42c.12.74.51 1.38 1.07 1.83l-.81.55c-.2.13-.42.2-.65.2-.63 0-1.14-.51-1.14-1.14-.01-.43.25-.82.65-1.02zM12 22a9 9 0 0 0 9-9 9 9 0 0 0-9 9zm2.44-2.44c.71-1.9 2.22-3.42 4.12-4.12a7.04 7.04 0 0 1-4.12 4.12zM3 13a9 9 0 0 0 9 9 9 9 0 0 0-9-9zm2.44 2.44c1.9.71 3.42 2.22 4.12 4.12a7.04 7.04 0 0 1-4.12-4.12z\"/>","🩸":"<path d=\"M9 16h6v2H9zm4-7h-2v2H9v2h2v2h2v-2h2v-2h-2z\"/><path d=\"M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8zm0 18c-3.35 0-6-2.57-6-6.2 0-2.34 1.95-5.44 6-9.14 4.05 3.7 6 6.79 6 9.14 0 3.63-2.65 6.2-6 6.2z\"/>","🚻":"<path d=\"M5.5 22v-7.5H4V9c0-1.1.9-2 2-2h3c1.1 0 2 .9 2 2v5.5H9.5V22h-4zM18 22v-6h3l-2.54-7.63A2.01 2.01 0 0 0 16.56 7h-.12a2 2 0 0 0-1.9 1.37L12 16h3v6h3zM7.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm9 0c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2z\"/>","🫃":"<path d=\"M9 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm7 9a3.285 3.285 0 0 0-2-3c0-1.66-1.34-3-3-3s-3 1.34-3 3v7h2v5h3v-5h3v-4z\"/>","🦴":"<path d=\"M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z\"/>","🧠":"<path d=\"m15.82 7.22-1 .4c-.21-.16-.43-.29-.67-.39L14 6.17c-.02-.1-.1-.17-.2-.17h-1.6c-.1 0-.18.07-.19.17l-.15 1.06c-.24.1-.47.23-.67.39l-1-.4c-.09-.03-.2 0-.24.09l-.8 1.38a.2.2 0 0 0 .05.26l.85.66c-.03.12-.05.26-.05.39s.01.26.03.39l-.84.66a.19.19 0 0 0-.05.25l.8 1.39c.05.09.15.12.25.09l.99-.4c.21.16.43.29.68.39l.14 1.06c.02.1.1.17.2.17h1.6c.1 0 .18-.07.2-.17l.15-1.06c.24-.1.47-.23.67-.39l.99.4c.09.04.2 0 .24-.09l.8-1.39c.05-.09.03-.19-.05-.25l-.83-.66a2.561 2.561 0 0 0 0-.78l.85-.66a.2.2 0 0 0 .05-.26l-.8-1.38c-.05-.09-.16-.12-.25-.09zM13 11.43a1.43 1.43 0 1 1 0-2.86 1.43 1.43 0 0 1 0 2.86z\"/><path d=\"M19.94 9.06c-.43-3.27-3.23-5.86-6.53-6.05C13.27 3 13.14 3 13 3 9.47 3 6.57 5.61 6.08 9l-1.93 3.48c-.41.66.07 1.52.85 1.52h1v2c0 1.1.9 2 2 2h1v3h7v-4.68a7.016 7.016 0 0 0 3.94-7.26zm-5.05 5.57-.89.42V19h-3v-3H8v-4H6.7l1.33-2.33C8.21 7.06 10.35 5 13 5c2.76 0 5 2.24 5 5 0 2.09-1.29 3.88-3.11 4.63z\"/>","🌿":"<path d=\"M15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63a12.188 12.188 0 0 0-3.55 7.63c1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zm-3.44-4.44c.63 1.03 1.07 2.18 1.3 3.38-.47.3-.91.63-1.34.98-.42-.34-.87-.67-1.33-.97.25-1.2.71-2.35 1.37-3.39zM12 15.45a12.11 12.11 0 0 0-3.06-3.2c-.13-.09-.27-.16-.4-.26.13.09.27.17.39.25A11.777 11.777 0 0 0 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45zm1.32 4.15c-.44.15-.88.27-1.33.37-.44-.09-.87-.21-1.28-.36-3.29-1.18-5.7-3.99-6.45-7.35 1.1.26 2.15.71 3.12 1.33l-.02.01c.13.09.26.18.39.25l.07.04c.99.72 1.84 1.61 2.51 2.65L12 19.1l1.67-2.55a10.19 10.19 0 0 1 2.53-2.66l.07-.05c.09-.05.18-.11.27-.17l-.01-.02c.98-.65 2.07-1.13 3.21-1.4-.75 3.37-3.15 6.18-6.42 7.35zm-4.33-7.32c-.02-.01-.04-.03-.05-.04 0 0 .01 0 .01.01.01.01.02.02.04.03z\"/>","🦷":"<path d=\"M10.5 13H8v-3h2.5V7.5h3V10H16v3h-2.5v2.5h-3V13zM12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z\"/>","💇":"<path d=\"M10.25 13a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0zM15 11.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm7 .25c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2s10 4.48 10 10zM10.66 4.12C12.06 6.44 14.6 8 17.5 8c.46 0 .91-.05 1.34-.12C17.44 5.56 14.9 4 12 4c-.46 0-.91.05-1.34.12zM4.42 9.47a8.046 8.046 0 0 0 3.66-4.44 8.046 8.046 0 0 0-3.66 4.44zM20 12c0-.78-.12-1.53-.33-2.24-.7.15-1.42.24-2.17.24a10 10 0 0 1-7.76-3.69A10.016 10.016 0 0 1 4 11.86c.01.04 0 .09 0 .14 0 4.41 3.59 8 8 8s8-3.59 8-8z\"/>","✨":"<path d=\"m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm0 6-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25zm-7.5-5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zm-1.51 3.49L9 15.17l-.99-2.18L5.83 12l2.18-.99L9 8.83l.99 2.18 2.18.99-2.18.99z\"/>","🦶":"<path d=\"M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6a2.145 2.145 0 0 0-2.65-.84L6 8.3V13h2V9.6l1.8-.7\"/>","🏠":"<path d=\"m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z\"/>","🔁":"<path d=\"M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z\"/>","📝":"<path d=\"M3 10h11v2H3v-2zm0-2h11V6H3v2zm0 8h7v-2H3v2zm15.01-3.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z\"/>","🙅":"<path d=\"M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z\"/>","📵":"<path d=\"m17.34 14.54-1.43-1.43c.56-.73 1.05-1.5 1.47-2.32l-2.2-2.2c-.28-.28-.36-.67-.25-1.02.37-1.12.57-2.32.57-3.57 0-.55.45-1 1-1H20c.55 0 1 .45 1 1 0 3.98-1.37 7.64-3.66 10.54zm-2.82 2.81A16.884 16.884 0 0 1 4 21c-.55 0-1-.45-1-1v-3.49c0-.55.45-1 1-1 1.24 0 2.45-.2 3.57-.57.1-.04.21-.05.31-.05.26 0 .51.1.71.29l2.2 2.2c.81-.42 1.58-.9 2.3-1.46L1.39 4.22l1.42-1.41L21.19 21.2l-1.41 1.41-5.26-5.26zm-6.92-.33c-.85.24-1.72.39-2.6.45v1.49c1.32-.09 2.59-.35 3.8-.75l-1.2-1.19zM17.46 5c-.06.89-.21 1.76-.45 2.59l1.2 1.2c.41-1.2.67-2.47.76-3.79h-1.51z\"/>","🗺":"<path d=\"m20.5 3-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM10 5.47l4 1.4v11.66l-4-1.4V5.47zm-5 .99 3-1.01v11.7l-3 1.16V6.46zm14 11.08-3 1.01V6.86l3-1.16v11.84z\"/>","📡":"<path d=\"M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12c0 1.1.45 2.1 1.17 2.83l-1.41 1.41zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12c0 1.1-.45 2.1-1.17 2.83l1.41 1.41zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42A7.94 7.94 0 0 1 20 12zM6.35 6.35 4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65z\"/>","📭":"<path d=\"M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5v-3h3.56c.69 1.19 1.97 2 3.45 2s2.75-.81 3.45-2H19v3zm0-5h-4.99c0 1.1-.9 2-2 2s-2-.9-2-2H5V5h14v9z\"/>","🚫":"<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z\"/>","❌":"<path d=\"M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.59-13L12 10.59 8.41 7 7 8.41 10.59 12 7 15.59 8.41 17 12 13.41 15.59 17 17 15.59 13.41 12 17 8.41z\"/>","🎉":"<path d=\"m2 22 14-5-9-9-5 14zm10.35-5.82L5.3 18.7l2.52-7.05 4.53 4.53zm2.18-3.65 5.59-5.59a1.25 1.25 0 0 1 1.77 0l.59.59 1.06-1.06-.59-.59a2.758 2.758 0 0 0-3.89 0l-5.59 5.59 1.06 1.06zm-4.47-5.65-.59.59 1.06 1.06.59-.59a2.758 2.758 0 0 0 0-3.89l-.59-.59-1.06 1.07.59.59c.48.48.48 1.28 0 1.76zm7 5-1.59 1.59 1.06 1.06 1.59-1.59a1.25 1.25 0 0 1 1.77 0l1.61 1.61 1.06-1.06-1.61-1.61a2.758 2.758 0 0 0-3.89 0zm-2-6-3.59 3.59 1.06 1.06 3.59-3.59a2.758 2.758 0 0 0 0-3.89l-1.59-1.59-1.06 1.06 1.59 1.59c.48.49.48 1.29 0 1.77z\"/>","📦":"<path d=\"M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-1 18H5V9h14v11zm1-13H4V4h16v3z\"/><path d=\"M9 12h6v2H9z\"/>","😊":"<circle cx=\"15.5\" cy=\"9.5\" r=\"1.5\"/><circle cx=\"8.5\" cy=\"9.5\" r=\"1.5\"/><path d=\"M12 16c-1.48 0-2.75-.81-3.45-2H6.88a5.495 5.495 0 0 0 10.24 0h-1.67c-.7 1.19-1.97 2-3.45 2zm-.01-14C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z\"/>","🛒":"<path d=\"M15.55 13c.75 0 1.41-.41 1.75-1.03l3.58-6.49A.996.996 0 0 0 20.01 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2h7.45zM6.16 6h12.15l-2.76 5H8.53L6.16 6zM7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z\"/>","💵":"<path d=\"M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-2 0H3V6h14v8zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm13 0v11c0 1.1-.9 2-2 2H4v-2h17V7h2z\"/>","🛡️":"<path d=\"M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z\"/>","✆":"<path d=\"M18.59 10.52c1.05.51 2.04 1.15 2.96 1.91l-1.07 1.07c-.58-.47-1.21-.89-1.88-1.27v-1.71m-13.2 0v1.7c-.65.37-1.28.79-1.87 1.27l-1.07-1.07c.91-.75 1.9-1.38 2.94-1.9M12 7C7.46 7 3.34 8.78.29 11.67c-.18.18-.29.43-.29.71s.11.53.29.7l2.48 2.48c.18.18.43.29.71.29.27 0 .52-.1.7-.28.79-.73 1.68-1.36 2.66-1.85.33-.16.56-.51.56-.9v-3.1C8.85 9.25 10.4 9 12 9s3.15.25 4.59.73v3.1c0 .4.23.74.56.9.98.49 1.88 1.11 2.67 1.85.18.17.43.28.7.28.28 0 .53-.11.71-.29l2.48-2.48c.18-.18.29-.43.29-.71s-.11-.53-.29-.71A16.971 16.971 0 0 0 12 7z\"/>"};
+const MIRE=new RegExp("👨‍⚕️|👩‍⚕️|🧑‍⚕️|🗂️|🖨️|🎙️|🛠️|🖥️|🛏️|👁️|🛡️|🩺️?|🔔️?|⚙️|🌐️?|📞️?|📄️?|👤️?|💊️?|🙂️?|📹️?|📶️?|🏥️?|⚠️|📂️?|🎙️?|🧾️?|📷️?|🧪️?|🔄️?|🪟️?|👥️?|📖️?|💳️?|📅️?|📆️?|💰️?|📇️?|🔎️?|🔍️?|📤️?|✉️|👪️?|🔬️?|📌️?|📁️?|📑️?|💾️?|📲️?|🔒️?|🔐️?|📋️?|🪪️?|📨️?|📱️?|🤖️?|🔑️?|🧰️?|🚪️?|🎧️?|📊️?|📢️?|ℹ️|🧴️?|⏱️|🅰️?|🤧️?|🧸️?|😣️?|🌸️?|🩸️?|🚻️?|🫃️?|🦴️?|🧠️?|🌿️?|🦷️?|💇️?|🦶️?|🏠️?|🔁️?|📝️?|🙅️?|📵️?|🗺️?|📡️?|📭️?|🚫️?|🎉️?|📦️?|😊️?|🛒️?|💵️?|⚙️?|✅️?|⚠️?|❎️?|⭐️?|⚡️?|➕️?|❓️?|ℹ️?|⛔️?|⏸️?|✨️?|❌️?|✆️?","gu");
+document.head.insertAdjacentHTML('beforeend',`<style>svg.mi{width:1em;height:1em;fill:currentColor;vertical-align:-.14em;display:inline-block;flex:none}</style>`);
+function miText(t){const s=t.nodeValue;MIRE.lastIndex=0;if(!MIRE.test(s))return;const p=t.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(p.nodeName)||p.closest&&p.closest('svg'))return;
+ const frag=document.createDocumentFragment();let last=0;MIRE.lastIndex=0;let m;
+ while((m=MIRE.exec(s))){if(m.index>last)frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','mi');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('aria-hidden','true');sv.innerHTML=MIDB[m[0].replace(/️$/,'')]||MIDB[m[0]]||'';frag.appendChild(sv);last=m.index+m[0].length;
+  if(s[last]==='️')last++}
+ if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));p.replaceChild(frag,t)}
+function miWalk(root){if(!root)return;if(root.nodeType===3)return miText(root);if(root.nodeType!==1||root.nodeName==='svg')return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(miText)}
+new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(miWalk);if(m.type==='characterData')miText(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+miWalk(document.body);
+
 drGo('DR-10');
 
 /* ================= 의사랑 측 확인 질문 (기획 초안 마지막 화면) ================= */
-const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"~~의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가~~ → **답변: 원내 PC가 서버 (밤에 꺼짐) · 배치 · 대량 조회 불가**. 남은 것: 2~4번을 이 구조로 다시 확인","now":"원내 PC 서버 (12.11 답변)","ref":"2~4번 방식이 달라짐 · 위험 R-01"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. ~~의원마다 비대면 기능을 켜고 끌 수 있나~~ → **답변: 시범 의원 몇 곳만 먼저 열 수 있음**. 남은 것: 업데이트 배포 주기 · 다음 배포 시점, 의원별로 여는 방법(의사랑 운영 설정 등)","now":"시범 의원부터 열기 가능 (12.09 답변)","ref":"기능정의서 §3.1.1"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나. 내장 브라우저로 여나, 병원 PC 보안 정책으로 막힐 수 있나","now":"처음 등록 · 마이페이지 열기(비대면 진료 설정의 '모비 의사웹 열기') 두 경우. 5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정. 12.11 회의: EMR이 판정하고 결과값만 주는 방식 제안 (검토 중)","ref":"BQ-18, 기능정의서 §6.2A · 위험 R-01 · R-02"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 · 6개월 안 대면 기록 있음/없음으로 답할 수 있나 (주민번호 · 이름 매칭). 진찰료 초진 · 재진(일반 30일 · 만성 90일)은 지금처럼 의사랑이 산정하나","now":"같은 의원 · 6개월 · 있음/없음만. 진찰료는 의사랑 기존 산정","ref":"기능정의서 §6.2A · §6.2B"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만. 12.11 회의: 확인 의무는 의료기관 · 요양기관정보마당 확인 (환자 사전 동의 전제)","ref":"README §1 · BQ-26"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (대면진료가 필요해 보여요 · 환자와 연락이 되지 않아요)","now":"코드 2개","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 모비 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"환자 앱 건별 결제 결과(결제 완료 · 미결제)를 의사랑 수납에 반영할 수 있나. 끝까지 결제하지 않으면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림 · 건별 결제 확정 (12.11)","ref":"API명세 §4.2 · BQ-24"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
+const DRQA=[{"t":"연동 구조 · 기술 기반","q":[{"n":1,"q":"~~의사랑 연동 서버는 중앙 서버(클라우드)인가, 의원 PC마다 설치되는가~~ → **답변: 원내 PC가 서버 (밤에 꺼짐) · 배치 · 대량 조회 불가**. 남은 것: 2~4번을 이 구조로 다시 확인","now":"원내 PC 서버 (12.11 답변)","ref":"2~4번 방식이 달라짐 · 위험 R-01"},{"n":2,"q":"모비가 보내는 웹훅(새 신청 · 취소 · 결제 결과 등)을 받을 수 있나. 안 되면 몇 초마다 목록을 확인(폴링)할 수 있나","now":"받을 수 있다고 가정","ref":"BQ-02, API명세 §1.6"},{"n":3,"q":"모비가 의사랑에 묻고 바로 답을 받는 조회를 받을 수 있나. 응답 시간은","now":"3초 (가안)","ref":"BQ-18, API명세 §4.3"},{"n":4,"q":"인증을 의원 단위로 하나, 의사랑 설치본 단위로 하나. 모비 API 키를 의사랑이 어디에 보관하나","now":"OAuth Client Credentials, 의원 단위 권한","ref":"API명세 §1.1"},{"n":5,"q":"의사랑 업데이트 일정. ~~의원마다 비대면 기능을 켜고 끌 수 있나~~ → **답변: 시범 의원 몇 곳만 먼저 열 수 있음**. 남은 것: 업데이트 배포 주기 · 다음 배포 시점, 의원별로 여는 방법(의사랑 운영 설정 등)","now":"시범 의원부터 열기 가능 (12.09 답변)","ref":"기능정의서 §3.1.1"}]},{"t":"의사 등록 · 설정","q":[{"n":6,"q":"~~모비 이용 동의 주체~~ → **결정: 대표원장**. 남은 것: 의사랑에서 대표원장 계정을 구분할 수 있나, 연동 처음 켜기를 대표원장 계정으로 제한할 수 있나, 대표원장이 바뀌면 알려 줄 수 있나","now":"대표원장이 의원 단위로 동의 (12.09)","ref":"BQ-09, API명세 §3.1 `isRepresentative`"},{"n":7,"q":"의사랑 사용자 계정과 모비 의사를 무엇으로 연결하나 (면허번호, 의사랑 사용자 id 등)","now":"미정","ref":"기능정의서 §3.1"},{"n":8,"q":"모비가 주는 일회용 의사웹 URL을 의사랑이 인터넷 브라우저로 열 수 있나. 내장 브라우저로 여나, 병원 PC 보안 정책으로 막힐 수 있나","now":"처음 등록 · 마이페이지 열기(비대면 진료 설정의 '모비 의사웹 열기') 두 경우. 5분 뒤 만료 (가안)","ref":"API명세 §3.1"},{"n":9,"q":"의사랑 비대면 설정에는 참여 · 이번 달 비대면 건수만 남기는 것에 동의하나. 진료 시간 · 진료 과목 · 20분당 최대 인원 · 전문의 · 진료 방식은 의사웹으로","now":"의사웹으로 이동 결정","ref":"BQ-12, BQ-14"},{"n":10,"q":"접수 상태(일시 중지) · 휴진일 · 하루 한도는 의사랑에서 관리하나. 의사웹 상단의 비대면 · 대면 상태와 어떻게 맞추나","now":"의사랑 설정으로 가정","ref":"BQ-15"},{"n":11,"q":"법정 기준(반기 30% · 월 500건) 집계를 의사랑이 하는 것이 맞나. 모비가 건수를 내려 줘야 하나","now":"의사랑이 함, 모비는 건수 API 제공","ref":"API명세 §3.3"}]},{"t":"재진 · 초진 확인 (신청서 단계)","q":[{"n":12,"q":"환자가 신청서에서 주민번호 뒷자리를 넣으면 모비가 의사랑에 대면 진료 기록이 있는지 묻는다. 의사랑이 답할 수 있나","now":"할 수 있다고 가정. 12.11 회의: EMR이 판정하고 결과값만 주는 방식 제안 (검토 중)","ref":"BQ-18, 기능정의서 §6.2A · 위험 R-01 · R-02"},{"n":13,"q":"대면 기록을 찾는 기준: 같은 의원 · 6개월 안 대면 기록 있음/없음으로 답할 수 있나 (주민번호 · 이름 매칭). 진찰료 초진 · 재진(일반 30일 · 만성 90일)은 지금처럼 의사랑이 산정하나","now":"같은 의원 · 6개월 · 있음/없음만. 진찰료는 의사랑 기존 산정","ref":"기능정의서 §6.2A · §6.2B"},{"n":14,"q":"의사랑이 꺼져 있거나 조회가 실패하면 어떻게 하나","now":"초진 규칙 적용, 의사가 접수 때 확정 (가안)","ref":"BQ-18"},{"n":15,"q":"초진 지역 판단(공단 주소지 조회)은 의사랑이 하나","now":"의사랑이 함. 모비는 시 · 도 비교값만. 12.11 회의: 확인 의무는 의료기관 · 요양기관정보마당 확인 (환자 사전 동의 전제)","ref":"README §1 · BQ-26"},{"n":16,"q":"접수 뒤 의사가 '초진으로 전환'(의사랑 기존 기능)을 쓰면 모비에 알려 줄 수 있나. 전화 진료 가능 여부 · 처방 일수 제한이 바뀜","now":"접수 API의 초 · 재진 값만 받음","ref":"API명세 §3.5"}]},{"t":"접수 · 환자 등록","q":[{"n":17,"q":"비대면 신청을 접수할 때 기존 환자는 어떻게 매칭하나. 신규 환자는 자동 등록하고 차트번호를 매기나","now":"미정","ref":"—"},{"n":18,"q":"반려 사유를 정해진 코드로 받을 수 있나 (대면진료가 필요해 보여요 · 환자와 연락이 되지 않아요)","now":"코드 3개 · 기타 없음","ref":"API명세 §5.4 `RejectReason`"}]},{"t":"화상 진료 · 의사랑AI","q":[{"n":19,"q":"진료실에서 의사랑AI 창(별도 브라우저)을 열 때 무엇을 넘기고, 인증은 어떻게 하나","now":"진료 신청 id를 넘긴다고 가정","ref":"BQ-19"},{"n":20,"q":"호출 등록 · 전화 전환 API는 의사랑 연동 서버가 부르나, 의사랑AI가 직접 부르나","now":"의사랑 연동 서버가 부름","ref":"BQ-19, API명세 §3.7"},{"n":21,"q":"의사랑AI의 Sendbird를 모비 환자 앱과 같은 애플리케이션으로 쓸 수 있나. 비용 · 운영 주체, 모비 앱 푸시 인증서(VoIP · FCM) 등록","now":"같은 애플리케이션 공유 가정","ref":"BQ-10"},{"n":22,"q":"의사랑AI가 전화를 걸 때 Sendbird `customItems`에 진료 신청 id · 호출 id를 넣어 줄 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.4"},{"n":23,"q":"호출 수신 대기 시간과 끊김 뒤 다시 연결 시간을 Sendbird 설정으로 맞출 수 있나","now":"60초 · 30초 (가안)","ref":"SP-03, SP-05"},{"n":24,"q":"AI 진료 기록 · 녹음을 의사랑AI 안에서만 처리하는 것이 맞나. 환자 녹음 동의는 어느 화면에서 받나","now":"의사랑AI 안에서 처리 (결정)","ref":"BQ-07"}]},{"t":"진료 종료 · 결제 · 취소","q":[{"n":25,"q":"진료 완료 때 진료비 금액과 처방전 파일(형식)을 모비에 넘길 수 있나","now":"진료 완료 API로 받음","ref":"API명세 §3.10"},{"n":26,"q":"진료비 자동 결제 결과(결제 완료 · 실패)를 의사랑 수납에 반영할 수 있나. 끝까지 결제하지 않으면 미수로 어떻게 처리하나","now":"결제 웹훅으로 알림 · 자동 결제 (12.14 되돌림)","ref":"API명세 §4.2 · BQ-24"},{"n":27,"q":"의사랑 진료실에 '진료 취소'(사유 선택)와 '미입장 종료' 버튼을 넣을 수 있나","now":"넣는다고 가정","ref":"기능정의서 §6.6"},{"n":28,"q":"진료 중에 취소하면 진료기록 · 청구는 어떻게 처리하나 (임상 자문 · 법무와 함께)","now":"미정","ref":"BQ-16"}]}],DRQA1=[1,3,12,19,20,21];
 document.head.insertAdjacentHTML('beforeend',`<style>
 .qadoc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;overflow:auto;height:100%;box-sizing:border-box}
 .qadoc h2{font-size:20px;margin:0 0 4px}.qadoc .sub{font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.55}
