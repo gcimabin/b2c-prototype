@@ -724,7 +724,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
    ${NW(`<div class="nvbar"><b class="red">[비대면 진료]</b><span class="cnt">금일 비대면진료 건수 30</span></div>`,'신규')}
    <div style="position:relative">${GT(['코드','명칭','용량','일투수','일수','용법','원외','특정내역'],rx,8)}
    ${sel&&S.noRecord?`<div class="warn7">${NW('<b>초진 7일까지</b><br><span>처방 일수 7일 넘으면 저장 안 됨</span>','신규')}</div>`:''}</div>
-   <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>`<button>${x}</button>`).join('')}<button class="wb ${sel&&c==='incall'?'':'dis'}">출력<br>전달</button><button class="wb">청구</button><button class="wb">계속</button></div>
+   <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>x==='💾'?`<span class="ssw"><em>신규 · 저장전달</em><button class="ssb" onclick="saveSend()" data-h="savebtn" title="저장전달 (처방전 생성 · 모비 앱 전달 · 진료비 청구)">${x}</button></span>`:`<button>${x}</button>`).join('')}<button class="wb ${sel&&c==='incall'?'':'dis'}">출력<br>전달</button><button class="wb">청구</button><button class="wb">계속</button></div>
   </div>
   <div class="col" style="width:150px">${GT(['내원일','약'],sel&&!S.noRecord?[{c:['26-12-04','3']},{c:['26-10-14','3']},{c:['26-07-02','5']}]:[{c:['26-12-04','']}],14)}</div>
   <div class="col" style="flex:1.2">
@@ -973,7 +973,7 @@ function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall
    ${fs?NW(faceBar(),'추가 · 대면 환자 전자처방전'):NW(`<div class="nvbar"><b class="red">[비대면 진료]</b>${sel?`<b class="${S.noRecord?'org':'blue'}">${S.noRecord?'초진':'재진'}</b>${window.vMeth?vMeth():''}`:''}<span class="cnt">금일 비대면진료 건수 ${S.today}</span></div>`,'신규')}
    <div style="position:relative">${GT(['코드','명칭','용량','일투수','일수','용법','원외','특정내역'],rx,8)}
    ${sel&&S.noRecord?`<div class="warn7">${NW('<b>초진 7일까지</b><br><span>처방 일수 7일 넘으면 저장 안 됨</span>','신규')}</div>`:''}</div>
-   <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>`<button>${x}</button>`).join('')}<button class="wb">청구</button><button class="wb">계속</button></div>
+   <div class="ftb">${['📁','💊','🩺','🧪','📑','💾','🖨️'].map(x=>x==='💾'?`<span class="ssw"><em>신규 · 저장전달</em><button class="ssb" onclick="saveSend()" data-h="savebtn" title="저장전달 (처방전 생성 · 모비 앱 전달 · 진료비 청구)">${x}</button></span>`:`<button>${x}</button>`).join('')}<button class="wb">청구</button><button class="wb">계속</button></div>
   </div>
   <div class="col" style="width:130px">${GT(['내원일','약'],sel&&(!S.noRecord||P.conv)?[{c:['26-12-07','3']},{c:['26-10-14','3']}]:[{c:['26-12-07','']}],14)}</div>
   <div class="col" style="flex:1.1">
@@ -1438,7 +1438,7 @@ function aiPh(){const c=P.c,sel=P.dsel&&['confirmed','calling','incall'].include
  const end=c==='incall'&&P.call==='ended';
  return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><div class="st">${PN().n} · ${st}</div>
   ${P.aiOpen&&!P.aiWin?WB('의사랑AI 창 보기','aiOpenWin()','aiopen'):!P.aiOpen?WB('의사랑AI 열기','aiOpenWin()','aiopen'):''}
-  ${end?WB('진료 완료(F12)',"P.dlg='end';P.endOther=false;P.aiWin=false;pcRender()",'endbtn','','pri'):''}${c==='confirmed'?`<div class="eo">${WB('다른 수단 사용',"P.dlg='end';P.endOther=true;P.eoM=(S.method==='전화'&&!S.noRecord)?'음성':'화상';P.aiWin=false;pcRender()",'endother')}<span class="gray">의사랑AI 없이 의원 전화 · 다른 앱으로 진료했으면 눌러요. 화상 · 음성을 골라 진료 완료해요.</span></div>`:''}
+  ${end?WB('진료 완료(F12)',"P.dlg='end';P.rx='없음';P.endOther=false;P.aiWin=false;pcRender()",'endbtn','','pri'):''}${c==='confirmed'?`<div class="eo">${WB('다른 수단 사용',"P.dlg='end';P.endOther=true;P.eoM=(S.method==='전화'&&!S.noRecord)?'음성':'화상';P.aiWin=false;pcRender()",'endother')}<span class="gray">의사랑AI 없이 의원 전화 · 다른 앱으로 진료했으면 눌러요. 화상 · 음성을 골라 진료 완료해요.</span></div>`:''}
   <span class="gray">AI 초안은 ‘차트에 넣기’를 누르면 이 진료실의 진료기록으로 들어와요.</span></div>`}
 const _dRoomAI=dRoom;dRoom=function(){const v=NW(dVideo(),'신규 · 화상 통화'),a=NW(aiPanel(),'신규 · 3.3.4');let h=_dRoomAI();
  if(h.includes(a)&&h.includes(v))h=h.replace(a,'').replace(v,NW(aiPh(),'신규 · 의사랑AI 연동'));return h};
@@ -1656,7 +1656,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const AI_LIVE=['confirmed','calling','incall'];
 const AI_DONE={paying:['결제 대기','wait'],paid:['결제 완료','done'],payfail:['미결제','live'],noshow:['미입장 종료','done'],ccanceled:['의원 취소','done']};
 function aiChip(){const c=P.c;if(c==='confirmed')return P.miss?[`안 받음 ${P.miss}/3`,'live']:['호출 전','wait'];if(c==='calling')return ['호출 중','live'];if(c==='incall')return P.call==='ended'?['통화 끝 · 완료 전','wait']:['진료 중','live'];return AI_DONE[c]||null}
-function aiCard(f,on,click,extra){return `<div class="cd ${on?'on':''} ${extra&&extra.end?'end':''}" onclick="${click}" ${extra&&extra.k?`data-h="${extra.k}"`:''}><div class="l1"><span class="ch">${f.ch}</span><span class="nm">${f.n}</span><span>${f.sx}/${f.age}</span>${extra&&extra.chip?`<span class="vch ${extra.chip[1]}" ${extra.k==='drow'?'data-h="vchip"':''}>비대면 · ${extra.chip[0]}</span>`:''}</div><div>${f.t} <i class="dv"></i> 건강보험 <i class="dv"></i> ${f.fr}${f.memo?` <i class="dv"></i> ${f.memo}`:''}</div><div class="ai1">${f.ai}</div></div>`}
+function aiCard(f,on,click,extra){return `<div class="cd ${on?'on':''} ${extra&&extra.end?'end':''}" onclick="${click}" ${extra&&extra.k?`data-h="${extra.k}"`:''}><div class="l1"><span class="ch">${f.ch}</span><span class="nm">${f.n}</span><span>${f.sx}/${f.age}</span>${extra&&extra.chip?`<span class="nwi"><em>신규</em><span class="vch nf" ${extra.k==='drow'?'data-h="vchip"':''}>비대면</span></span>`:''}</div><div>${f.t} <i class="dv"></i> 건강보험 <i class="dv"></i> ${f.fr}${f.memo?` <i class="dv"></i> ${f.memo}`:''}</div><div class="ai1">${f.ai}</div></div>`}
 function aiSide(){const c=P.c,me=AI_LIVE.includes(c),dn=!!AI_DONE[c],sel=P.dsel&&me;
  const F=[{ch:'1340',n:'박가영',sx:'여',age:'29',t:'13:21',fr:'재진',memo:'혈압약 재처방',ai:'고혈압 추적 · 혈압약 재처방 요청'},{ch:'834',n:'이나리',sx:'여',age:'32',t:'13:28',fr:'초진',memo:'',ai:'두통 · 어지럼 3일'}];
  const mine={ch:'2350',n:PN().n,sx:SEX(),age:AGE().replace('세',''),t:'13:52',fr:S.noRecord?'초진':'재진',memo:S.method,ai:'콧물 · 기침 · 열 없음 (신청서)'};
@@ -1680,15 +1680,15 @@ function aiMid(){const n=PN().n,c=P.c,ph=S.method==='전화';
  if(c==='incall'&&P.call==='on')return `<div class="vc live" data-h="vcard"><div class="ic">${ph?'📞':'🙂'}</div>${ph?'':'<div class="me">🩺</div>'}<b>${n} 환자</b><span style="color:#8ce99a">● ${ph?'음성 통화 (의사랑AI 발신)':'화상 통화'} 중 04:12</span><div class="ctl"><button>🎙️</button>${ph?'':'<button>📷</button>'}<button class="end" onclick="dHang()" data-h="hang">통화 종료</button></div></div>
   <div class="lv" data-h="live"><h5>✦ 실시간 기록</h5><p>S. 어제부터 콧물, 밤에 기침이 심해요</p><p>S. 열은 없어요</p><p>O. ${ph?'(음성 진료)':'인후 발적 경미 · 호흡 곤란 없음'}</p><p style="color:#999">듣는 중…</p></div>`;
  if(c==='incall'){const a=P.ai;const body=`S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음 (신청서 + 대화)<br>O&gt; ${ph?'음성 진료 · 관찰 소견 없음':'화상 관찰: 인후 발적 경미 · 호흡 곤란 없음'}<br>A&gt; 급성 비인두염 의심<br>P&gt; 대증 처방 3일 · 증상 이어지면 대면 진료 권유`;
-  return `<div class="soap" data-h="soap"><h5>SOAP 초안 <span style="font-weight:400;color:#888;font-size:11px">통화가 끝났어요 · 의사가 확인한 뒤에만 의사랑 진료기록에 들어가요</span></h5>${body}
-   <div class="bt">${a==='draft'?`<button class="pb" onclick="dAi(true)" data-h="aiin">증상에 붙여넣기</button><button class="ob" onclick="dAi(false)">버리기</button>`:`<span class="done">${a==='in'?'✓ 증상에 붙여넣었어요 · 의사랑 진료실로 돌아가 약을 처방하고 진료 완료(F12)를 누르세요':'초안을 쓰지 않았어요'}</span>`}<span style="flex:1"></span><button class="ob" onclick="aiBack()" data-h="aiback">의사랑 진료실로 돌아가기</button></div></div>`}
+  return `<div class="soap" data-h="soap"><h5>SOAP 초안 <span style="font-weight:400;color:#888;font-size:11px">통화가 끝났어요 · 의사가 확인한 뒤 의사랑 증상에 붙여넣어요</span></h5>${body}
+   <div class="bt">${a==='draft'?`<button class="pb paste" onclick="dAi(true)" data-h="aiin"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M120-160v-640l760 320-760 320Zm80-120 474-200-474-200v140l240 60-240 60v140Zm0 0v-400 400Z"/></svg>증상에 붙여넣기</button><button class="ob" onclick="dAi(false)">버리기</button>`:`<span class="done">${a==='in'?'✓ 증상에 붙여넣었어요 · 의사랑 진료실로 돌아가 약을 처방하고 저장전달(💾)을 누르세요':'초안을 쓰지 않았어요'}</span>`}<span style="flex:1"></span><button class="ob" onclick="aiBack()" data-h="aiback">의사랑 진료실로 돌아가기</button></div></div>`}
  const d=AI_DONE[c];if(d)return `<div class="emp" data-h="donemsg"><div><b style="font-size:15px;color:#111">${d[0]}</b><br>${c==='paying'?'진료 결과를 보냈어요 · 환자 앱에 진료비 결제를 요청했어요':c==='paid'?'환자가 진료비를 결제했어요':c==='payfail'?'환자가 아직 결제하지 않았어요 · 처방전 약국 전송 보류':'진료비 · 처방전 없이 끝났어요'}</div></div>`;
  return ''}
 function aiMain(){const c=P.c,sel=P.dsel&&(AI_LIVE.includes(c)||AI_DONE[c]);
  if(!sel)return `<main class="am"><div class="emp">왼쪽 진료 목록에서 환자를 고르세요.<br><span style="font-size:12px">원무과가 의사랑 접수실에서 접수한 비대면 환자는 대기 목록에 ‘비대면’ 칩으로 들어와요.</span></div></main>`;
  const n=PN().n,live=AI_LIVE.includes(c),recOn=P.call==='on';
- const acts=live?`<div class="acts"><button class="ob" onclick="P.dlg='app';pcRender()" data-h="appbtn">신청서 보기</button><button class="ob red" onclick="P.dlg='ccancel';pcRender()" data-h="ccancel">진료 취소</button></div>`:'';
- return `<main class="am">${P.toast?`<div class="toast2">✓ ${P.toast[1]}</div>`:''}<div class="ph" data-h="phead"><h3>${n} <span class="sl">/</span> 비대면 진료 (12/7)${acts}</h3><div class="in"><span>2350</span><span>${SEX()}/${AGE().replace('세','')}</span><span>건강보험</span><span>${S.noRecord?'초진':'재진'}</span><span>${S.method}</span><span>증상: 콧물 · 기침</span></div></div>
+ const acts=live?`<div class="acts nwi"><em>신규</em><button class="ob" onclick="P.dlg='app';pcRender()" data-h="appbtn">신청서 보기</button><button class="ob red" onclick="P.dlg='ccancel';pcRender()" data-h="ccancel">진료 취소</button></div>`:'';
+ return `<main class="am">${P.toast?`<div class="toast2">✓ ${P.toast[1]}</div>`:''}<div class="ph" data-h="phead"><h3><span class="sbi" title="사이드바"></span><span class="nmx">${n}</span><span class="sl"></span><span class="ttl">비대면 진료</span><span class="tm">13:52</span>${acts}</h3><div class="in"><span class="cn">2350</span><span>${SEX()}/${AGE().replace('세','')}</span><span>건강보험</span><span>${S.noRecord?'초진':'재진'}</span><span>${S.method==='전화'?'음성':'화상'}</span><span class="cc">콧물 · 기침 · 어제부터 콧물이 나고 밤에 기침이 심해요 (신청서)</span></div></div>
   <div class="mid">${aiMid()}</div>
   <div class="bot"><div class="qb"><span>상병검색</span><span>고시검색</span><span>의사랑 인사이트</span></div><div class="rb" data-h="recbar">${recOn?`<div class="r1 on">⏸ <em>●</em> 녹음 중 04:12 · 통화와 함께 녹음해요<span class="st">■ 녹음 종료</span></div>`:'<div class="r1">▶ 녹음 시작</div>'}<div class="r2">＋ 검색어를 입력하거나, 위 버튼을 눌러보세요</div></div><div class="disc">모든 답변은 AI 참고 정보이며, 최종 진단 · 처방 결정은 진료 의사의 판단에 따릅니다.</div></div></main>`}
 function aiWin2(){return `<div class="aiw2"><div class="ah" data-h="aihead"><b>의사랑 AI</b><span class="ok" data-h="conn">● 진료실 1 연동</span><span class="wid">⧉ 위젯 열기</span><span class="wc">─☐✕</span></div><div class="ab">${aiSide()}${aiMain()}</div></div>`}
@@ -1704,9 +1704,9 @@ const _nsAIW=nextStep;nextStep=function(){const c=P.c;
  if(!P.aiWin)return P.aiOpen?['clinic','작업 표시줄에서 의사랑AI 창을 다시 여세요.','task-ai']:['clinic','위 의사랑AI 버튼을 누르면 의사랑AI가 별도 창으로 열려요. 통화는 그 창에서 시작해요.','aitb'];
  if(!P.dsel)return ['clinic','의사랑AI 진료 목록 대기에서 ‘비대면’ 칩이 붙은 환자를 고르세요.','drow'];
  if(c==='confirmed')return ['clinic',P.miss>=3?'3번 받지 않았어요. 미입장 종료를 누르세요.':'의사랑AI 창에서 통화 시작을 누르면 환자에게 '+(S.method==='화상'?'화상전화':'음성 전화')+'를 걸어요.'+(P.miss?` (안 받음 ${P.miss}/3)`:''),P.miss>=3?'noshow':'call'];
- if(c==='incall'&&P.call==='ended')return P.ai==='draft'?['clinic','SOAP 초안을 확인하고 ‘증상에 붙여넣기’를 누르세요.','aiin']:['clinic','‘의사랑 진료실로 돌아가기’를 누르세요. 진료실에서 약을 처방하고 진료 완료(F12)를 눌러요.','aiback'];
+ if(c==='incall'&&P.call==='ended')return P.ai==='draft'?['clinic','SOAP 초안을 확인하고 ‘증상에 붙여넣기’를 누르세요.','aiin']:['clinic','‘의사랑 진료실로 돌아가기’를 누르세요. 진료실에서 약을 처방하고 아래 저장전달(💾)을 눌러요.','aiback'];
  return _nsAIW()};
-const _nsAIWB=nextStep;nextStep=function(){if(P.c==='incall'&&P.call==='ended'&&P.ai!=='draft'&&!P.aiWin&&P.dwin==='room'&&!P.dlg)return ['clinic','진료실에서 약을 처방하고 진료 완료(F12)를 누르세요. 진료비가 확정되고 처방전 발행 여부를 골라요.','endbtn'];return _nsAIWB()};
+const _nsAIWB=nextStep;nextStep=function(){if(P.c==='incall'&&P.call==='ended'&&P.ai!=='draft'&&!P.aiWin&&P.dwin==='room'&&!P.dlg)return ['clinic','약을 처방하고 아래 도구 막대의 저장전달(💾)을 누르세요. 처방전이 모비 앱으로 가고 진료비가 청구돼 자동 결제돼요. 처방 없이 끝내려면 진료 완료(F12).','savebtn'];return _nsAIWB()};
 const _nsAIW2=nextStep;nextStep=function(){const r=_nsAIW2();if(P.aiOpen&&P.aiWin&&r&&r[1])r[1]=r[1].replace(/진료 완료\(F12\)/g,'진료 완료');return r};
 
 /* ---- 추가 (12.14): 진료 신청 전 본인인증 · 6개월마다 (PASS 또는 NICE) ---- */
@@ -1831,6 +1831,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .vfl .vfh .g{color:#8ce99a}.vfl .vfh .sp{flex:1}.vfl .vfh .tg{font-size:10px;color:#ffa94d;border:1px dashed #ffa94d;border-radius:3px;padding:0 4px}
 .vfl .vc{width:100%;height:330px;border-radius:0;background:#1f2228;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;box-sizing:border-box;position:relative}
 .vfl .vc .vph{border-radius:0}.vfl .vc .vph:after{border-radius:0}
+.vfl .vsel{margin-top:12px}.vfl .vsel .vreq{margin:0 0 8px;font-size:11.5px;color:#adb5bd}.vfl .vsel .vreq b{color:#fff}
+.vfl .vbt{display:flex;gap:8px}.vfl .vgo{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:0;border-radius:8px;background:#40c057;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.vfl .vgo .mi{width:18px;height:18px;fill:currentColor}.vfl .vgo.ph{background:#495057}.vfl .vgo:disabled{opacity:.35;cursor:not-allowed}
+.vfl .vsel .vnote{margin:6px 0 0;font-size:11px;color:#adb5bd}
 .vfl .vctl{position:relative;z-index:1;display:flex;justify-content:space-around;margin-top:12px}
 .vfl .vctl .it{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#dee2e6}
 .vfl .vctl .rb{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -1844,13 +1848,22 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 /* .aiw2 .vc 규칙을 .vfl .vc로 복사 (창 밖으로 옮겨도 같은 모양) */
 let VFL_CSS=false;function vflCss(){if(VFL_CSS)return;VFL_CSS=true;const out=[];for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&r.selectorText.includes('.aiw2 .vc')){const sel=r.selectorText.split(',').filter(x=>x.includes('.aiw2 .vc')).map(x=>x.replace(/\.aiw2 \.vc/g,'.vfl .vc')).join(',');if(sel&&!/^\.vfl \.vc$/.test(sel.trim()))out.push(sel+'{'+r.style.cssText+'}')}}}document.head.insertAdjacentHTML('beforeend','<style>'+out.join('\n')+'</style>')}
+function saveSend(){if(P.c!=='incall'||P.dlg)return;if(P.call==='on'){pcToast('clinic','통화를 먼저 끝내세요');return}
+ P.rx='발행';P.endOther=false;log('의사랑','저장전달 → 처방전 생성 · 모비 앱으로 전자처방전 전달 · 진료비 청구 → 등록 카드로 자동 결제');dEndOk();pcToast('clinic','저장전달 · 처방전을 모비 앱으로 보냈어요 · 진료비 자동 결제 중')}
+document.head.insertAdjacentHTML('beforeend','<style>.ftb .ssw{position:relative;display:inline-flex;outline:2px dashed #e03131;outline-offset:1px}.ftb .ssw>em{position:absolute;left:-2px;bottom:100%;margin-bottom:2px;font-style:normal;font-size:10px;line-height:13px;background:#e03131;color:#fff;padding:0 5px;border-radius:3px 3px 0 0;white-space:nowrap;z-index:3}.ftb .ssb{cursor:pointer}</style>');
+function vCallGo(m){if(P.c!=='confirmed')return;S.method=m;log('의사랑',(m==='화상'?'화상 통화':'음성 통화 (환자 휴대폰)')+' 걸기');if(m==='화상'){dCall();return}P.aiOpen=true;P.aiWin=true;go('WT-07P')}
 function vflFloat(){vflCss();const vc=document.querySelector('.aiw2 .mid .vc');if(!vc)return;const c=P.c;
  if(!(c==='confirmed'||c==='calling'||(c==='incall'&&P.call==='on')))return;const live=c==='incall'&&P.drop!=='re'&&P.drop!=='fail';
  const pc=vc.closest('.pc');if(!pc)return;const pos=P.vpos||{x:12,y:370};
  const f=document.createElement('div');f.className='vfl'+(live?'':' cmp');f.setAttribute('data-h','vfloat');f.style.left=pos.x+'px';f.style.top=pos.y+'px';
- f.innerHTML=`<div class="vfh"><span class="g">●</span><b>${c==='confirmed'?(S.method==='전화'?'음성 통화 · 통화 전':'화상 통화 · 통화 전'):c==='calling'?'연결 중':S.method==='전화'?'음성 통화':'화상 통화'}</b><span>· ${PN().n}</span><span class="sp"></span><span class="tg">플로팅</span></div>`;
+ f.innerHTML=`<div class="vfh"><span class="g">●</span><b>${c==='confirmed'?'통화 전 · 걸 방식을 골라요':c==='calling'?'연결 중':S.method==='전화'?'음성 통화':'화상 통화'}</b><span>· ${PN().n}</span><span class="sp"></span><span class="tg">플로팅</span></div>`;
  const note=document.createElement('div');note.className='vfnote';note.innerHTML=c==='confirmed'?'통화는 의사랑 위에 떠 있는 통화 창에서 시작해요':'통화 창은 의사랑 위에 따로 떠 있어요<br><span style="font-size:11px">위 막대를 끌어 옮길 수 있어요</span>';if(c==='confirmed')note.classList.add('sm');
  vc.replaceWith(note);f.appendChild(vc);pc.appendChild(f);
+ if(c==='confirmed'){const cb=vc.querySelector('[data-h="call"]');const ic=vc.querySelector('.ic');if(ic)ic.remove();
+  if(cb){const w=PN(),kid=!!(WHO[S.who]||{}).kid,noV=kid||S.noRecord,again=!!P.miss;
+   const g=document.createElement('div');g.className='vsel';
+   g.innerHTML=`<p class="vreq">환자 신청 방식 · <b>${S.method==='전화'?'음성':'화상'}</b></p><div class="vbt"><button class="vgo" onclick="vCallGo('화상')" data-h="call">${MI('videocam')}<span>화상 통화${again?' 다시':''} 걸기</span></button><button class="vgo ph" ${noV?'disabled':''} onclick="vCallGo('전화')" title="${noV?(kid?'만 13세 미만은 화상만':'초진은 화상만'):'환자 휴대폰으로 음성 전화'}">${MI('call')}<span>음성 통화${again?' 다시':''} 걸기</span></button></div>${noV?`<p class="vnote">${kid?'만 13세 미만':'초진'}이라 화상 통화만 걸 수 있어요</p>`:''}`;
+   cb.replaceWith(g)}}
  const ctl=vc.querySelector('.ctl');if(ctl&&c==='incall'){const ph=S.method==='전화',mOff=P.mic===false;
   ctl.className='vctl';ctl.innerHTML=`<div class="it"><button class="rb ${mOff?'off':''}" onclick="P.mic=${mOff?'true':'false'};pcToast('clinic','${mOff?'마이크를 켰어요':'마이크를 껐어요'}');pcRender()" title="마이크 ${mOff?'켜기':'끄기'}">${MI(mOff?'mic_off':'mic')}</button><span>${mOff?'마이크 꺼짐':'마이크'}</span></div>`+
   `<div class="it"><button class="rb ${ph?'off':''}" ${ph?'disabled':'onclick="dToPhone()"'} title="${ph?'전화 진료 중':'카메라 끄기 → 전화 진료로 변경'}">${MI(ph?'videocam_off':'videocam')}</button><span>${ph?'전화 진료 중':'카메라 끄기'}</span></div>`+
@@ -1901,6 +1914,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .aiw2 .lv,.aiw2 .soap,.aiw2 .mid .vfnote{border-color:#e6e9ec;background:#fff}.aiw2 .lv{width:360px;height:340px;font-size:14px;padding:16px}.aiw2 .lv h5{font-size:14px;color:#4b30f3}
 .aiw2 .soap{width:700px;font-size:14px;padding:16px 20px;border-radius:12px}.aiw2 .soap h5{font-size:15px}.aiw2 .soap h5:before{color:#7b61ff}
 .aiw2 .mid .vfnote{font-size:14px}
+.aiw2 .pb.paste{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;background:#4b30f3;font-size:13px;font-weight:500}.aiw2 .pb.paste svg{width:14px;height:14px;fill:#fff;transform:rotate(-20deg)}.aiw2 .soap .bt .ob{height:28px;padding:0 10px;font-size:13px}
+.aiw2 .nwi{position:relative;outline:2px dashed #e03131;outline-offset:3px;display:inline-flex;align-items:center;gap:6px}.aiw2 .nwi>em{position:absolute;right:-5px;top:-24px;font-style:normal;font-size:12px;line-height:16px;background:#e03131;color:#fff;padding:0 6px;border-radius:3px 3px 0 0;white-space:nowrap;font-weight:700;z-index:2}
+.aiw2 .acts.nwi>em{top:auto;bottom:-22px;border-radius:0 0 3px 3px}.aiw2 .cd .l1 .nwi{margin-left:auto}.aiw2 .cd .l1 .nwi>em{top:-21px;font-size:11px;line-height:14px}.aiw2 .vch.nf{margin-left:0;background:#eef2ff;color:#3380ff;font-weight:500}
+.aiw2 .ph h3{gap:0;align-items:center}.aiw2 .ph h3:before{display:none}
+.aiw2 .ph .sbi{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;margin-right:4px}.aiw2 .ph .sbi:before{content:'';width:14px;height:12px;border:1.5px solid #555;border-radius:2.5px;box-sizing:border-box;background:linear-gradient(90deg,transparent 3.5px,#555 3.5px,#555 5px,transparent 5px)}
+.aiw2 .ph .nmx{font-size:15px;font-weight:700;padding:0 4px}
+.aiw2 .ph .sl{display:inline-block;width:1.5px;height:12px;background:#c4c6cc;transform:skewX(-18deg);margin:0 6px}
+.aiw2 .ph .ttl{font-size:15px;font-weight:700;padding:0 8px}
+.aiw2 .ph .tm{margin-left:auto;font-size:12px;font-weight:400;color:#666;margin-right:10px}
+.aiw2 .ph .acts{margin-left:0;gap:6px}.aiw2 .ph .acts .ob{height:28px;padding:0 10px;border-radius:6px;font-size:13px}
+.aiw2 .ph .in{margin-top:4px;padding-right:8px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.aiw2 .ph .in .cn{border:1.5px solid #d6dae8;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:500;color:#666}.aiw2 .ph .in .cn+span:before{display:none}
+.aiw2 .ph .in .cc{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .aiw2 .bot{padding:0 0 4px}
 .aiw2 .qb{gap:8px;margin-bottom:10px}.aiw2 .qb span{border:1px solid #dcdcdd;border-radius:16px;padding:4px 12px;font-size:13px;color:#222;background:#fff}
 .aiw2 .rb{width:700px;border-radius:16px;border:1px solid #e6e9ec;box-shadow:0 4px 16px -2px #1018280f;background:#fff}
