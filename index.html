@@ -428,11 +428,12 @@ function toForm(mode){S.mode=mode;S.rrnOK=false;S.method=(mode==='재진 간편'
 function pickDept(name){S.dept=name;branch('','주민등록 주소지 등록됨?','진료과를 고르면 먼저 진료 대상의 주민등록 주소지가 있는지 확인해요.',[
  ['등록됨','진료 선택 옵션으로',()=>go('TS-03')],
  ['등록 안 됨','주소지 등록 안내',()=>go('ADDR')]])}
-function rrnDone(){sys('TS-02','비대면 진료 대상 판정','주민등록번호로 의사랑 EMR 대면 진료 기록 조회 → 재진 → 초진 지역 → 예외 유형 순서로 판정',()=>branch('','판정 결과','EMR에서 대면 진료 기록을 찾았는지, 이 의원이 주소지와 같은 시 · 도인지에 따라 갈라져요.',[
- ['재진 기록 있음','이 의원 26.10.14 대면 진료 → 재진으로 신청',()=>{S.noRecord=false;S.rrnOK=true;render()}],
- ['대면 진료 기록 없음 (초진 · 같은 시 · 도)','초진 안내 · 화상 진료만 · 약 7일치까지',()=>{S.noRecord=true;S.rrnOK=true;S.method='화상';if(S.mode==='재진 간편')S.mode='일반';render()}],
- ['초진인데 다른 시 · 도 의원','진료 불가 안내',()=>{S.noRecord=true;S.rrnOK=false;go('DENY')}]]))}
-function applyDoc(){branch('','신청 전 확인','진행 중인 진료 · 미결제 진료비 → 다른 시·도 재진 의원 순서로 확인해요. (본인확인 · 재진/초진 판정은 진료 신청서에서)',[
+function rrnIn(v){S.rrnOK=v.length===6;const b=$('rcnext');if(b){b.disabled=!S.rrnOK||(S.mode==='일반'&&!S.time);b.textContent=S.rrnOK?'다음':'주민등록번호를 먼저 넣어 주세요'}}
+function judgeThen(next){sys('TS-02','비대면 진료 대상 판정','주민등록번호로 의사랑 EMR 대면 진료 기록 조회 → 재진 → 초진 지역 → 예외 유형 순서로 판정',()=>branch('','판정 결과 (약관 동의 뒤 · 환자 화면엔 안 보임)','EMR에서 대면 진료 기록을 찾았는지, 이 의원이 주소지와 같은 시 · 도인지에 따라 갈라져요.',[
+ ['재진 기록 있음','이 의원 26.10.14 대면 진료 → 재진으로 신청',()=>{S.noRecord=false;next()}],
+ ['대면 진료 기록 없음 (초진 · 같은 시 · 도)','초진으로 접수 · 화상 진료 · 약 7일치까지 (환자에게 판정 결과는 보여주지 않음)',()=>{S.noRecord=true;S.method='화상';next()}],
+ ['초진인데 다른 시 · 도 의원','진료 불가 안내 (신청을 보내지 않음)',()=>{S.noRecord=true;go('DENY')}]]))}
+function applyDoc(){branch('','신청 전 확인','진행 중인 진료 · 미결제 진료비 → 다른 시·도 재진 의원 순서로 확인해요. (주민등록번호는 진료 신청서에서 받고, 재진/초진 판정은 약관 동의 뒤 신청할 때 · 판정 결과는 환자에게 보여주지 않음)',[
  ['모두 통과','⑥ 진료 신청 (일반 모드)',()=>toForm('일반')],
  ['같은 진료 대상의 진행 중인 진료 있음','진행 중인 진료 안내 팝업',()=>go('ONGO')],
  ['결제하지 않은 진료비 있음','결제 먼저 → 결제가 끝나면 신청으로 이어짐',()=>go('UNPAID')],
@@ -441,7 +442,8 @@ function prevDoc(){S.doc=DOCS[0];branch('','기존 의사 신청 전 확인','�
  ['통과 (같은 시·도)','⑥ 진료 신청 (재진 간편 모드)',()=>toForm('재진 간편')],
  ['진행 중인 진료 있음','진행 중인 진료 안내 팝업',()=>go('ONGO')],
  ['다른 시·도 재진 의원','같은 증상 사전 확인',()=>{S.doc=DOCS[2];go('SAME')}]])}
-function submitApply(){sys('RC-12','신청 요청','의료기관에 신청 정보 전달 · 대기 순번 없음 · 보내기 직전 진행 중 진료 · 의사 진료 가능 · 시간 마감 · 결제수단 확인',()=>{if(S.mode!=='일반')return go('WT-01');branch('','고른 시간대 마감?','신청을 보내기 직전에 고른 시간이 마감됐는지 확인해요.',[['아니오','⑦ 신청 상태로',()=>go('WT-01')],['예 — 마감됨','신청을 보내지 않고 진료 시간 다시 선택 (나머지 내용 유지)',()=>{S.time='';S.open={0:true};go('RC-03');later('선택한 시간이 마감됐어요. 진료 시간을 다시 선택해 주세요')}]])})}
+function submitApply(){judgeThen(submitApply0)}
+function submitApply0(){sys('RC-12','신청 요청','의료기관에 신청 정보 전달 · 대기 순번 없음 · 보내기 직전 진행 중 진료 · 의사 진료 가능 · 시간 마감 · 결제수단 확인',()=>{if(S.mode!=='일반')return go('WT-01');branch('','고른 시간대 마감?','신청을 보내기 직전에 고른 시간이 마감됐는지 확인해요.',[['아니오','⑦ 신청 상태로',()=>go('WT-01')],['예 — 마감됨','신청을 보내지 않고 진료 시간 다시 선택 (나머지 내용 유지)',()=>{S.time='';S.open={0:true};go('RC-03');later('선택한 시간이 마감됐어요. 진료 시간을 다시 선택해 주세요')}]])})}
 function hospitalResp(){branch('WT-03','의료기관 응답 (시스템)','의사가 재진 여부를 판단해 확정 또는 거절해요. 20분 안에 응답이 없으면 자동 취소돼요.',[
  ['진료 확정','WT-05 진료 대기',()=>go('WT-05')],
  ['20분 안에 응답 없음','자동 취소 · 다른 의사 선택으로',()=>go('AUTO')],
@@ -516,15 +518,15 @@ const SC={
  r:()=>SCR(H('진료 불가'),`<div class="center"><div class="big">🏥</div><div class="t1" style="font-size:20px">이 의원에서는 비대면으로<br>진료받을 수 없어요</div><p class="sub" style="margin-top:10px">다른 증상은 초진이라 주민등록 주소지와 같은 시 · 도의 의원에서만 받을 수 있어요.</p><div class="card" style="width:100%;margin-top:14px;text-align:left">${KV('내 주소지','서울특별시')}${KV('의원 소재지','경기도')}</div></div>`,F(B('병원 가서 진료받기',"toast('의원 위치 · 전화로 이동')",'g'),B('같은 지역 의사 보기',"go('TS-05')")))},
 
 /* ---------- ⑥ 진료 신청 ---------- */
-'RC-03':{g:6,code:'RC-03',t:'진료 신청서',st:'미결',d:['일반: 진료 시간 · 대상 · 방식 · 증상 · 단계 표시 (1/4) / 간편: 진료 시간 없음 · 매칭된 의사 표시 · ‘다른 의사 보기’ / 재진 간편: 지난번 내용 미리 채움','본인확인: 진료 대상 아래에서 주민등록번호 뒷자리 6자리 입력 (앞 7자리는 등록 값) → EMR 대면 기록으로 재진/초진 판정 · 저장 안 함 · 대상을 바꾸면 다시 입력','판정 전에는 ‘다음’이 꺼져 있음 · 초진이면 화상만 · 다른 시 · 도 초진이면 진료 불가','진료 방식: 초진은 화상만 · 재진 간편은 전화 기본 · 화상 필수 대상(13세 미만 · 피부 · 안과 등)은 화상 고정','주요 증상 위 119 안내 · 상세 설명 10자 이상 · 사진 최대 4장 (위치 정보 지움)','서류 신청은 MVP에서 뺐어요 (12.11)'],
+'RC-03':{g:6,code:'RC-03',t:'진료 신청서',st:'미결',d:['일반: 진료 시간 · 대상 · 방식 · 증상 · 단계 표시 (1/4) / 간편: 진료 시간 없음 · 매칭된 의사 표시 · ‘다른 의사 보기’ / 재진 간편: 지난번 내용 미리 채움','본인확인: 진료 대상 아래에서 주민등록번호 뒷자리 6자리 입력 (앞 7자리는 등록 값) · 여기서는 입력만 받고 조회하지 않음 · 저장 안 함 · 대상을 바꾸면 다시 입력','6자리를 다 넣으면 ‘다음’이 켜짐 (확인 버튼 없음) → 결제수단 → 약관 동의 → 신청하기','재진/초진 판정은 약관 동의(RC-11) 뒤 신청을 보낼 때 해요 (12.15) · 판정 결과는 환자에게 보여주지 않음 · 다른 시 · 도 초진이면 그때 진료 불가 안내','확인 필요: 재진 간편에서 전화로 신청했는데 초진으로 판정되면 화상으로 바꿔 접수 · 환자에게 방식 변경을 알릴지','진료 방식: 초진은 화상만 · 재진 간편은 전화 기본 · 화상 필수 대상(13세 미만 · 피부 · 안과 등)은 화상 고정','주요 증상 위 119 안내 · 상세 설명 10자 이상 · 사진 최대 4장 (위치 정보 지움)','서류 신청은 MVP에서 뺐어요 (12.11)'],
  r:()=>{const w=WHO[S.who],jae=S.mode==='재진 간편';const secs=[];
  if(S.mode==='일반')secs.push(['진료 시간',S.time||'선택해 주세요',`<div class="chips">${['지금 바로','14:20','14:40','15:00','15:20','15:40'].map((t,i)=>`<button class="chip ${S.time===t?'on':''} ${i===3?'dis':''}" ${i===3?'':`onclick="set('time','${t}')"`}>${t}</button>`).join('')}</div><p class="mute" style="margin-top:8px">오늘만 신청할 수 있어요 · 마감된 시간은 고를 수 없어요 · 고른 시간에 진료가 시작돼요</p>`]);
  secs.push(['진료 대상',`${w.n} (${w.r})`,`<div class="t3" style="font-size:18px;margin-bottom:8px">${w.n} · ${w.age}</div><div class="chips" style="margin-bottom:10px">${WHO.map((x,i)=>`<button class="chip ${S.who===i?'on':''}" onclick="S.rrnOK=false;set('who',${i});toast('대상을 바꾸면 주민등록번호를 다시 넣어야 해요')">${x.n} (${x.r})</button>`).join('')}<button class="chip" onclick="go('FAM')">+ 가족 추가</button></div><div class="mute">주민등록 주소지 ${w.addr} · 예외 유형 없음 <a style="color:var(--p)">변경</a></div>${w.kid?'<div class="row" style="margin-top:10px"><input class="inp" value="128 cm"><input class="inp" value="26 kg"></div><p class="mute" style="margin-top:4px">고친 값은 이번 신청에만 적용돼요</p>':''}`]);
- secs.push(['본인확인',S.rrnOK?(S.noRecord?'확인 완료 · 초진':'확인 완료 · 재진'):'<b style="color:var(--p)">주민등록번호 필요</b>',S.rrnOK?`${S.noRecord?`<div class="banner w" style="margin:0">이번 진료는 초진이에요 · 화상으로만 진료하고 약은 7일치까지 처방받을 수 있어요.<br>이 의원에 다닌 적이 있는데 초진으로 나오면 번호를 다시 확인해 주세요. <span class="ln" onclick="S.rrnOK=false;render()">번호 다시 입력</span></div>`:`<div class="banner i" style="margin:0">재진 확인: ${S.doc.h} · 26.10.14 대면 진료</div>`}`:`<div class="mute" style="margin-bottom:8px">${w.n}님의 주민등록번호 뒷자리를 넣어 주세요. 의료기관이 진료 전에 본인 여부와 비대면 진료 대상인지 확인해요.</div><div class="row"><div class="inp" style="flex:none;width:auto;display:flex;align-items:center;color:var(--sub)">${w.rrn}</div><input class="inp" id="rrn" type="password" inputmode="numeric" maxlength="6" placeholder="●●●●●●" oninput="this.value=this.value.replace(/\\D/g,'');$('rrnok').disabled=this.value.length<6"><button class="btn s sm" id="rrnok" style="flex:none;width:auto" disabled onclick="rrnDone()">확인</button></div><p class="mute" style="margin-top:8px">나머지 6자리 · <span class="ln" onclick="toast('본인 → 본인인증으로 고치기 / 가족 → 가족을 지우고 다시 추가')">앞자리가 틀려요</span></p><div class="banner i" style="margin-top:10px">고유식별정보 처리 안내: 본인확인 · 재진/초진 확인 · 진료 접수 · 건강보험 자격 확인에만 쓰고 저장하지 않아요.</div>${DEMO('뒷자리 자동 입력',"$('rrn').value='123456';$('rrnok').disabled=false")}`]);
- const phoneOK=jae&&!w.kid&&!(S.rrnOK&&S.noRecord);secs.push(['진료 방식',S.method,`<div class="thumbs"><button class="${S.method==='화상'?'on':''}" onclick="set('method','화상')">📹 화상</button><button class="${S.method==='전화'?'on':''}" ${phoneOK?`onclick="set('method','전화')"`:'disabled style="opacity:.4"'}>📞 전화</button></div><p class="mute" style="margin-top:8px">${w.kid?'만 13세 미만은 화상 진료만 가능해요':(!jae||(S.rrnOK&&S.noRecord))?'초진은 화상 진료만 가능해요':'전화 진료로 신청해요 · 의사가 필요하면 화상으로 바꿀 수 있어요'}</p>`]);
+ secs.push(['본인확인',S.rrnOK?'입력 완료':'<b style="color:var(--p)">주민등록번호 필요</b>',S.rrnOK?`<div class="row"><div class="inp" style="flex:none;width:auto;display:flex;align-items:center;color:var(--sub)">${w.rrn}</div><div class="inp" style="display:flex;align-items:center;letter-spacing:2px">●●●●●●</div></div><p class="mute" style="margin-top:8px">신청하면 의료기관이 본인 여부와 비대면 진료 대상인지 확인해요 · <span class="ln" onclick="S.rrnOK=false;render()">번호 다시 입력</span></p>`:`<div class="mute" style="margin-bottom:8px">${w.n}님의 주민등록번호 뒷자리를 넣어 주세요. 의료기관이 진료 전에 본인 여부와 비대면 진료 대상인지 확인해요.</div><div class="row"><div class="inp" style="flex:none;width:auto;display:flex;align-items:center;color:var(--sub)">${w.rrn}</div><input class="inp" id="rrn" type="password" inputmode="numeric" maxlength="6" placeholder="●●●●●●" oninput="this.value=this.value.replace(/\\D/g,'');rrnIn(this.value)"></div><p class="mute" style="margin-top:8px">나머지 6자리 · <span class="ln" onclick="toast('본인 → 본인인증으로 고치기 / 가족 → 가족을 지우고 다시 추가')">앞자리가 틀려요</span></p><div class="banner i" style="margin-top:10px">고유식별정보 처리 안내: 본인확인 · 재진/초진 확인 · 진료 접수 · 건강보험 자격 확인에만 쓰고 저장하지 않아요.</div>${DEMO('뒷자리 자동 입력',"$('rrn').value='123456';rrnIn('123456')")}`]);
+ const phoneOK=jae&&!w.kid;secs.push(['진료 방식',S.method,`<div class="thumbs"><button class="${S.method==='화상'?'on':''}" onclick="set('method','화상')">📹 화상</button><button class="${S.method==='전화'?'on':''}" ${phoneOK?`onclick="set('method','전화')"`:'disabled style="opacity:.4"'}>📞 전화</button></div><p class="mute" style="margin-top:8px">${w.kid?'만 13세 미만은 화상 진료만 가능해요':!jae?'초진은 화상 진료만 가능해요':'전화 진료로 신청해요 · 의사가 필요하면 화상으로 바꿀 수 있어요'}</p>`]);
  secs.push(['주요 증상',jae?'지난번 증상 불러옴':'콧물 · 기침',`<div class="banner e">가슴 통증 · 숨쉬기 어려움 같은 증상은 바로 119 · 응급실로 가세요.</div><div class="chips" style="margin-bottom:10px">${['콧물','기침','인후통','발열','코막힘'].map((c,i)=>`<button class="chip ${i<2?'on':''}">${c}</button>`).join('')}</div><div class="row sb"><label class="mute">상세 설명 (필수 · 10자 이상)</label><button class="tag b">${jae?'지난번 증상 (26.10.14)':'이전 증상 불러오기'}</button></div><textarea class="inp" style="margin-top:6px" placeholder="언제부터 · 어디가 · 얼마나">${jae?'지난번과 같이 콧물과 기침이 있어요. 3일째예요.':'어제부터 콧물이 나고 밤에 기침이 심해요.'}</textarea><label class="mute">증상 사진 (선택 · 최대 4장)</label><div class="row" style="margin-top:6px"><button class="ph" onclick="go('RC-06')">＋</button></div>${jae?'<p class="mute" style="margin-top:8px">지난번 처방 약: 예시약A정 외 2종 · 이번 처방은 의사가 진료 후 정해요</p>':''}`]);
  const top=S.mode==='간편'?`<div class="card row sb" style="background:var(--bg);border:0"><div><div class="t3">${S.doc.n} · ${S.doc.h}</div><div class="mute">${S.doc.loc} · 자동 매칭</div></div><span class="ln" onclick="go('TS-05')">다른 의사 보기</span></div>`:`<div class="row" style="margin-bottom:6px"><span class="tag b">${S.mode} 모드</span><span class="mute">${S.doc.h} · ${S.doc.n}</span></div>`;
- return SCR(H('진료 신청서'),`${FSTEP(0)}${top}${jae?'<div class="banner i">새 증상이거나 다른 진료과면 초진으로 신청돼요.</div>':''}${secs.map((s,i)=>`<div class="sec"><button onclick="S.open[${i}]=!S.open[${i}];render()"><b>${s[0]}</b><span class="v">${s[1]} ${(S.open[i]||s[0]==='본인확인')?'▴':'▾'}</span></button>${(S.open[i]||s[0]==='본인확인')?`<div class="in">${s[2]}</div>`:''}</div>`).join('')}`,F(B(S.rrnOK?'다음':'주민등록번호를 먼저 넣어 주세요',"go('RC-09')",'p',!S.rrnOK||(S.mode==='일반'&&!S.time))))}},
+ return SCR(H('진료 신청서'),`${FSTEP(0)}${top}${jae?'<div class="banner i">새 증상이거나 다른 진료과면 초진으로 신청돼요.</div>':''}${secs.map((s,i)=>`<div class="sec"><button onclick="S.open[${i}]=!S.open[${i}];render()"><b>${s[0]}</b><span class="v">${s[1]} ${(S.open[i]||s[0]==='본인확인')?'▴':'▾'}</span></button>${(S.open[i]||s[0]==='본인확인')?`<div class="in">${s[2]}</div>`:''}</div>`).join('')}`,F(B(S.rrnOK?'다음':'주민등록번호를 먼저 넣어 주세요',"go('RC-09')",'p',!S.rrnOK||(S.mode==='일반'&&!S.time),'rcnext')))}},
 'FAM':{g:6,t:'가족 추가',kind:'신청서 위에 뜸',d:['가족관리 > 가족 추가와 같은 화면을 신청서 위에 띄움','이름 · 주민번호 앞 7자리 · 관계 · 주민등록 주소지 · 휴대폰 (만 14세 이상 필수)','만 14세 미만: 보호자 동의 + 가족 위임 · 무단 대리처방 책임 확인 / 만 14세 이상: 가족 본인이 휴대폰으로 동의','외국인 가족은 MVP에서 등록 불가'],
  r:()=>SCR(H('가족 추가'),`<div class="fld"><label>이름</label><input class="inp" placeholder="이름"></div><div class="fld"><label>주민등록번호 앞 7자리</label><input class="inp" placeholder="000000-0"></div><div class="fld"><label>나와의 관계</label><div class="chips">${['자녀','배우자','부모','기타'].map((c,i)=>`<button class="chip ${i===0?'on':''}">${c}</button>`).join('')}</div></div><div class="fld"><label>주민등록 주소지 (시 · 도)</label><input class="inp" placeholder="주소 검색"></div><div class="banner w">만 14세 미만이면 보호자(법정대리인) 동의로 등록해요. 만 14세 이상이면 가족 휴대폰으로 동의를 요청해요.</div>${CK(true,'[필수] 가족 위임 확인','')}${CK(true,'[필수] 무단 대리처방 책임 확인','')}`,F(B('저장하고 신청서로',"back();toast('가족을 추가했어요')")))},
 'RC-06':{g:6,code:'RC-06',t:'사진 권한 팝업 (OS)',over:'RC-03',kind:'OS 화면',d:['처음 1회 접근 권한 안내 뒤 OS 기본 팝업','올린 사진은 위치 정보를 지우고 의료기관에만 전달'],
@@ -533,7 +535,7 @@ const SC={
  r:()=>SCR(H('결제수단'),`${FSTEP(1)}<div class="t1" style="font-size:20px">진료비를 결제할<br>수단을 골라 주세요</div><div class="banner i" style="margin:14px 0">진료가 끝나고 의원이 정한 진료비가 결제돼요 · 앱 이용료는 없어요.</div>${['신한카드 ****1234','카카오페이','토스페이'].map(p=>`<div class="card tap row sb" onclick="set('pay','${p}')"><span class="t3">${p}</span><span style="color:var(--p);font-size:20px">${S.pay===p?'●':'○'}</span></div>`).join('')}<button class="card tap" style="width:100%;text-align:left;color:var(--p);font-weight:600" onclick="go('RC-10')">＋ 결제수단 추가</button>`,F(B('다음',"go('RC-11')")))},
 'RC-10':{g:6,code:'RC-10',t:'결제수단 등록 (외부 PG)',kind:'외부 화면',d:['PG 보안 화면에서 카드 등록 · 간편결제 연결','가입자 본인 명의 카드만','등록이 끝나면 원래 화면으로 돌아옴'],
  r:()=>SCR(H('결제수단 등록'),`<div style="outline:2px dashed #868e96;outline-offset:6px;border-radius:12px;padding:6px"><div class="mute" style="margin-bottom:12px">PG사 화면 (외부)</div><div class="fld"><label>카드번호</label><input class="inp" placeholder="0000-0000-0000-0000"></div><div class="row"><div class="fld" style="flex:1"><label>유효기간</label><input class="inp" placeholder="MM/YY"></div><div class="fld" style="flex:1"><label>비밀번호 앞 2자리</label><input class="inp" placeholder="●●"></div></div></div><p class="mute" style="margin-top:14px">가입자 본인 명의 카드만 등록할 수 있어요.</p>`,F(B('등록하기',"back();later('결제수단을 등록했어요')")))},
-'RC-11':{g:6,code:'RC-11',t:'약관 동의',st:'미결',d:['필수 4종: 민감정보 수집 · 이용 / 개인정보 제3자 제공 / 민감정보 제3자 제공 (받는 의원 이름 표시) / 비대면 진료 유의사항 확인 / 진료비 자동 결제','고유식별정보(주민번호)는 동의가 아니라 고지','하나라도 미동의면 신청 불가 → RC-14 임시 저장','재진 약관 생략 · 민감정보 1회만 받기는 법무 검토 중'],
+'RC-11':{g:6,code:'RC-11',t:'약관 동의',st:'미결',d:['필수 4종: 민감정보 수집 · 이용 / 개인정보 제3자 제공 / 민감정보 제3자 제공 (받는 의원 이름 표시) / 비대면 진료 유의사항 확인 / 진료비 자동 결제','고유식별정보(주민번호)는 동의가 아니라 고지','하나라도 미동의면 신청 불가 → RC-14 임시 저장','동의하고 신청하기를 누르면 재진/초진 판정(TS-02) 뒤 의원에 신청이 감 (12.15) · 판정 결과는 환자에게 보여주지 않음','재진 약관 생략 · 민감정보 1회만 받기는 법무 검토 중'],
  r:()=>{const h=S.doc.h;const T=['[필수] 민감정보(건강정보) 수집 · 이용',`[필수] 개인정보 제3자 제공 (${h})`,`[필수] 민감정보 제3자 제공 (${h})`,'[필수] 비대면 진료 유의사항 확인','[필수] 진료비 자동 결제'];const all=T.every((_,i)=>S.agree[i]);return SCR(H('약관 동의'),`${FSTEP(2)}<div class="t1" style="font-size:20px;margin-bottom:16px">진료 신청을 위해<br>동의가 필요해요</div>${CK(all,'전체 동의',`L('agree',5,${!all})`)}${T.map((l,i)=>CK(S.agree[i],l,`tg('agree',${i})`,"toast('약관 전문 보기')")).join('')}<p class="mute" style="margin-top:10px">고유식별정보(주민등록번호)는 관계 법령에 따라 처리해요 · <span class="ln">처리 근거 보기</span></p>`,F(B('나중에 할게요',"go('RC-14')",'g'),B('신청하기','submitApply()','p',!all)))}},
 'RC-14':{g:6,code:'RC-14',t:'신청서 임시 저장',d:['신청서 · 결제수단 · 약관 단계에서 나가면 이 기기 안에만 저장 · 7일 보관 · 로그아웃하면 삭제','주민번호 · 신분증은 저장하지 않음','같은 의사를 다시 고르면 ‘이어서 작성’ · 지난 진료 시간은 비운 채 불러옴'],
  r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">📝</div><div class="t1" style="font-size:20px">작성한 내용을 저장했어요</div><p class="sub" style="margin-top:10px">이 기기에 7일 동안 보관돼요. 같은 의사를 다시 고르면<br>이어서 작성할 수 있어요.</p><p class="mute" style="margin-top:8px">주민등록번호 · 본인확인은 다시 입력해야 해요</p></div>`,F(B('홈으로','restart()','g'),B('이어서 작성',"go('RC-11')")))},
@@ -814,7 +816,7 @@ function nextStepBase(){const c=P.c,p=P.p,g=SC[S.cur].g,n=PN().n;
 
 /* ---- 렌더 ---- */
 const PCLBL={clinic:()=>`의원 PC · 의사랑 (${S.doc.h})`,pharm:()=>`약국 PC · 유팜 (${S.ph.n})`};
-function pcHTML(w){if(w==='clinic')return `<div class="pc">${P.dwin==='room'?dRoom():dFront()}<div class="task"><button class="${P.dwin==='front'?'on':''}" onclick="P.dwin='front';pcRender()" ${HK('task-front')}>🗂️ 원무과 외래</button><button class="${P.dwin==='room'?'on':''} ${P.c==='confirmed'&&P.dwin!=='room'?'blink':''}" onclick="P.dwin='room';pcRender()" ${HK('task-room')}>🩺 진료실</button><span style="flex:1"></span><span>오후 2:${P.c==='none'?'10':'52'}</span></div>${P.toast&&P.toast[0]==='clinic'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`;
+function pcHTML(w){if(w==='clinic')return `<div class="pc">${P.dwin==='room'?dRoom():dFront()}<div class="task"><button class="${P.dwin==='front'?'on':''}" onclick="P.dwin='front';pcRender()" ${HK('task-front')}>🗂️ 원무과 외래</button><button class="${P.dwin==='room'?'on':''} ${P.c==='confirmed'&&P.dwin!=='room'?'blink':''}" onclick="roomGo()" ${HK('task-room')}>🩺 진료실</button><span style="flex:1"></span><span>오후 2:${P.c==='none'?'10':'52'}</span></div>${P.toast&&P.toast[0]==='clinic'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`;
  return `<div class="pc">${fMain()}<div class="task"><button class="on">💊 유팜 - 처방조제</button><span style="flex:1"></span><span>오후 3:05</span></div>${P.toast&&P.toast[0]==='pharm'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`}
 function pcRender(){if(!S.link)return;const [who,txt,key]=nextStep();const big=P.focus,small=big==='clinic'?'pharm':'clinic';
  $('pcs').innerHTML=`<div class="gbar"><span class="gw">${who==='phone'?'📱 환자 폰':who==='clinic'?'🏥 의원 PC':'💊 약국 PC'} 차례</span><span>${txt}</span><span style="flex:1"></span>${pcDemo()}</div><div class="pchd"><b>${PCLBL[big]()}</b><span class="mute">빨간 점선 = 의사랑 · 유팜에 새로 들어가는 부분 · 보라 테두리 = 지금 누를 곳</span></div><div class="pcbox" id="pcbig">${pcHTML(big)}</div>`;
@@ -874,7 +876,7 @@ function dRecall(){P.drop='none';log('의사랑','화상전화 다시 걸기');s
 function dConvert(){const ph=S.method==='전화';S.noRecord=true;P.conv=true;if(ph)S.method='화상';
  log('의사랑',`재진 → 초진 전환 · 환자 앱에 안내 · 처방 7일까지`+(ph?' · 초진은 전화 진료가 안 돼 화상으로 바꿈':''));pcToast('clinic','초진으로 바꿨어요'+(ph?' · 화상 진료로 변경':''));pcRender()}
 function dHang(){P.call='ended';if(P.ai==='listen')P.ai='draft';log('의사랑','통화 종료'+(P.ai==='draft'?' · AI 차팅 초안 생성':''));pcRender()}
-function dAi(ok){P.ai=ok?'in':'off';log('의사랑',ok?'AI 차팅 초안을 확인하고 진료기록에 넣음':'AI 차팅 초안을 쓰지 않음');pcRender()}
+function dAi(ok){P.ai=ok?'in':'off';log('의사랑',ok?'AI 차팅 초안을 확인하고 증상에 붙여넣음':'AI 차팅 초안을 쓰지 않음');pcRender()}
 function dSaveSet(){P.setOpen=false;log('의사랑',`비대면 설정 저장 · ${S.accepting?'접수 중':'접수 중지'} · 하루 ${S.limit}건 · 참여 의사 ${S.docs.filter(d=>d.on).map(d=>d.n).join(', ')}`);pcToast('clinic','저장했어요 · 환자 앱 의사 목록에 바로 반영돼요');pcRender()}
 
 /* ---- 원무과 ---- */
@@ -920,7 +922,7 @@ function dReg(){const w=PN(),t=P.regTab;return `<div class="modal" style="left:3
  </div></div>`}
 function dApp(){const w=PN();return `<div class="appv">
  <span>진료 대상</span><b>${w.n} (${w.r} · ${w.age})</b>
- <span>본인인증</span><b>완료 <span style="font-weight:400;color:#888">· 신청 때 앱에서 확인 (6개월마다 다시 인증)</span></b>
+ <span>본인인증</span><b style="position:relative;outline:2px dashed #e03131;outline-offset:2px;justify-self:start"><em style="position:absolute;right:-3px;top:-17px;font-style:normal;font-size:10px;line-height:13px;background:#e03131;color:#fff;padding:0 5px;border-radius:3px 3px 0 0;white-space:nowrap;font-weight:700">논의 필요</em>완료 <span style="font-weight:400;color:#888">· 신청 때 앱에서 확인 (6개월마다 다시 인증)</span></b>
  <span>진료 방식 · 시간</span><b>${S.method} · 지금 바로 · 신청 13:52</b>
  <span>진료과 · 의사</span><b>감기·비염 · ${S.doc.n}</b>
  <span>주요 증상</span><span><i class="chip2">콧물</i><i class="chip2">기침</i></span>
@@ -954,7 +956,7 @@ function aiPanel(){const a=P.ai;let b;
  if(a==='idle')b='<span class="gray">통화를 시작하면 대화를 듣고 진료기록 초안을 만들어요.</span>';
  else if(a==='listen')b=`<span class="wave">● 듣는 중</span> 대화에서 증상 · 소견을 정리하고 있어요…<br><span class="gray">S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음</span>`;
  else if(a==='draft')b=`S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음 (신청서 + 대화)<br>O&gt; 화상 관찰: 인후 발적 경미 · 호흡 곤란 없음<br>A&gt; 급성 비인두염 의심<br>P&gt; 대증 처방 3일 · 증상 이어지면 대면 진료 권유<div style="margin-top:4px;display:flex;gap:4px">${WB('차트에 넣기','dAi(true)','aiin','','pri')}${WB('버리기','dAi(false)')}</div>`;
- else b=a==='in'?'<b class="green">✓ 진료기록에 넣었어요</b> · 의사가 고칠 수 있어요':'<span class="gray">초안을 쓰지 않았어요</span>';
+ else b=a==='in'?'<b class="green">✓ 증상에 붙여넣었어요</b> · 의사가 고칠 수 있어요':'<span class="gray">초안을 쓰지 않았어요</span>';
  return `<div class="ai"><h5>🤖 AI 자동 차팅 <span class="tag o" style="font-size:10px;background:#fff4e6;color:#e8590c;padding:0 4px">미결 · 개발 주체</span></h5>${b}</div>`}
 function dRoom(){const n=PN().n,c=P.c,sel=P.dsel&&['confirmed','calling','incall','paying','paid','payfail'].includes(c);
  const fs=P.fsel!=null&&!sel;const pts=FACE.map((f,i)=>({c:[f.ch,f.n,f.age,'여',f.t,'재진','1진료실'],cls:P.fsel===i&&!sel?'sel':'',on:`P.fsel=${i};P.dsel=false;P.fsent='none';pcRender()`,k:'frow'}));
@@ -1047,7 +1049,7 @@ function nextStep(){const c=P.c,n=PN().n;
   return ['clinic','진료 중이에요. AI 차팅이 대화를 정리하고 있어요. 끝나면 통화 종료를 누르세요.','hang']}
  if(c==='payfail'&&SC[S.cur].g===7)return ['phone','진료비 결제가 실패해 처방전이 보류됐어요. 환자 앱에서 결제수단을 바꾸거나 다시 결제하세요.'];
  return nextStepBase()}
-function pcHTML(w){if(w==='clinic')return `<div class="pc">${P.dwin==='room'?dRoom():dFront()}<div class="task"><button class="${P.dwin==='front'?'on':''}" onclick="P.dwin='front';pcRender()" data-h="task-front">🗂️ 원무과 외래</button><button class="${P.dwin==='room'?'on':''} ${P.c==='confirmed'&&P.dwin!=='room'?'blink':''}" onclick="P.dwin='room';pcRender()" data-h="task-room">🩺 진료실</button><span style="flex:1"></span><span class="bell" onclick="envOpen('ntf')" data-h="bell">🔔 ${P.ntf.length}</span><span>오후 2:52</span></div>${P.nPop?`<div class="npop" onclick="envOpen('ntf')"><div class="nh"><span>🔔 의사랑 비대면 알림</span><span>✕</span></div><div class="nb"><b>${P.nPop[0]}</b>${P.nPop[1]}</div></div>`:''}${P.toast&&P.toast[0]==='clinic'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`;
+function pcHTML(w){if(w==='clinic')return `<div class="pc">${P.dwin==='room'?dRoom():dFront()}<div class="task"><button class="${P.dwin==='front'?'on':''}" onclick="P.dwin='front';pcRender()" data-h="task-front">🗂️ 원무과 외래</button><button class="${P.dwin==='room'?'on':''} ${P.c==='confirmed'&&P.dwin!=='room'?'blink':''}" onclick="roomGo()" data-h="task-room">🩺 진료실</button><span style="flex:1"></span><span class="bell" onclick="envOpen('ntf')" data-h="bell">🔔 ${P.ntf.length}</span><span>오후 2:52</span></div>${P.nPop?`<div class="npop" onclick="envOpen('ntf')"><div class="nh"><span>🔔 의사랑 비대면 알림</span><span>✕</span></div><div class="nb"><b>${P.nPop[0]}</b>${P.nPop[1]}</div></div>`:''}${P.toast&&P.toast[0]==='clinic'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`;
  return `<div class="pc">${fMain()}<div class="task"><button class="on">💊 유팜 - 처방조제</button><span style="flex:1"></span><span>오후 3:05</span></div>${P.toast&&P.toast[0]==='pharm'?`<div class="ptoast">${P.toast[1]}</div>`:''}</div>`}
 document.head.insertAdjacentHTML('beforeend','<style>.gbar .gd{background:#fff;color:var(--demo);border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}</style>');
 function pLimit(){S.today=S.limit;render()}
@@ -1431,7 +1433,7 @@ function aiOpenWin(){P.aiOpen=true;P.aiWin=true;pcRender()}
 function aiBack(){P.aiWin=false;pcRender()}
 /* 진료실 오른쪽 칸: 통화 창 · AI 차팅 대신 의사랑AI 연동 상태만 */
 function aiPh(){const c=P.c,sel=P.dsel&&['confirmed','calling','incall'].includes(c);
- if(!sel)return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><span class="gray">화상 통화 · AI 자동 차팅은 의사랑AI 창에서 해요. 비대면 환자를 고르고 위 의사랑AI 버튼을 누르면 별도 창으로 열려요.</span></div>`;
+ if(!sel)return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><span class="gray">화상 통화 · AI 자동 차팅은 의사랑AI 창에서 해요. 진료실 창을 열면 의사랑AI가 별도 창으로 바로 열려요 · 닫았으면 위 의사랑AI 버튼으로 다시 열어요.</span></div>`;
  const st=c==='confirmed'?(P.miss?`환자가 받지 않았어요 (${P.miss}/3)`:'통화 전'):c==='calling'?'연결 중…':P.call==='on'?`<b class="green">● ${S.method} 진료 중</b>`:P.ai==='draft'?'통화 종료 · AI 초안 확인 대기':P.ai==='in'?'<b class="green">✓ AI 초안을 차트에 넣었어요</b>':'통화 종료';
  const end=c==='incall'&&P.call==='ended';
  return `<div class="aiph"><b class="t">🌐 의사랑AI (별도 브라우저)</b><div class="st">${PN().n} · ${st}</div>
@@ -1654,7 +1656,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const AI_LIVE=['confirmed','calling','incall'];
 const AI_DONE={paying:['결제 대기','wait'],paid:['결제 완료','done'],payfail:['미결제','live'],noshow:['미입장 종료','done'],ccanceled:['의원 취소','done']};
 function aiChip(){const c=P.c;if(c==='confirmed')return P.miss?[`안 받음 ${P.miss}/3`,'live']:['호출 전','wait'];if(c==='calling')return ['호출 중','live'];if(c==='incall')return P.call==='ended'?['통화 끝 · 완료 전','wait']:['진료 중','live'];return AI_DONE[c]||null}
-function aiCard(f,on,click,extra){return `<div class="cd ${on?'on':''} ${extra&&extra.end?'end':''}" onclick="${click}" ${extra&&extra.k?`data-h="${extra.k}"`:''}><div class="l1"><span class="ch">${f.ch}</span><span class="nm">${f.n}</span><span>${f.sx}/${f.age}</span>${extra&&extra.chip?`<span class="vch ${extra.chip[1]}" ${extra.k==='drow'?'data-h="vchip"':''}>비대면 · ${extra.chip[0]}</span>`:''}</div><div>${f.t} <span style="color:#bbb">|</span> 건강보험 <span style="color:#bbb">|</span> ${f.fr}${f.memo?` <span style="color:#bbb">|</span> ${f.memo}`:''}</div><div class="ai1">${f.ai}</div></div>`}
+function aiCard(f,on,click,extra){return `<div class="cd ${on?'on':''} ${extra&&extra.end?'end':''}" onclick="${click}" ${extra&&extra.k?`data-h="${extra.k}"`:''}><div class="l1"><span class="ch">${f.ch}</span><span class="nm">${f.n}</span><span>${f.sx}/${f.age}</span>${extra&&extra.chip?`<span class="vch ${extra.chip[1]}" ${extra.k==='drow'?'data-h="vchip"':''}>비대면 · ${extra.chip[0]}</span>`:''}</div><div>${f.t} <i class="dv"></i> 건강보험 <i class="dv"></i> ${f.fr}${f.memo?` <i class="dv"></i> ${f.memo}`:''}</div><div class="ai1">${f.ai}</div></div>`}
 function aiSide(){const c=P.c,me=AI_LIVE.includes(c),dn=!!AI_DONE[c],sel=P.dsel&&me;
  const F=[{ch:'1340',n:'박가영',sx:'여',age:'29',t:'13:21',fr:'재진',memo:'혈압약 재처방',ai:'고혈압 추적 · 혈압약 재처방 요청'},{ch:'834',n:'이나리',sx:'여',age:'32',t:'13:28',fr:'초진',memo:'',ai:'두통 · 어지럼 3일'}];
  const mine={ch:'2350',n:PN().n,sx:SEX(),age:AGE().replace('세',''),t:'13:52',fr:S.noRecord?'초진':'재진',memo:S.method,ai:'콧물 · 기침 · 열 없음 (신청서)'};
@@ -1679,15 +1681,15 @@ function aiMid(){const n=PN().n,c=P.c,ph=S.method==='전화';
   <div class="lv" data-h="live"><h5>✦ 실시간 기록</h5><p>S. 어제부터 콧물, 밤에 기침이 심해요</p><p>S. 열은 없어요</p><p>O. ${ph?'(음성 진료)':'인후 발적 경미 · 호흡 곤란 없음'}</p><p style="color:#999">듣는 중…</p></div>`;
  if(c==='incall'){const a=P.ai;const body=`S&gt; 어제부터 콧물, 밤에 기침 심함 · 열 없음 (신청서 + 대화)<br>O&gt; ${ph?'음성 진료 · 관찰 소견 없음':'화상 관찰: 인후 발적 경미 · 호흡 곤란 없음'}<br>A&gt; 급성 비인두염 의심<br>P&gt; 대증 처방 3일 · 증상 이어지면 대면 진료 권유`;
   return `<div class="soap" data-h="soap"><h5>SOAP 초안 <span style="font-weight:400;color:#888;font-size:11px">통화가 끝났어요 · 의사가 확인한 뒤에만 의사랑 진료기록에 들어가요</span></h5>${body}
-   <div class="bt">${a==='draft'?`<button class="pb" onclick="dAi(true)" data-h="aiin">의사랑 진료기록에 넣기</button><button class="ob" onclick="dAi(false)">버리기</button>`:`<span class="done">${a==='in'?'✓ 의사랑 진료기록에 넣었어요':'초안을 쓰지 않았어요'}</span>`}<span style="flex:1"></span><button class="pb" style="background:#212529" onclick="P.dlg='end';P.endOther=false;pcRender()" data-h="endbtn">진료 완료</button></div></div>`}
+   <div class="bt">${a==='draft'?`<button class="pb" onclick="dAi(true)" data-h="aiin">증상에 붙여넣기</button><button class="ob" onclick="dAi(false)">버리기</button>`:`<span class="done">${a==='in'?'✓ 증상에 붙여넣었어요 · 의사랑 진료실로 돌아가 약을 처방하고 진료 완료(F12)를 누르세요':'초안을 쓰지 않았어요'}</span>`}<span style="flex:1"></span><button class="ob" onclick="aiBack()" data-h="aiback">의사랑 진료실로 돌아가기</button></div></div>`}
  const d=AI_DONE[c];if(d)return `<div class="emp" data-h="donemsg"><div><b style="font-size:15px;color:#111">${d[0]}</b><br>${c==='paying'?'진료 결과를 보냈어요 · 환자 앱에 진료비 결제를 요청했어요':c==='paid'?'환자가 진료비를 결제했어요':c==='payfail'?'환자가 아직 결제하지 않았어요 · 처방전 약국 전송 보류':'진료비 · 처방전 없이 끝났어요'}</div></div>`;
  return ''}
 function aiMain(){const c=P.c,sel=P.dsel&&(AI_LIVE.includes(c)||AI_DONE[c]);
  if(!sel)return `<main class="am"><div class="emp">왼쪽 진료 목록에서 환자를 고르세요.<br><span style="font-size:12px">원무과가 의사랑 접수실에서 접수한 비대면 환자는 대기 목록에 ‘비대면’ 칩으로 들어와요.</span></div></main>`;
  const n=PN().n,live=AI_LIVE.includes(c),recOn=P.call==='on';
- const acts=live?`<div class="acts"><button class="ob" onclick="P.dlg='app';pcRender()" data-h="appbtn">신청서 보기</button>${c==='confirmed'?`<button class="ob" onclick="P.dlg='end';P.endOther=true;P.eoM=(S.method==='전화'&&!S.noRecord)?'음성':'화상';pcRender()" data-h="endother">다른 수단 사용</button>`:''}<button class="ob red" onclick="P.dlg='ccancel';pcRender()" data-h="ccancel">진료 취소</button></div>`:'';
+ const acts=live?`<div class="acts"><button class="ob" onclick="P.dlg='app';pcRender()" data-h="appbtn">신청서 보기</button><button class="ob red" onclick="P.dlg='ccancel';pcRender()" data-h="ccancel">진료 취소</button></div>`:'';
  return `<main class="am">${P.toast?`<div class="toast2">✓ ${P.toast[1]}</div>`:''}<div class="ph" data-h="phead"><h3>${n} <span class="sl">/</span> 비대면 진료 (12/7)${acts}</h3><div class="in"><span>2350</span><span>${SEX()}/${AGE().replace('세','')}</span><span>건강보험</span><span>${S.noRecord?'초진':'재진'}</span><span>${S.method}</span><span>증상: 콧물 · 기침</span></div></div>
-  ${live?aiTj():''}<div class="mid">${aiMid()}</div>
+  <div class="mid">${aiMid()}</div>
   <div class="bot"><div class="qb"><span>상병검색</span><span>고시검색</span><span>의사랑 인사이트</span></div><div class="rb" data-h="recbar">${recOn?`<div class="r1 on">⏸ <em>●</em> 녹음 중 04:12 · 통화와 함께 녹음해요<span class="st">■ 녹음 종료</span></div>`:'<div class="r1">▶ 녹음 시작</div>'}<div class="r2">＋ 검색어를 입력하거나, 위 버튼을 눌러보세요</div></div><div class="disc">모든 답변은 AI 참고 정보이며, 최종 진단 · 처방 결정은 진료 의사의 판단에 따릅니다.</div></div></main>`}
 function aiWin2(){return `<div class="aiw2"><div class="ah" data-h="aihead"><b>의사랑 AI</b><span class="ok" data-h="conn">● 진료실 1 연동</span><span class="wid">⧉ 위젯 열기</span><span class="wc">─☐✕</span></div><div class="ab">${aiSide()}${aiMain()}</div></div>`}
 /* 연동 시연: 진료실 툴바 ‘의사랑AI’ 버튼 → 의사랑AI 별도 창 (내용은 기획 초안과 같음 · 통화는 창 안 ‘통화 시작’으로) */
@@ -1702,20 +1704,21 @@ const _nsAIW=nextStep;nextStep=function(){const c=P.c;
  if(!P.aiWin)return P.aiOpen?['clinic','작업 표시줄에서 의사랑AI 창을 다시 여세요.','task-ai']:['clinic','위 의사랑AI 버튼을 누르면 의사랑AI가 별도 창으로 열려요. 통화는 그 창에서 시작해요.','aitb'];
  if(!P.dsel)return ['clinic','의사랑AI 진료 목록 대기에서 ‘비대면’ 칩이 붙은 환자를 고르세요.','drow'];
  if(c==='confirmed')return ['clinic',P.miss>=3?'3번 받지 않았어요. 미입장 종료를 누르세요.':'의사랑AI 창에서 통화 시작을 누르면 환자에게 '+(S.method==='화상'?'화상전화':'음성 전화')+'를 걸어요.'+(P.miss?` (안 받음 ${P.miss}/3)`:''),P.miss>=3?'noshow':'call'];
- if(c==='incall'&&P.call==='ended')return P.ai==='draft'?['clinic','SOAP 초안을 확인하고 의사랑 진료기록에 넣으세요.','aiin']:['clinic','진료 완료를 눌러 진료비를 확정하고 처방전 발행 여부를 고르세요.','endbtn'];
+ if(c==='incall'&&P.call==='ended')return P.ai==='draft'?['clinic','SOAP 초안을 확인하고 ‘증상에 붙여넣기’를 누르세요.','aiin']:['clinic','‘의사랑 진료실로 돌아가기’를 누르세요. 진료실에서 약을 처방하고 진료 완료(F12)를 눌러요.','aiback'];
  return _nsAIW()};
+const _nsAIWB=nextStep;nextStep=function(){if(P.c==='incall'&&P.call==='ended'&&P.ai!=='draft'&&!P.aiWin&&P.dwin==='room'&&!P.dlg)return ['clinic','진료실에서 약을 처방하고 진료 완료(F12)를 누르세요. 진료비가 확정되고 처방전 발행 여부를 골라요.','endbtn'];return _nsAIWB()};
 const _nsAIW2=nextStep;nextStep=function(){const r=_nsAIW2();if(P.aiOpen&&P.aiWin&&r&&r[1])r[1]=r[1].replace(/진료 완료\(F12\)/g,'진료 완료');return r};
 
 /* ---- 추가 (12.14): 진료 신청 전 본인인증 · 6개월마다 (PASS 또는 NICE) ---- */
-document.head.insertAdjacentHTML('beforeend','<style>.idvs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:6;padding:30px 22px 18px}.idvs .t1{font-size:21px;line-height:1.4}.idvs .lk{font-size:64px;text-align:center;margin:22px 0 18px}.idvs .btn{width:100%;display:block}.idvs .who{background:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.idvs .rvtag{position:absolute;left:18px;top:10px;font-size:10px;font-weight:700;color:#e8590c;border:1px dashed #e8590c;border-radius:3px;padding:0 5px;background:#fff}.info .st[class*="검토"]{background:#fff0f0;color:var(--err)}.idvs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:6;padding:30px 22px 18px}.idvs .t1{font-size:21px;line-height:1.4}.idvs .lk{font-size:64px;text-align:center;margin:22px 0 18px}.idvs .btn{width:100%;display:block}.idvs .who{background:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}</style>');
 const _resetIDV=reset;reset=function(){const r=_resetIDV.apply(this,arguments);S.idv={};S.idvNext='';return r};
 function idvOK(){return !!(S.idv&&S.idv[S.who])}
 function idvGate(next){if(idvOK())return false;S.idvNext=next;SC.IDV.over=SC[S.cur].over||S.cur;go('IDV');return true}
 function idvStart(){const w=PN();branch('','본인인증 (외부 인증 화면)','PASS 또는 NICE 본인인증 화면으로 넘어가요 (업체는 정해지지 않음). '+w.n+'님 명의 휴대폰으로 인증해야 해요.',[
  ['인증 성공','6개월 동안 본인인증 완료 → 신청을 이어가요',()=>{S.idv[S.who]=true;toast('본인인증을 마쳤어요');const n=S.idvNext;S.idvNext='';back();setTimeout(()=>{if(n==='prev')prevDoc();else applyDoc()},300)}],
  ['인증 실패 · 취소','안내로 돌아가요',()=>{toast('본인인증을 마치지 못했어요');render()}]])}
-SC.IDV={g:5,t:'본인인증 안내',over:'TS-07',kind:'바텀시트',d:['의사 상세에서 비대면 진료 신청하기(또는 기존 의사에게 진료받기)를 누르면, 진료 대상의 본인인증이 없거나 6개월이 지났을 때 먼저 뜸','PASS 또는 NICE 본인인증 (업체 미정) · 진료 대상 명의 휴대폰','인증하면 6개월 동안 그 진료 대상은 ‘본인인증 완료’로 신청할 수 있음 · 의사랑 비대면 정보 창에 본인인증 : 완료로 보임','가족(특히 만 14세 미만) 진료 대상의 인증 방법은 확인 필요'],
- r:()=>{const w=PN();return `<div class="idvs"><div class="t1">진료 전에<br>본인인증이 필요해요</div><p class="sub" style="margin-top:8px">인증은 6개월마다 해요.<br>진료받는 분 명의의 휴대폰으로 인증해 주세요.</p><div class="lk">🔐</div><div class="who">진료 대상 · <b>${w.n} (${w.r})</b></div>${B('본인인증하기','idvStart()')}</div>`}};
+SC.IDV={g:5,t:'본인인증 안내',st:'논의, 검토 필요',over:'TS-07',kind:'바텀시트',d:['의사 상세에서 비대면 진료 신청하기(또는 기존 의사에게 진료받기)를 누르면, 진료 대상의 본인인증이 없거나 6개월이 지났을 때 먼저 뜸','PASS 또는 NICE 본인인증 (업체 미정) · 진료 대상 명의 휴대폰','인증하면 6개월 동안 그 진료 대상은 ‘본인인증 완료’로 신청할 수 있음 · 의사랑 비대면 정보 창에 본인인증 : 완료로 보임','가족(특히 만 14세 미만) 진료 대상의 인증 방법은 확인 필요','논의 · 검토 필요: 타 비대면진료 서비스의 경우 앱 기준 6개월마다 인증으로 되어 있는데, 대면진료에서는 앱 기준이 아닌 병원 기준이다.'],
+ r:()=>{const w=PN();return `<div class="idvs"><span class="rvtag">논의, 검토 필요</span><div class="t1">진료 전에<br>본인인증이 필요해요</div><p class="sub" style="margin-top:8px">인증은 6개월마다 해요.<br>진료받는 분 명의의 휴대폰으로 인증해 주세요.</p><div class="lk">🔐</div><div class="who">진료 대상 · <b>${w.n} (${w.r})</b></div>${B('본인인증하기','idvStart()')}</div>`}};
 const _applyDocIDV=applyDoc;applyDoc=function(){if(idvGate('apply'))return;_applyDocIDV()};
 const _prevDocIDV=prevDoc;prevDoc=function(){if(idvGate('prev'))return;_prevDocIDV()};
 
@@ -1785,7 +1788,7 @@ if(typeof SC==='object'&&SC['WT-07']){const _r7P=SC['WT-07'].r;SC['WT-07'].r=fun
  if(SC['CALLIN']){const _rcP=SC['CALLIN'].r;SC['CALLIN'].r=function(){return _rcP.apply(this,arguments).replace(/<div class="fc">[^<]*<\/div>/,`<div class="fc fimg">${VPIC('doc','auto 200%','43% 7%')}</div>`)}}}
 
 /* ---- 12.14 통화 화면 아이콘: 이모티콘 → 머테리얼 아이콘 (Material Icons 경로 · SVG 인라인) ---- */
-const MIP={
+const MIP={mic_off:'M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z',videocam_off:'M21 6.5l-4 4V7c0-.55-.45-1-1-1H9.82L21 17.18V6.5zM3.27 2L2 3.27 4.73 6H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.21 0 .39-.08.54-.18L19.73 21 21 19.73 3.27 2z',
  mic:'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
  videocam:'M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z',
  call:'M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z',
@@ -1821,7 +1824,97 @@ function miWalk(root){if(!root)return;if(root.nodeType===3)return miText(root);i
 new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(miWalk);if(m.type==='characterData')miText(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 miWalk(document.body);
 
+/* ---- 12.15: 화상 통화 창을 의사랑AI 창 안이 아니라 의사랑 위 플로팅 레이어로 (끌어서 옮길 수 있음) ---- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.vfl{position:absolute;width:300px;z-index:8;background:#16181d;border:1px solid #444;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.45);overflow:hidden;pointer-events:auto;font-family:Pretendard,'Malgun Gothic',sans-serif}
+.vfl .vfh{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;color:#dee2e6;font-size:11.5px;cursor:move;user-select:none;background:#22252b}
+.vfl .vfh .g{color:#8ce99a}.vfl .vfh .sp{flex:1}.vfl .vfh .tg{font-size:10px;color:#ffa94d;border:1px dashed #ffa94d;border-radius:3px;padding:0 4px}
+.vfl .vc{width:100%;height:330px;border-radius:0;background:#1f2228;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;box-sizing:border-box;position:relative}
+.vfl .vc .vph{border-radius:0}.vfl .vc .vph:after{border-radius:0}
+.vfl .vctl{position:relative;z-index:1;display:flex;justify-content:space-around;margin-top:12px}
+.vfl .vctl .it{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#dee2e6}
+.vfl .vctl .rb{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vfl .vctl .rb .mi{width:22px;height:22px;fill:currentColor}
+.vfl .vctl .rb.off{background:#fff;color:#212529}.vfl .vctl .rb:disabled{cursor:default;opacity:.85}
+.vfl .vctl .rb.end{width:54px;height:46px;border-radius:23px;background:#f03e3e}
+.vfl .mbadge{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;border-radius:10px;padding:3px 8px}.vfl .mbadge .mi{width:13px;height:13px;fill:currentColor}
+.vfl.cmp .vc{height:auto;min-height:0;padding:16px;gap:4px}.vfl.cmp .vc .ic{font-size:26px;margin-bottom:4px}.vfl.cmp .vc .gb{margin-top:10px}
+.aiw2 .mid .vfnote.sm{height:auto;width:auto;padding:10px 16px;border-style:dashed;align-self:flex-start;margin-top:30px}
+.aiw2 .mid .vfnote{width:290px;height:300px;border:1px dashed #c5cbd3;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:#868e96;font-size:12px;line-height:1.6;padding:16px;box-sizing:border-box}
+</style>`);
+/* .aiw2 .vc 규칙을 .vfl .vc로 복사 (창 밖으로 옮겨도 같은 모양) */
+let VFL_CSS=false;function vflCss(){if(VFL_CSS)return;VFL_CSS=true;const out=[];for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&r.selectorText.includes('.aiw2 .vc')){const sel=r.selectorText.split(',').filter(x=>x.includes('.aiw2 .vc')).map(x=>x.replace(/\.aiw2 \.vc/g,'.vfl .vc')).join(',');if(sel&&!/^\.vfl \.vc$/.test(sel.trim()))out.push(sel+'{'+r.style.cssText+'}')}}}document.head.insertAdjacentHTML('beforeend','<style>'+out.join('\n')+'</style>')}
+function vflFloat(){vflCss();const vc=document.querySelector('.aiw2 .mid .vc');if(!vc)return;const c=P.c;
+ if(!(c==='confirmed'||c==='calling'||(c==='incall'&&P.call==='on')))return;const live=c==='incall'&&P.drop!=='re'&&P.drop!=='fail';
+ const pc=vc.closest('.pc');if(!pc)return;const pos=P.vpos||{x:12,y:370};
+ const f=document.createElement('div');f.className='vfl'+(live?'':' cmp');f.setAttribute('data-h','vfloat');f.style.left=pos.x+'px';f.style.top=pos.y+'px';
+ f.innerHTML=`<div class="vfh"><span class="g">●</span><b>${c==='confirmed'?(S.method==='전화'?'음성 통화 · 통화 전':'화상 통화 · 통화 전'):c==='calling'?'연결 중':S.method==='전화'?'음성 통화':'화상 통화'}</b><span>· ${PN().n}</span><span class="sp"></span><span class="tg">플로팅</span></div>`;
+ const note=document.createElement('div');note.className='vfnote';note.innerHTML=c==='confirmed'?'통화는 의사랑 위에 떠 있는 통화 창에서 시작해요':'통화 창은 의사랑 위에 따로 떠 있어요<br><span style="font-size:11px">위 막대를 끌어 옮길 수 있어요</span>';if(c==='confirmed')note.classList.add('sm');
+ vc.replaceWith(note);f.appendChild(vc);pc.appendChild(f);
+ const ctl=vc.querySelector('.ctl');if(ctl&&c==='incall'){const ph=S.method==='전화',mOff=P.mic===false;
+  ctl.className='vctl';ctl.innerHTML=`<div class="it"><button class="rb ${mOff?'off':''}" onclick="P.mic=${mOff?'true':'false'};pcToast('clinic','${mOff?'마이크를 켰어요':'마이크를 껐어요'}');pcRender()" title="마이크 ${mOff?'켜기':'끄기'}">${MI(mOff?'mic_off':'mic')}</button><span>${mOff?'마이크 꺼짐':'마이크'}</span></div>`+
+  `<div class="it"><button class="rb ${ph?'off':''}" ${ph?'disabled':'onclick="dToPhone()"'} title="${ph?'전화 진료 중':'카메라 끄기 → 전화 진료로 변경'}">${MI(ph?'videocam_off':'videocam')}</button><span>${ph?'전화 진료 중':'카메라 끄기'}</span></div>`+
+  `<div class="it"><button class="rb end" onclick="dHang()" data-h="hang" title="통화 종료">${MI('call_end')}</button><span>통화 종료</span></div>`;
+  if(mOff)vc.insertAdjacentHTML('beforeend','<div class="mbadge">'+MI('mic_off')+' 내 마이크 꺼짐</div>')}
+ const h=f.querySelector('.vfh');h.onmousedown=e=>{const sc=pc.getBoundingClientRect().width/pc.offsetWidth||1,sx=e.clientX,sy=e.clientY,ox=f.offsetLeft,oy=f.offsetTop;
+  const mv=ev=>{const x=Math.max(0,Math.min(pc.offsetWidth-f.offsetWidth,ox+(ev.clientX-sx)/sc)),y=Math.max(0,Math.min(pc.offsetHeight-40,oy+(ev.clientY-sy)/sc));f.style.left=x+'px';f.style.top=y+'px';P.vpos={x,y}};
+  const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up);e.preventDefault()}}
+const _pcRenderVF=pcRender;pcRender=function(){const r=_pcRenderVF.apply(this,arguments);try{vflFloat()}catch(e){console.error(e)}return r};
+/* ---- 12.15: 의사랑AI 창을 실제 디자인(피그마 의사랑-AI_디자인 · CONS-002)에 맞춤 · 1440 기준으로 그리고 창 크기에 맞게 줄임 ---- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.aiw2{width:1440px;height:1037px;transform:scale(.675);transform-origin:0 0;background:#fbfbfb;border-color:#c9ced6;color:#222;letter-spacing:0;font-family:Pretendard,'Malgun Gothic',sans-serif}
+.aiw2 .ah{height:36px;padding:0 0 0 16px;background:#f2f3f5;border-bottom:1px solid #e6e9ec;gap:8px;font-size:14px}
+.aiw2 .ah b{font-weight:500;font-size:14px;color:#222}
+.aiw2 .ah .ok{font-size:0;color:transparent;display:flex;align-items:center;gap:4px}.aiw2 .ah .ok:before{content:'';width:5px;height:5px;border-radius:50%;background:#12b76a}.aiw2 .ah .ok:after{content:'진료실 1 연동';font-size:12px;font-weight:500;color:#666}
+.aiw2 .ah .wid{height:24px;box-sizing:border-box;display:flex;align-items:center;gap:4px;border:1px solid #dcdcdd;border-radius:4px;padding:0 6px;font-size:13px;font-weight:500;color:#222;background:transparent}
+.aiw2 .ah .wc{display:flex;letter-spacing:0;font-size:14px;color:#222}.aiw2 .ah .wc>span,.aiw2 .ah .wc{line-height:36px}.aiw2 .ah .wc>span{width:40px;text-align:center;display:inline-block}
+.aiw2 .as{width:280px;background:#fff;border-right:1px solid #e6e9ec}
+.aiw2 .lg{padding:14px 12px 10px 16px;color:#4b30f3;font-size:20px;font-weight:900}.aiw2 .lg span{font-size:16px!important;color:#666!important}
+.aiw2 .tb3{margin:0 8px;background:#f2f3f5;border-radius:8px;padding:2px;gap:4px}
+.aiw2 .tb3 span{height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:13px;color:#666;border-radius:8px;border:1px solid transparent}
+.aiw2 .tb3 span.on{background:#fff;border-color:#dcdcdd;color:#222;font-weight:500;box-shadow:none}
+.aiw2 .rec{margin:8px 8px 0;padding:8px 10px;border-radius:8px;background:#f2f3f5;font-size:13px}
+.aiw2 .nr{margin:4px 8px 0;padding:6px 8px;height:32px;box-sizing:border-box;display:flex;align-items:center;font-size:14px;color:#222;border-radius:6px}.aiw2 .nr i{color:#4b30f3;font-size:16px;margin-right:8px}
+.aiw2 .dt{gap:44px;font-size:14px;color:#222;padding:12px 0 8px;align-items:center}.aiw2 .dt span:first-child,.aiw2 .dt span:last-child{color:#999;font-size:16px}
+.aiw2 .lst{padding:0 8px}
+.aiw2 .gh{font-size:13px;color:#666;padding:8px 0 6px;display:flex;align-items:center;gap:4px}
+.aiw2 .gh+.cd~.gh{border-top:1px solid #e6e9ec;margin:8px -8px 0;padding:12px 8px 6px}
+.aiw2 .cd{padding:8px;border-radius:10px;margin-bottom:8px;font-size:13px;color:#666;line-height:1.4;display:flex;flex-direction:column;gap:4px}
+.aiw2 .cd:hover,.aiw2 .cd.on{background:#e9e9fe}.aiw2 .cd.end{opacity:1}.aiw2 .cd.end .nm{color:#222}
+.aiw2 .cd .l1{height:24px;gap:6px}
+.aiw2 .cd .ch{border:1px solid #d6dae8;border-radius:4px;padding:2px 4px;font-size:12px;line-height:1.3;color:#666;background:transparent}
+.aiw2 .cd .nm{font-weight:700;color:#222;font-size:14px;margin-left:0}.aiw2 .cd .l1>span:nth-child(3){font-size:13px;color:#666;margin-left:-2px}
+.aiw2 .cd>div:nth-child(2){display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.aiw2 i.dv{display:inline-block;width:1px;height:12px;background:#dcdcdd;vertical-align:middle;margin:0 2px}
+.aiw2 .cd .ai1{color:#222;padding-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiw2 .cd .ai1:before{content:'✦ ';color:#7b61ff;font-size:11px}
+.aiw2 .vch{font-size:12px;font-weight:400;line-height:1.3;border-radius:4px;padding:2px 4px;background:#4b30f3;color:#fff}
+.aiw2 .vch.wait{background:#eef2ff;color:#3380ff}.aiw2 .vch.live{background:#3380ff;color:#fff}.aiw2 .vch.done{background:#f2f3f5;color:#666}
+.aiw2 .uf{border-top:1px solid #e6e9ec;padding:16px;gap:8px;font-size:14px}.aiw2 .uf .av{width:28px;height:28px;background:#301d8c;font-size:13px}.aiw2 .uf b{font-weight:500;color:#222}.aiw2 .uf span[style]{font-size:12px!important;color:#666!important}.aiw2 .uf .gear{color:#666;font-size:16px}
+.aiw2 .am{background:#fbfbfb;padding:12px 16px 12px 24px;box-sizing:border-box}
+.aiw2 .ph{padding:0 0 12px;border-bottom:0}
+.aiw2 .ph h3{font-size:15px;font-weight:700;line-height:1.5;color:#222;gap:6px;min-height:28px}.aiw2 .ph h3 .sl{color:#ccc;font-weight:400;margin:0 4px}
+.aiw2 .ph h3:before{content:'';width:16px;height:14px;border:1.5px solid #555;border-radius:3px;box-sizing:border-box;margin:0 8px 0 6px;background:linear-gradient(90deg,transparent 4px,#555 4px,#555 5.5px,transparent 5.5px)}
+.aiw2 .ph .in{margin-top:4px;font-size:14px;color:#666;gap:6px}.aiw2 .ph .in span+span:before{content:'';display:inline-block;width:1px;height:12px;background:#dcdcdd;margin-right:6px;vertical-align:-1px}
+.aiw2 .ph .in span:first-child{border:1px solid #d6dae8;border-radius:4px;padding:2px 8px;font-size:13px;font-weight:500;line-height:1.4}
+.aiw2 .ob{border:1px solid #dcdcdd;background:#fff;border-radius:6px;padding:0 12px;height:32px;font-size:13px;font-weight:500;color:#222}.aiw2 .ob.red{color:#f04438;border-color:#fda29b}
+.aiw2 .pb{border-radius:6px;background:#4b30f3;padding:0 14px;height:32px;font-size:13px;font-weight:500}
+.aiw2 .lv,.aiw2 .soap,.aiw2 .mid .vfnote{border-color:#e6e9ec;background:#fff}.aiw2 .lv{width:360px;height:340px;font-size:14px;padding:16px}.aiw2 .lv h5{font-size:14px;color:#4b30f3}
+.aiw2 .soap{width:700px;font-size:14px;padding:16px 20px;border-radius:12px}.aiw2 .soap h5{font-size:15px}.aiw2 .soap h5:before{color:#7b61ff}
+.aiw2 .mid .vfnote{font-size:14px}
+.aiw2 .bot{padding:0 0 4px}
+.aiw2 .qb{gap:8px;margin-bottom:10px}.aiw2 .qb span{border:1px solid #dcdcdd;border-radius:16px;padding:4px 12px;font-size:13px;color:#222;background:#fff}
+.aiw2 .rb{width:700px;border-radius:16px;border:1px solid #e6e9ec;box-shadow:0 4px 16px -2px #1018280f;background:#fff}
+.aiw2 .rb .r1{height:42px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-size:14px;font-weight:500;background:#4b30f3}
+.aiw2 .rb .r1.on{background:#1f1f21;padding:4px 8px;font-size:13px;color:#ffffffb3;gap:12px}.aiw2 .rb .r1.on em{color:#ff8787}
+.aiw2 .rb .r1.on .st{height:28px;display:flex;align-items:center;gap:4px;background:#4b30f3;border-radius:6px;padding:0 10px;font-size:14px;color:#fff;font-weight:500}
+.aiw2 .rb .r2{padding:16px;font-size:15px;line-height:1.5;color:#666;display:flex;align-items:center}.aiw2 .rb .r2:after{content:'↑';margin-left:auto;width:28px;height:28px;border-radius:6px;background:#bbb6e4;color:#fff;display:grid;place-items:center;font-size:14px}
+.aiw2 .disc{font-size:13px;color:#666;margin-top:8px}
+.aiw2 .emp{font-size:15px;color:#666}
+.aiw2 .toast2{font-size:14px}
+</style>`);
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
+/* ---- 12.15: 작업 표시줄 진료실을 누르면 의사랑AI가 바로 열림 (환자 고르고 의사랑AI 버튼 누를 필요 없음) ---- */
+function roomGo(){P.dwin='room';P.aiOpen=true;P.aiWin=true;pcRender()}
 </script>
 </body>
 </html>
