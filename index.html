@@ -638,7 +638,7 @@ SC['TS-07'].pre=()=>{if(!S.doc)S.doc=DOCS[0]};
 
 /* ================= 의원 · 약국 PC (3자 연동) ================= */
 const P={};
-function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',chronic:false,call:'idle',miss:0,rx:'발행',dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null})}
+function resetP(){Object.assign(P,{idok:null,idSkip:false,c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',chronic:false,call:'idle',miss:0,rx:'발행',dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null})}
 const MAPC={'WT-01':'applied','WT-05':'confirmed','WT-06':'confirmed','CALLIN':'calling','WT-07':'incall','WT-07P':'incall','WT-11':'paid','WT-10':'payfail','REVIEW':'paid','END':'paid','WT-04':'rejected','AUTO':'expired','NOSHOW':'noshow'};
 const MAPP={'RX-09':'none','RX-SOON':'none','RX-NA':'none','RX-SF':'none','RX-34':'none','RX-11':'sent','RX-NR':'cancel','RX-13':'cancel','RX-26':'cancel','RX-33':'cancel','RX-15':'accepted','RX-16':'accepted','RX-37':'accepted','RX-17':'accepted','RX-18':'paid','RX-41':'paid','RX-20':'ready','RX-23':'received','PHREV':'received','RX-29':'received','RX-30':'received','DONE':'received'};
 function sync(){const id=S.cur,g=SC[id].g,oc=P.c,op=P.p;
@@ -1014,7 +1014,7 @@ function fEnd(){P.fmode=false;P.fsel=null;P.fdlg=false;P.fsent='none';pcRender()
 /* ---- 연동판 연결부: 의사랑 기획 3.3 기능 ↔ 환자 앱 ---- */
 function now(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function log(){}
-function resetP(){Object.assign(P,{c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',chronic:false,call:'idle',miss:0,rx:'발행',rxWhy:0,dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null,
+function resetP(){Object.assign(P,{idok:null,idSkip:false,c:'none',p:'none',dwin:'front',dlg:null,rej:0,rejTxt:'',chronic:false,call:'idle',miss:0,rx:'발행',rxWhy:0,dsel:false,pwin:'main',pdlg:null,psel:false,subst:true,applied:false,visit:false,focus:'clinic',manual:false,toast:null,
  ntf:[],nOpen:false,nPop:null,setOpen:false,regTab:'접수',ctx:null,conv:false,drop:'none',ai:'idle',rxState:'none',phRecv:false,fmode:false,fsel:null,fdlg:false,fsent:'none',fapp:true,fpaper:false,envOpen:false});S.today=12;S.accepting=true}
 function syncExtra(oc,op){const n=PN().n;
  if(P.c!==oc){
@@ -1868,7 +1868,11 @@ function vflFloat(){vflCss();const vc=document.querySelector('.aiw2 .mid .vc');i
   ctl.className='vctl';ctl.innerHTML=`<div class="it"><button class="rb ${mOff?'off':''}" onclick="P.mic=${mOff?'true':'false'};pcToast('clinic','${mOff?'마이크를 켰어요':'마이크를 껐어요'}');pcRender()" title="마이크 ${mOff?'켜기':'끄기'}">${MI(mOff?'mic_off':'mic')}</button><span>${mOff?'마이크 꺼짐':'마이크'}</span></div>`+
   `<div class="it"><button class="rb ${ph?'off':''}" ${ph?'disabled':'onclick="dToPhone()"'} title="${ph?'전화 진료 중':'카메라 끄기 → 전화 진료로 변경'}">${MI(ph?'videocam_off':'videocam')}</button><span>${ph?'전화 진료 중':'카메라 끄기'}</span></div>`+
   `<div class="it"><button class="rb end" onclick="dHang()" data-h="hang" title="통화 종료">${MI('call_end')}</button><span>통화 종료</span></div>`;
-  if(mOff)vc.insertAdjacentHTML('beforeend','<div class="mbadge">'+MI('mic_off')+' 내 마이크 꺼짐</div>')}
+  if(mOff)vc.insertAdjacentHTML('beforeend','<div class="mbadge">'+MI('mic_off')+' 내 마이크 꺼짐</div>');
+  if(live){const w=WHO[S.who]||WHO[0],ph=S.method==='전화';const bar=document.createElement('div');bar.className='idbar'+(P.idok?' ok':'');
+   bar.setAttribute('data-h','idchk');bar.onclick=()=>{if(P.idok){P.idok=null;pcRender()}else idOk()};bar.title=w.n+' 님 ('+w.r+' · '+w.age+') · '+(ph?'이름 · 생년월일로 확인':'얼굴로 확인')+' · 앱 본인인증 12/7';
+   bar.innerHTML=`<em class="nwt">신규</em><span class="cb">${P.idok?MI('check'):''}</span><b>${P.idok?'본인 확인 완료':'본인 확인을 진행해 주세요'}</b>${P.idok?`<span class="tm">${P.idok}</span>`:''}`;
+   ctl.before(bar)}}
  const h=f.querySelector('.vfh');h.onmousedown=e=>{const sc=pc.getBoundingClientRect().width/pc.offsetWidth||1,sx=e.clientX,sy=e.clientY,ox=f.offsetLeft,oy=f.offsetTop;
   const mv=ev=>{const x=Math.max(0,Math.min(pc.offsetWidth-f.offsetWidth,ox+(ev.clientX-sx)/sc)),y=Math.max(0,Math.min(pc.offsetHeight-40,oy+(ev.clientY-sy)/sc));f.style.left=x+'px';f.style.top=y+'px';P.vpos={x,y}};
   const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up);e.preventDefault()}}
@@ -1951,6 +1955,24 @@ function pHang(){if(P.call==='on'){P.call='ended';if(P.ai==='listen')P.ai='draft
 /* 통화 종료 화면에서 뒤로 가 통화 화면으로 돌아오면 통화 중으로 되돌림 (시연용) */
 const _renderCE=render;render=function(){if(['WT-07','WT-07P'].includes(S.cur)&&P.c==='incall'&&P.call==='ended'){P.call='on';if(P.ai==='draft')P.ai='listen'}return _renderCE.apply(this,arguments)};
 const _dHangX=dHang;dHang=function(){_dHangX();if(['WT-07','WT-07P'].includes(S.cur)){ceShow();pcToast('clinic','통화를 끝냈어요 · 환자 앱 통화도 끝났어요')}};
+/* ---- 12.16: 본인 확인 — 통화 창 막대로 묻고, 확인 안 한 채 저장전달 · 진료 완료를 누르면 경고 ---- */
+function idOk(){const d=new Date();P.idok=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');log('의사랑','본인 확인 완료 ('+(S.method==='전화'?'이름 · 생년월일':'얼굴')+') · '+P.idok);pcToast('clinic','본인 확인 완료 · 진료기록에 남겨요');pcRender()}
+function idGuard(act){if(P.idok||P.idSkip)return true;P.idAct=act;P.dlg='idwarn';pcRender();return false}
+function idGo(){P.idSkip=true;P.dlg=null;log('의사랑','본인 확인 없이 진행 · 진료기록에 ‘본인 확인 안 함’');if(P.idAct==='save')saveSend();else dEndOk()}
+const _saveSendID=saveSend;saveSend=function(){if(P.c!=='incall'||P.dlg||P.call==='on')return _saveSendID();if(!idGuard('save'))return;_saveSendID()};
+const _dEndOkID=dEndOk;dEndOk=function(){if(P.dlg==='end'&&!idGuard('end'))return;_dEndOkID()};
+function dIdWarn(){const w=WHO[S.who]||WHO[0],sv=P.idAct==='save';return `<div class="modal" style="left:380px;top:150px;width:460px">${WT('⚠️','본인 확인 안 함')}<div class="mb">${NW(`<p style="margin:4px 0 8px;font-size:13px;line-height:1.6"><b>${w.n} (${w.r} · ${w.age})</b> 환자의 본인 확인을 하지 않았어요.<br>그래도 ${sv?'처방전을 보내고 진료비를 청구할까요?':'진료를 끝낼까요?'}</p><p class="gray" style="margin:0;line-height:1.5">그대로 진행하면 진료기록에 ‘본인 확인 안 함’이 남아요.</p>`,'신규 · 본인 확인')}
+ <div class="mbtn">${WB(sv?'그래도 저장전달':'그래도 진료 완료','idGo()','idgo','','pri')}${WB('취소',"P.dlg=null;pcRender()")}</div></div></div>`}
+const _dRoomID=dRoom;dRoom=function(){let h=_dRoomID();if(P.dlg==='idwarn'){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+dIdWarn()+h.slice(i)}return h};
+const _nsID=nextStep;nextStep=function(){if(P.dlg==='idwarn')return ['clinic','본인 확인을 하지 않았어요. 그래도 진행할지 고르세요.','idgo'];
+ if(P.c==='incall'&&P.call==='on'&&!P.idok&&!P.dlg&&P.drop!=='re'&&P.drop!=='fail')return ['clinic','통화 창에서 '+(S.method==='전화'?'이름 · 생년월일을 확인하고':'환자 얼굴을 보고')+' ‘본인 확인 완료’를 누르세요.','idchk'];return _nsID()};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.vfl .idbar{position:relative;align-self:flex-start;margin:14px 0 2px 20px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(0,0,0,.55);display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;outline:2px dashed #e03131;outline-offset:3px}
+.vfl .idbar .cb{width:18px;height:18px;border:2px solid #fff;border-radius:4px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.vfl .idbar.ok .cb{background:#40c057;border-color:#40c057}.vfl .idbar .cb .mi{width:14px;height:14px;fill:#fff}
+.vfl .idbar b{font-size:13px;color:#fff;font-weight:600}.vfl .idbar.ok b{color:#8ce99a}.vfl .idbar .tm{font-size:11.5px;color:#ced4da}
+.vfl .idbar .nwt{position:absolute;right:-6px;top:-19px;font-style:normal;font-size:10.5px;line-height:14px;background:#e03131;color:#fff;padding:0 5px;border-radius:3px 3px 0 0}
+</style>`);
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 /* ---- 12.15: 작업 표시줄 진료실을 누르면 의사랑AI가 바로 열림 (환자 고르고 의사랑AI 버튼 누를 필요 없음) ---- */
 function roomGo(){P.dwin='room';P.aiOpen=true;P.aiWin=true;pcRender()}
