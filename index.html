@@ -1870,8 +1870,7 @@ function vflFloat(){vflCss();const vc=document.querySelector('.aiw2 .mid .vc');i
   `<div class="it"><button class="rb end" onclick="dHang()" data-h="hang" title="통화 종료">${MI('call_end')}</button><span>통화 종료</span></div>`;
   if(mOff)vc.insertAdjacentHTML('beforeend','<div class="mbadge">'+MI('mic_off')+' 내 마이크 꺼짐</div>');
   if(live){const w=WHO[S.who]||WHO[0],ph=S.method==='전화';const bar=document.createElement('div');bar.className='idbar'+(P.idok?' ok':'');
-   bar.setAttribute('data-h','idchk');bar.onclick=()=>{if(P.idok){P.idok=null;pcRender()}else idOk()};bar.title=w.n+' 님 ('+w.r+' · '+w.age+') · '+(ph?'이름 · 생년월일로 확인':'얼굴로 확인')+' · 앱 본인인증 12/7';
-   bar.innerHTML=`<em class="nwt">신규</em><span class="cb">${P.idok?MI('check'):''}</span><b>${P.idok?'본인 확인 완료':'본인 확인을 진행해 주세요'}</b>${P.idok?`<span class="tm">${P.idok}</span>`:''}`;
+   bar.innerHTML=`<em class="nwt">신규</em><div class="tx"><b>본인 확인 완료</b><span>${ph?'이름 · 생년월일로 확인':'화면 속 얼굴로 확인'} · 앱 본인인증 완료 (PASS · 12/7)${P.idok?' · '+P.idok:''}</span></div><button class="idb" onclick="${P.idok?'P.idok=null;pcRender()':'idOk()'}" data-h="idchk" title="${P.idok?'체크 풀기':'본인 확인 완료'}" aria-pressed="${!!P.idok}">${MI('check')}</button>`;
    ctl.before(bar)}}
  const h=f.querySelector('.vfh');h.onmousedown=e=>{const sc=pc.getBoundingClientRect().width/pc.offsetWidth||1,sx=e.clientX,sy=e.clientY,ox=f.offsetLeft,oy=f.offsetTop;
   const mv=ev=>{const x=Math.max(0,Math.min(pc.offsetWidth-f.offsetWidth,ox+(ev.clientX-sx)/sc)),y=Math.max(0,Math.min(pc.offsetHeight-40,oy+(ev.clientY-sy)/sc));f.style.left=x+'px';f.style.top=y+'px';P.vpos={x,y}};
@@ -1967,11 +1966,12 @@ const _dRoomID=dRoom;dRoom=function(){let h=_dRoomID();if(P.dlg==='idwarn'){cons
 const _nsID=nextStep;nextStep=function(){if(P.dlg==='idwarn')return ['clinic','본인 확인을 하지 않았어요. 그래도 진행할지 고르세요.','idgo'];
  if(P.c==='incall'&&P.call==='on'&&!P.idok&&!P.dlg&&P.drop!=='re'&&P.drop!=='fail')return ['clinic','통화 창에서 '+(S.method==='전화'?'이름 · 생년월일을 확인하고':'환자 얼굴을 보고')+' ‘본인 확인 완료’를 누르세요.','idchk'];return _nsID()};
 document.head.insertAdjacentHTML('beforeend',`<style>
-.vfl .idbar{position:relative;align-self:flex-start;margin:14px 0 2px 20px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(0,0,0,.55);display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;outline:2px dashed #e03131;outline-offset:3px}
-.vfl .idbar .cb{width:18px;height:18px;border:2px solid #fff;border-radius:4px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.vfl .idbar.ok .cb{background:#40c057;border-color:#40c057}.vfl .idbar .cb .mi{width:14px;height:14px;fill:#fff}
-.vfl .idbar b{font-size:13px;color:#fff;font-weight:600}.vfl .idbar.ok b{color:#8ce99a}.vfl .idbar .tm{font-size:11.5px;color:#ced4da}
-.vfl .idbar .nwt{position:absolute;right:-6px;top:-19px;font-style:normal;font-size:10.5px;line-height:14px;background:#e03131;color:#fff;padding:0 5px;border-radius:3px 3px 0 0}
+.vfl .idbar{position:relative;margin:12px 12px 0;padding:9px 10px 9px 14px;border-radius:10px;background:#2b2f36;display:flex;align-items:center;gap:12px;outline:2px dashed #e03131;outline-offset:2px}
+.vfl .idbar .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.vfl .idbar .tx b{font-size:14px;color:#fff;font-weight:700}.vfl .idbar .tx span{font-size:11.5px;color:#adb5bd;line-height:1.4}
+.vfl .idbar .idb{flex:none;width:44px;height:44px;border-radius:10px;border:2px solid #868e96;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vfl .idbar .idb .mi{width:26px;height:26px;fill:#868e96}
+.vfl .idbar.ok .idb{background:#40c057;border-color:#40c057}.vfl .idbar.ok .idb .mi{fill:#fff}.vfl .idbar.ok .tx b{color:#8ce99a}
+.vfl .idbar .nwt{position:absolute;right:-4px;top:-20px;font-style:normal;font-size:10.5px;line-height:14px;background:#e03131;color:#fff;padding:0 5px;border-radius:3px 3px 0 0}
 </style>`);
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 /* ---- 12.15: 작업 표시줄 진료실을 누르면 의사랑AI가 바로 열림 (환자 고르고 의사랑AI 버튼 누를 필요 없음) ---- */
