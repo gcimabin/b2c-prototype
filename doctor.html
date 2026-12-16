@@ -1153,7 +1153,7 @@ function feeText(){if(S.noRecord||P.conv)return '초진 · 그 의원 대면 기
 jud=function(cv){const tele=S.noRecord?'비대면 초진':'비대면 재진';
  const t=S.noRecord?`<div class="jud f"><b>${tele}</b><span>${P.conv?'의사가 재진 → 초진으로 전환함':'의사랑에 6개월 안 같은 증상 대면 기록 없음'} · 주민등록 주소지 서울 = 의원 서울 ✓ · 화상만 · 처방 7일까지</span></div>`
   :`<div class="jud"><b>${tele}</b><span>최종 대면 진료 2026-10-14 (J00 급성 비인두염) · 같은 증상 · 6개월 안 ✓ · 지역 확인 안 함 · 전화 진료 가능</span></div>`;
- return t+`<div class="jud fee" data-h="feejud"><b>진찰료</b><span>의사랑 기준으로 산정 · ${feeText()}</span></div>`};
+ return t};
 
 /* 진료실: 의사랑AI 밖에서 진료한 경우 진료 완료 */
 document.head.insertAdjacentHTML('beforeend','<style>.aiph .eo{margin-top:8px;padding-top:8px;border-top:1px dashed #bbb;display:flex;flex-direction:column;gap:4px;align-items:flex-start}</style>');
@@ -1325,7 +1325,6 @@ const DRS_LIST=[
  st:[['재진 · 화상',()=>{drApply();P.dlg='app'}],['초진',()=>{S.noRecord=true;drApply();P.dlg='app'}],['우클릭 메뉴',()=>{drApply();P.ctx={x:260,y:560}}]],
  m:[['h:ctxapp','비대면 정보 조회 (우클릭 메뉴)','기존 진료대기 우클릭 메뉴에 ‘비대면 정보 조회’ 한 줄만 더해요 (키오스크 사전문진 조회 아래). 다른 메뉴는 그대로예요.'],
     ['q:.jud','비대면 재진 판정 (모비)','같은 의료기관 · 같은 증상 · 6개월 안 대면 진료 기록이 있으면 비대면 재진이에요. 재진이면 다른 지역이어도 돼요. 없으면 비대면 초진이고 주소지 시 · 도를 확인해요. 같은 증상은 환자가 신청서에서 답하고, 의사가 여기서 최종 확인해요. 신청서의 주민등록번호로 찾은 EMR 대면 기록 근거(최종 대면일 · 진료과 · 6개월 안)를 보여요. 초진이면 초진 지역 확인 결과를 보여요.'],
-    ['h:feejud','진찰료 (의사랑)','진찰료 초진 · 재진은 의사랑이 지금 기준대로 산정해요. 비대면 재진이어도 진찰료는 초진일 수 있어요 (일반 질환 치료 · 투약 종결 후 30일 지남).'],
     ['q:.appv','신청 내용','대상 · 방식 · 증상 · 상세 설명 · 사진 · 결제수단(등록 카드 · 진료 후 자동 결제) · 필수 동의 · 본인인증(완료 여부 · 앱에서 6개월마다 다시 인증). 서류 신청은 이번 MVP에서 빼요.'],
     ['h:vrej','반려','사유를 골라 반려해요 (DR-13). 취소하면 비대면 정보 창으로 돌아와요.'],
     ['h:toreg','접수 창 열기','진료할 수 있으면 바로 접수 창으로 가요 (DR-11). 접수가 끝난 환자는 반려 · 접수 창 열기 없이 닫기만 있어요.']],
