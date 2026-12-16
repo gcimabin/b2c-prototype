@@ -1940,12 +1940,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 /* ---- 12.16: 통화를 끊으면 양쪽 다 끊김 · 의사가 의사랑AI(플로팅 창)에서 끊으면 환자 앱도 '통화 종료' 화면으로 ---- */
 MAPC['CALLEND']='incall';
-SC['CALLEND']={g:7,t:'통화 종료 (진료 마무리 중)',d:['의사가 의사랑AI에서 통화를 끊거나 환자가 끊으면 양쪽 통화가 함께 끝나고 바로 이 화면','의사는 의사랑 진료실로 돌아가 약을 처방하고 진료 완료(F12) → 진료 결과 수신 · 진료비 자동 결제 (WT-08)','이 화면에서는 기다리기만 해요 · 앱을 닫아도 결과는 알림으로 와요'],
- r:()=>SCR(H('',{noBack:true}),`<div class="center"><div class="big">📵</div><div class="t1" style="font-size:20px">통화가 끝났어요</div><p class="sub" style="margin-top:10px">${S.doc.n} 원장님이 처방과 진료비를 정리하고 있어요.<br>끝나면 진료비가 자동 결제되고 결과를 알려드려요.</p><p class="mute" style="margin-top:8px">앱을 닫아도 결과는 알림으로 받아요</p></div>${DEMO('의사가 진료 완료','endCall()')}`)};
-function pHang(){if(P.call==='on'){P.call='ended';if(P.ai==='listen')P.ai='draft';log('환자 앱','환자가 통화 종료 → 의사랑AI 통화도 끝남')}go('CALLEND')}
+SC['CALLEND']={g:7,t:'통화 종료 · 처방전 기다리는 중',get dark(){return S.ceEnd===true},d:['의사가 의사랑AI에서 통화를 끊거나 환자가 끊으면 양쪽 통화가 함께 끝남','① 통화 화면이 ‘통화 종료 · 통화 시간’으로 바뀌고 잠시 뒤 ② 진행 상태 화면으로 넘어감','진행 상태: 수락 → 진료 → <b>처방 기다리는 중</b> → 진료 완료 · 아직 진료 완료 아님','의사가 의사랑 진료실에서 처방하고 저장전달(💾)을 누르면 진료 결과 수신 · 진료비 자동 결제 (WT-08) · 처방 없이 끝내면 진료 완료(F12)','앱을 닫아도 결과는 알림으로 와요'],
+ r:()=>{const vid=S.method!=='전화';
+  if(S.ceEnd===true)return `<div class="vid hasimg ceend">${vid?VPIC('doc','cover','45% 30%','vph big'):''}<div class="top2"><span>통화 종료</span><span></span></div><div class="doc" style="background:${vid?'none':''};justify-content:center"><div class="cebox"><b>${vid?'영상통화':'전화'}가 끝났어요</b><span>통화 시간 04:12</span></div><div style="font-size:14px;text-shadow:0 1px 3px #000">${S.doc.n} · ${S.doc.h}</div></div><div class="ctl"><button class="end off" disabled>✆</button></div></div>`;
+  const L=['수락',vid?'화상 진료':'전화 진료','처방 기다리는 중','진료 완료'],i=2;
+  return SCR(H('진료 진행 상태',{noBack:true}),`<div class="t1" style="font-size:20px">${vid?'영상통화':'통화'}가 끝났어요<br>처방전을 기다리고 있어요</div><div class="steps">${L.map((_,k)=>`<div class="${k<=i?'on':''}"></div>`).join('')}</div><div class="stepl">${L.map((l,k)=>`<span class="${k===i?'cur':''}">${l}</span>`).join('')}</div><div class="banner i" style="margin-top:16px">${S.doc.n} 원장님이 처방전과 진료비를 정리하고 있어요. 다 되면 진료비가 자동 결제되고 처방전이 와요.</div><div class="card">${KV('병원',S.doc.h)}${KV('의사',S.doc.n)}${KV('진료 방식',vid?'화상':'전화')}${KV('통화 시간','04:12')}${KV('진료 상태','처방 기다리는 중')}</div><p class="mute" style="margin-top:10px;text-align:center">앱을 닫아도 처방전 · 결제 결과는 알림으로 받아요</p>${DEMO('의사가 처방 · 저장전달','endCall()')}`)}};
+function ceShow(){S.ceEnd=true;go('CALLEND');clearTimeout(window.__ceT);window.__ceT=setTimeout(()=>{S.ceEnd=false;if(S.cur==='CALLEND')render()},2200)}
+document.head.insertAdjacentHTML('beforeend','<style>.vid.ceend .vph.big{filter:grayscale(.6) brightness(.55)}.cebox{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.45);padding:14px 22px;border-radius:14px;text-shadow:none}.cebox b{font-size:18px}.cebox span{font-size:13px;opacity:.8}.vid .ctl button.end.off{background:rgba(224,49,49,.35);cursor:default}.stepl span.cur{color:var(--p);font-weight:700}</style>');
+function pHang(){if(P.call==='on'){P.call='ended';if(P.ai==='listen')P.ai='draft';log('환자 앱','환자가 통화 종료 → 의사랑AI 통화도 끝남')}ceShow()}
 /* 통화 종료 화면에서 뒤로 가 통화 화면으로 돌아오면 통화 중으로 되돌림 (시연용) */
 const _renderCE=render;render=function(){if(['WT-07','WT-07P'].includes(S.cur)&&P.c==='incall'&&P.call==='ended'){P.call='on';if(P.ai==='draft')P.ai='listen'}return _renderCE.apply(this,arguments)};
-const _dHangX=dHang;dHang=function(){_dHangX();if(['WT-07','WT-07P'].includes(S.cur)){go('CALLEND');pcToast('clinic','통화를 끝냈어요 · 환자 앱 통화도 끝났어요')}};
+const _dHangX=dHang;dHang=function(){_dHangX();if(['WT-07','WT-07P'].includes(S.cur)){ceShow();pcToast('clinic','통화를 끝냈어요 · 환자 앱 통화도 끝났어요')}};
 reset();resetP();if(S.link)$('stage').classList.add('link');render(true);
 /* ---- 12.15: 작업 표시줄 진료실을 누르면 의사랑AI가 바로 열림 (환자 고르고 의사랑AI 버튼 누를 필요 없음) ---- */
 function roomGo(){P.dwin='room';P.aiOpen=true;P.aiWin=true;pcRender()}
